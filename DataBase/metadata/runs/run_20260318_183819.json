@@ -1,0 +1,35 @@
+{
+  "timestamp": "2026-03-18T18:38:19.173608",
+  "config": {
+    "modalities": [
+      "T1"
+    ],
+    "noise_levels": [
+      "0"
+    ],
+    "rf_levels": [
+      "0"
+    ],
+    "slice_thickness": [
+      "1mm"
+    ],
+    "format": "mnc.gz",
+    "target_dir": "data/raw",
+    "metadata_dir": "metadata",
+    "overwrite": false,
+    "subject": "normal"
+  },
+  "results": [
+    {
+      "alias": "subject04_t1w",
+      "url": "https://brainweb.bic.mni.mcgill.ca/cgi/brainweb1?alias=subject04_t1w&download=1",
+      "dest": "C:\\Users\\manue\\Desktop\\Proyecto MRI\\data\\raw\\normal\\T1\\subject04_t1w",
+      "status": "error",
+      "size_bytes": null,
+      "error": "BrainWeb devolvi\u00f3 HTML en vez del archivo. Alias incorrecto: subject04_t1w",
+      "modality": "T1",
+      "noise": "0",
+      "rf": "0"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "timestamp": "2026-03-20T17:13:13.951753",
+  "config": {
+    "modalities": [
+      "T1"
+    ],
+    "noise_levels": [
+      "0"
+    ],
+    "rf_levels": [
+      "0"
+    ],
+    "slice_thickness": [
+      "1mm"
+    ],
+    "format": "mnc.gz",
+    "target_dir": "data/raw",
+    "metadata_dir": "metadata",
+    "overwrite": false,
+    "subject": "normal"
+  },
+  "results": [
+    {
+      "filename": "normal_t1_pn0_rf0.mnc.gz",
+      "modality": "T1",
+      "noise": "0",
+      "rf": "0",
+      "dest": "C:\\Users\\manue\\Desktop\\Proyecto MRI\\data\\raw\\normal\\T1\\normal_t1_pn0_rf0.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "No se encontr\u00f3 link de descarga en la p\u00e1gina intermedia."
+    }
+  ]
+}
