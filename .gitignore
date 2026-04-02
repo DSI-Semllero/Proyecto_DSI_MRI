@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.mnc.gz
+*.nii.gz
+DataBase/data/
+.venv/
