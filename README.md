@@ -10,6 +10,7 @@
 - [🎯 Objetivo General](#-objetivo-general)
 - [📁 Estructura del repositorio](#-estructura-del-repositorio)
 - [🚀 Inicio rápido](#-inicio-rápido)
+  - [🧪 Probar manualmente con curl](#5️⃣-probar-manualmente-con-curl)
 - [🌐 API REST](#-api-rest)
   - [📋 Endpoints disponibles](#-endpoints-disponibles)
   - [🔎 Parámetros de filtro](#-parámetros-de-filtro-query-string)
@@ -87,12 +88,99 @@ Si los datos ya están descargados o el índice está desactualizado:
 python DataBase/scripts/rebuild_index.py
 ```
 
-### 4️⃣ Levantar la API
+### 4️⃣ Levantar la API y probar
 
 ```bash
 cd DataBase/api
 python app.py
 # 🟢 Corre en http://localhost:5000
+```
+
+### 5️⃣ Probar manualmente con curl
+
+Con la API corriendo, abre otra terminal y prueba los endpoints. Aquí van ejemplos reales con las respuestas que deberías obtener:
+
+**📂 Listar volúmenes MS de modalidad T2 sin ruido:**
+
+```bash
+curl "http://localhost:5000/api/volumes?class=ms&modality=T2&noise=0"
+```
+
+```json
+{
+  "filters": { "class": "ms", "modality": "T2", "noise": "0", "rf": null },
+  "items": [
+    {
+      "volume_id": "ms_t2_pn0_rf0",
+      "class": "ms",
+      "modality": "T2",
+      "noise": "0",
+      "rf": "0",
+      "path": "ms/T2/ms_t2_pn0_rf0.mnc.gz",
+      "size_bytes": 9430768,
+      "exists": true
+    },
+    {
+      "volume_id": "ms_t2_pn0_rf20",
+      "class": "ms",
+      "modality": "T2",
+      "noise": "0",
+      "rf": "20",
+      "path": "ms/T2/ms_t2_pn0_rf20.mnc.gz",
+      "size_bytes": 9513596,
+      "exists": true
+    },
+    {
+      "volume_id": "ms_t2_pn0_rf40",
+      "class": "ms",
+      "modality": "T2",
+      "noise": "0",
+      "rf": "40",
+      "path": "ms/T2/ms_t2_pn0_rf40.mnc.gz",
+      "size_bytes": 9510887,
+      "exists": true
+    }
+  ],
+  "pagination": { "page": 1, "page_size": 20, "total": 3 }
+}
+```
+
+**🔍 Ver detalle de un volumen específico:**
+
+```bash
+curl http://localhost:5000/api/volumes/ms_t2_pn0_rf0
+```
+
+```json
+{
+  "volume_id": "ms_t2_pn0_rf0",
+  "class": "ms",
+  "modality": "T2",
+  "noise": "0",
+  "rf": "0",
+  "path": "ms/T2/ms_t2_pn0_rf0.mnc.gz",
+  "size_bytes": 9430768,
+  "exists": true
+}
+```
+
+**💾 Descargar un volumen (~9 MB):**
+
+```bash
+curl -OJ http://localhost:5000/api/volumes/ms_t2_pn0_rf0/download
+# Descarga: ms_t2_pn0_rf0.mnc.gz (9.4 MB)
+```
+
+**❌ Consultar un volumen que no existe (retorna 404):**
+
+```bash
+curl http://localhost:5000/api/volumes/inexistente_xyz
+```
+
+```json
+{
+  "error": "Volumen 'inexistente_xyz' no encontrado."
+}
 ```
 
 ---
