@@ -13,6 +13,7 @@
 - [Base de datos de imagenes](#base-de-datos-de-imágenes)
 - [Tests](#tests)
 - [Guias de desarrollo](#guías-de-desarrollo)
+- [Compartir API con otros por internet](#compartir-api-con-otros-por-internet)
 - [Glosario](#glosario)
 - [Historia de Usuario](#historia-de-usuario)
 
@@ -169,6 +170,29 @@ Guías paso a paso para los integrantes del equipo:
 |---|---|---|
 | [manuel_guide.md](development_guides/manuel_guide.md) | Manuel — Especialista en Datos y Backend | `/api/volumes`, `/api/volumes/<id>`, `/api/volumes/<id>/download` |
 | [camila_guide.md](development_guides/camila_guide.md) | Camila — Endpoints de estado y configuración | `/api/health`, `/api/config`, `/api/runs`, `/api/stats` |
+
+---
+
+## Compartir API con otros por internet
+
+Para que otros miembros del equipo (o cualquier persona) puedan acceder a tu API local sin necesidad de desplegar en un servidor, puedes usar la función integrada **Port Forwarding** de Visual Studio Code.
+
+VS Code permite exponer puertos locales a internet usando los túneles de desarrollo de Microsoft (Dev Tunnels), sin instalar nada extra.
+
+### Pasos
+
+1. Asegúrate de que tu API esté corriendo localmente (`python app.py`).
+2. Abre el **panel inferior** de VS Code (donde está la Terminal).
+3. Haz clic en la pestaña **"Ports"** (Puertos).
+4. Haz clic en **"Forward a Port"** e ingresa el número del puerto donde corre tu API (por defecto `5000`).
+5. **Importante:** Por defecto la visibilidad es "Private". Haz clic derecho sobre el puerto y cámbialo a **"Port Visibility > Public"** para que cualquier persona con el link pueda acceder.
+6. Copia la URL que aparece en la columna **"Forwarded Address"** y compártela con tu equipo.
+
+Con esa URL pública, cualquier persona puede consumir los endpoints de la API como si estuviera en tu máquina local:
+
+```bash
+curl https://tu-url-forwarded.devtunnels.ms/api/volumes?modality=T1
+```
 
 ---
 
