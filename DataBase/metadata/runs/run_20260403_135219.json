@@ -1,0 +1,573 @@
+{
+  "timestamp": "2026-04-03T13:52:19.052533",
+  "config": {
+    "modalities": [
+      "T1",
+      "T2",
+      "PD"
+    ],
+    "noise_levels": [
+      "0",
+      "1",
+      "3",
+      "5",
+      "7",
+      "9"
+    ],
+    "rf_levels": [
+      "0",
+      "20",
+      "40"
+    ],
+    "slice_thickness": [
+      "1mm"
+    ],
+    "format": "mnc.gz",
+    "target_dir": "data/raw",
+    "metadata_dir": "metadata",
+    "overwrite": false,
+    "subject": "ms"
+  },
+  "results": [
+    {
+      "filename": "ms_t1_pn0_rf0.mnc.gz",
+      "modality": "T1",
+      "noise": "0",
+      "rf": "0",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/T1/ms_t1_pn0_rf0.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_t1_pn0_rf20.mnc.gz",
+      "modality": "T1",
+      "noise": "0",
+      "rf": "20",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/T1/ms_t1_pn0_rf20.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_t1_pn0_rf40.mnc.gz",
+      "modality": "T1",
+      "noise": "0",
+      "rf": "40",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/T1/ms_t1_pn0_rf40.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_t1_pn1_rf0.mnc.gz",
+      "modality": "T1",
+      "noise": "1",
+      "rf": "0",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/T1/ms_t1_pn1_rf0.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_t1_pn1_rf20.mnc.gz",
+      "modality": "T1",
+      "noise": "1",
+      "rf": "20",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/T1/ms_t1_pn1_rf20.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_t1_pn1_rf40.mnc.gz",
+      "modality": "T1",
+      "noise": "1",
+      "rf": "40",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/T1/ms_t1_pn1_rf40.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_t1_pn3_rf0.mnc.gz",
+      "modality": "T1",
+      "noise": "3",
+      "rf": "0",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/T1/ms_t1_pn3_rf0.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_t1_pn3_rf20.mnc.gz",
+      "modality": "T1",
+      "noise": "3",
+      "rf": "20",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/T1/ms_t1_pn3_rf20.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_t1_pn3_rf40.mnc.gz",
+      "modality": "T1",
+      "noise": "3",
+      "rf": "40",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/T1/ms_t1_pn3_rf40.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_t1_pn5_rf0.mnc.gz",
+      "modality": "T1",
+      "noise": "5",
+      "rf": "0",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/T1/ms_t1_pn5_rf0.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_t1_pn5_rf20.mnc.gz",
+      "modality": "T1",
+      "noise": "5",
+      "rf": "20",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/T1/ms_t1_pn5_rf20.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_t1_pn5_rf40.mnc.gz",
+      "modality": "T1",
+      "noise": "5",
+      "rf": "40",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/T1/ms_t1_pn5_rf40.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_t1_pn7_rf0.mnc.gz",
+      "modality": "T1",
+      "noise": "7",
+      "rf": "0",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/T1/ms_t1_pn7_rf0.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_t1_pn7_rf20.mnc.gz",
+      "modality": "T1",
+      "noise": "7",
+      "rf": "20",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/T1/ms_t1_pn7_rf20.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_t1_pn7_rf40.mnc.gz",
+      "modality": "T1",
+      "noise": "7",
+      "rf": "40",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/T1/ms_t1_pn7_rf40.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_t1_pn9_rf0.mnc.gz",
+      "modality": "T1",
+      "noise": "9",
+      "rf": "0",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/T1/ms_t1_pn9_rf0.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_t1_pn9_rf20.mnc.gz",
+      "modality": "T1",
+      "noise": "9",
+      "rf": "20",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/T1/ms_t1_pn9_rf20.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_t1_pn9_rf40.mnc.gz",
+      "modality": "T1",
+      "noise": "9",
+      "rf": "40",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/T1/ms_t1_pn9_rf40.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_t2_pn0_rf0.mnc.gz",
+      "modality": "T2",
+      "noise": "0",
+      "rf": "0",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/T2/ms_t2_pn0_rf0.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_t2_pn0_rf20.mnc.gz",
+      "modality": "T2",
+      "noise": "0",
+      "rf": "20",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/T2/ms_t2_pn0_rf20.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_t2_pn0_rf40.mnc.gz",
+      "modality": "T2",
+      "noise": "0",
+      "rf": "40",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/T2/ms_t2_pn0_rf40.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_t2_pn1_rf0.mnc.gz",
+      "modality": "T2",
+      "noise": "1",
+      "rf": "0",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/T2/ms_t2_pn1_rf0.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_t2_pn1_rf20.mnc.gz",
+      "modality": "T2",
+      "noise": "1",
+      "rf": "20",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/T2/ms_t2_pn1_rf20.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_t2_pn1_rf40.mnc.gz",
+      "modality": "T2",
+      "noise": "1",
+      "rf": "40",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/T2/ms_t2_pn1_rf40.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_t2_pn3_rf0.mnc.gz",
+      "modality": "T2",
+      "noise": "3",
+      "rf": "0",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/T2/ms_t2_pn3_rf0.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_t2_pn3_rf20.mnc.gz",
+      "modality": "T2",
+      "noise": "3",
+      "rf": "20",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/T2/ms_t2_pn3_rf20.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_t2_pn3_rf40.mnc.gz",
+      "modality": "T2",
+      "noise": "3",
+      "rf": "40",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/T2/ms_t2_pn3_rf40.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_t2_pn5_rf0.mnc.gz",
+      "modality": "T2",
+      "noise": "5",
+      "rf": "0",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/T2/ms_t2_pn5_rf0.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_t2_pn5_rf20.mnc.gz",
+      "modality": "T2",
+      "noise": "5",
+      "rf": "20",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/T2/ms_t2_pn5_rf20.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_t2_pn5_rf40.mnc.gz",
+      "modality": "T2",
+      "noise": "5",
+      "rf": "40",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/T2/ms_t2_pn5_rf40.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_t2_pn7_rf0.mnc.gz",
+      "modality": "T2",
+      "noise": "7",
+      "rf": "0",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/T2/ms_t2_pn7_rf0.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_t2_pn7_rf20.mnc.gz",
+      "modality": "T2",
+      "noise": "7",
+      "rf": "20",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/T2/ms_t2_pn7_rf20.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_t2_pn7_rf40.mnc.gz",
+      "modality": "T2",
+      "noise": "7",
+      "rf": "40",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/T2/ms_t2_pn7_rf40.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_t2_pn9_rf0.mnc.gz",
+      "modality": "T2",
+      "noise": "9",
+      "rf": "0",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/T2/ms_t2_pn9_rf0.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_t2_pn9_rf20.mnc.gz",
+      "modality": "T2",
+      "noise": "9",
+      "rf": "20",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/T2/ms_t2_pn9_rf20.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_t2_pn9_rf40.mnc.gz",
+      "modality": "T2",
+      "noise": "9",
+      "rf": "40",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/T2/ms_t2_pn9_rf40.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_pd_pn0_rf0.mnc.gz",
+      "modality": "PD",
+      "noise": "0",
+      "rf": "0",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/PD/ms_pd_pn0_rf0.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_pd_pn0_rf20.mnc.gz",
+      "modality": "PD",
+      "noise": "0",
+      "rf": "20",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/PD/ms_pd_pn0_rf20.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_pd_pn0_rf40.mnc.gz",
+      "modality": "PD",
+      "noise": "0",
+      "rf": "40",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/PD/ms_pd_pn0_rf40.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_pd_pn1_rf0.mnc.gz",
+      "modality": "PD",
+      "noise": "1",
+      "rf": "0",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/PD/ms_pd_pn1_rf0.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_pd_pn1_rf20.mnc.gz",
+      "modality": "PD",
+      "noise": "1",
+      "rf": "20",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/PD/ms_pd_pn1_rf20.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_pd_pn1_rf40.mnc.gz",
+      "modality": "PD",
+      "noise": "1",
+      "rf": "40",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/PD/ms_pd_pn1_rf40.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_pd_pn3_rf0.mnc.gz",
+      "modality": "PD",
+      "noise": "3",
+      "rf": "0",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/PD/ms_pd_pn3_rf0.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_pd_pn3_rf20.mnc.gz",
+      "modality": "PD",
+      "noise": "3",
+      "rf": "20",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/PD/ms_pd_pn3_rf20.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_pd_pn3_rf40.mnc.gz",
+      "modality": "PD",
+      "noise": "3",
+      "rf": "40",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/PD/ms_pd_pn3_rf40.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_pd_pn5_rf0.mnc.gz",
+      "modality": "PD",
+      "noise": "5",
+      "rf": "0",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/PD/ms_pd_pn5_rf0.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_pd_pn5_rf20.mnc.gz",
+      "modality": "PD",
+      "noise": "5",
+      "rf": "20",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/PD/ms_pd_pn5_rf20.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_pd_pn5_rf40.mnc.gz",
+      "modality": "PD",
+      "noise": "5",
+      "rf": "40",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/PD/ms_pd_pn5_rf40.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_pd_pn7_rf0.mnc.gz",
+      "modality": "PD",
+      "noise": "7",
+      "rf": "0",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/PD/ms_pd_pn7_rf0.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_pd_pn7_rf20.mnc.gz",
+      "modality": "PD",
+      "noise": "7",
+      "rf": "20",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/PD/ms_pd_pn7_rf20.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_pd_pn7_rf40.mnc.gz",
+      "modality": "PD",
+      "noise": "7",
+      "rf": "40",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/PD/ms_pd_pn7_rf40.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_pd_pn9_rf0.mnc.gz",
+      "modality": "PD",
+      "noise": "9",
+      "rf": "0",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/PD/ms_pd_pn9_rf0.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_pd_pn9_rf20.mnc.gz",
+      "modality": "PD",
+      "noise": "9",
+      "rf": "20",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/PD/ms_pd_pn9_rf20.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    },
+    {
+      "filename": "ms_pd_pn9_rf40.mnc.gz",
+      "modality": "PD",
+      "noise": "9",
+      "rf": "40",
+      "dest": "/media/stivenson/Windows-SSD/Users/stive/projects/Semillero DSI/project-MRI/DataBase/data/raw/ms/PD/ms_pd_pn9_rf40.mnc.gz",
+      "status": "error",
+      "size_bytes": null,
+      "error": "Archivo muy peque\u00f1o (20 bytes). Respuesta: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'"
+    }
+  ]
+}
