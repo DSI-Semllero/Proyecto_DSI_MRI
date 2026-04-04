@@ -10,7 +10,9 @@
 - [🎯 Objetivo General](#-objetivo-general)
 - [📁 Estructura del repositorio](#-estructura-del-repositorio)
 - [🚀 Inicio rápido](#-inicio-rápido)
-  - [🧪 Probar manualmente con curl](#5️⃣-probar-manualmente-con-curl)
+  - [🐧 Linux](#-linux)
+  - [🪟 Windows (Git Bash)](#-windows-git-bash)
+- [🖥️ Frontend (React + Vite)](#️-frontend-react--vite)
 - [🌐 API REST](#-api-rest)
   - [📋 Endpoints disponibles](#-endpoints-disponibles)
   - [🔎 Parámetros de filtro](#-parámetros-de-filtro-query-string)
@@ -57,6 +59,7 @@ La plataforma debe permitir:
 | 🖼️ [`DataBase/data/preview/`](DataBase/data/preview/) | Imágenes de muestra y [📄 catálogo visual de la base de datos](DataBase/data/preview/CATALOGO_IMAGENES.md) |
 | 📊 [`DataBase/metadata/`](DataBase/metadata/) | Índice de volúmenes (`index.jsonl`) y logs de ejecución de descargas |
 | ⚙️ [`DataBase/config/`](DataBase/config/) | Configuración de descarga (`download_config.json`): modalidades, ruido, RF, sujeto |
+| 🎨 [`frontend/`](frontend/) | Frontend React + Vite — visor MRI de 3 planos ortogonales y demo de consumo de API |
 | 📘 [`development_guides/`](development_guides/) | Guías de desarrollo paso a paso para los integrantes del equipo |
 | 📖 [`glossary.md`](glossary.md) | Glosario de términos de imagenología médica y Git |
 | 🤖 [`CLAUDE.md`](CLAUDE.md) | Guía de contexto para Claude Code |
@@ -65,35 +68,72 @@ La plataforma debe permitir:
 
 ## 🚀 Inicio rápido
 
-### 1️⃣ Instalar dependencias
+### 🐧 Linux
 
 ```bash
+# 1. Clonar el repositorio
+git clone https://github.com/tu-usuario/project-MRI.git
+cd project-MRI
+
+# 2. Crear entorno virtual e instalar dependencias del backend
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r DataBase/api/requirements.txt
 pip install requests    # para el script de descarga
-```
 
-### 2️⃣ Descargar datos desde BrainWeb
-
-Editar `DataBase/config/download_config.json` para seleccionar el sujeto (`"normal"` o `"ms"`), luego:
-
-```bash
+# 3. (Opcional) Descargar datos desde BrainWeb si no están en el repo
+#    Editar DataBase/config/download_config.json para elegir sujeto ("normal" o "ms")
 python DataBase/scripts/download_sbd.py
-```
 
-### 3️⃣ Reconstruir el índice
-
-Si los datos ya están descargados o el índice está desactualizado:
-
-```bash
+# 4. Reconstruir el índice (si los datos están desactualizados)
 python DataBase/scripts/rebuild_index.py
-```
 
-### 4️⃣ Levantar la API y probar
-
-```bash
+# 5. Levantar la API
 cd DataBase/api
 python app.py
-# 🟢 Corre en http://localhost:5000
+# 🟢 Backend corriendo en http://localhost:5000
+
+# 6. (En otra terminal) Instalar y levantar el frontend
+cd frontend
+npm install
+node node_modules/vite/bin/vite.js
+# 🟢 Frontend corriendo en http://localhost:5173
+#    Demo de consumo de API en http://localhost:5173/demo
+```
+
+> **Nota Linux:** Si el repo está en una partición NTFS, `npm run dev` puede fallar por permisos. Usar `node node_modules/vite/bin/vite.js` en su lugar.
+
+### 🪟 Windows (Git Bash)
+
+```bash
+# 1. Clonar el repositorio
+git clone https://github.com/tu-usuario/project-MRI.git
+cd project-MRI
+
+# 2. Crear entorno virtual e instalar dependencias del backend
+python -m venv .venv
+source .venv/Scripts/activate
+pip install -r DataBase/api/requirements.txt
+pip install requests    # para el script de descarga
+
+# 3. (Opcional) Descargar datos desde BrainWeb si no están en el repo
+#    Editar DataBase/config/download_config.json para elegir sujeto ("normal" o "ms")
+python DataBase/scripts/download_sbd.py
+
+# 4. Reconstruir el índice (si los datos están desactualizados)
+python DataBase/scripts/rebuild_index.py
+
+# 5. Levantar la API
+cd DataBase/api
+python app.py
+# 🟢 Backend corriendo en http://localhost:5000
+
+# 6. (En otra terminal Git Bash) Instalar y levantar el frontend
+cd frontend
+npm install
+npm run dev
+# 🟢 Frontend corriendo en http://localhost:5173
+#    Demo de consumo de API en http://localhost:5173/demo
 ```
 
 ### 5️⃣ Probar manualmente con curl
@@ -185,6 +225,26 @@ curl http://localhost:5000/api/volumes/inexistente_xyz
 
 ---
 
+## 🖥️ Frontend (React + Vite)
+
+El frontend está en [`frontend/`](frontend/) y contiene:
+
+| Componente | Descripción |
+|---|---|
+| `MRIViewer.jsx` | Visor 3D que descarga un volumen NIfTI, lo descomprime en el navegador con `nifti-reader-js` y renderiza 3 planos ortogonales en `<canvas>` |
+| `DemoApiViewer.jsx` | Demo sencillo que consume la API real: lista volúmenes del endpoint `/api/volumes`, y al seleccionar uno muestra los 3 cortes como `<img>` consumiendo `/api/volumes/{id}/slice` |
+
+**Rutas del frontend:**
+
+| URL | Qué muestra |
+|---|---|
+| `http://localhost:5173/` | Visor MRI original (NIfTI externo de demo) |
+| `http://localhost:5173/demo` | Demo que consume la API real del proyecto |
+
+El proxy de Vite redirige `/api/*` al backend Flask en `localhost:5000` automáticamente.
+
+---
+
 ## 🌐 API REST
 
 ### 📋 Endpoints disponibles
@@ -194,6 +254,8 @@ curl http://localhost:5000/api/volumes/inexistente_xyz
 | `GET` | `/api/volumes` | Lista volúmenes con filtros opcionales y paginación | ✅ Implementado |
 | `GET` | `/api/volumes/<volume_id>` | Detalle de un volumen específico | ✅ Implementado |
 | `GET` | `/api/volumes/<volume_id>/download` | Descarga el archivo `.mnc.gz` | ✅ Implementado |
+| `GET` | `/api/volumes/<volume_id>/nifti` | Convierte `.mnc.gz` a `.nii.gz` al vuelo y lo descarga | ✅ Implementado |
+| `GET` | `/api/volumes/<volume_id>/slice` | Devuelve un corte 2D como imagen PNG | ✅ Implementado |
 | `GET` | `/api/health` | Estado de salud de la API | 🔜 Pendiente — Camila |
 | `GET` | `/api/config` | Configuración actual de descarga | 🔜 Pendiente — Camila |
 | `GET` | `/api/runs` | Historial de ejecuciones de descarga | 🔜 Pendiente — Camila |
@@ -210,6 +272,13 @@ curl http://localhost:5000/api/volumes/inexistente_xyz
 | `page` | entero >= 1 | `?page=2` |
 | `page_size` | entero >= 1 | `?page_size=10` |
 
+**Parámetros del endpoint `/slice`:**
+
+| Parámetro | Valores posibles | Default | Ejemplo |
+|---|---|---|---|
+| `axis` | `axial`, `sagital`, `coronal` | `axial` | `?axis=sagital` |
+| `index` | entero (0 a dim-1) | mitad del eje | `?index=90` |
+
 ### 💻 Ejemplos con curl
 
 ```bash
@@ -222,8 +291,17 @@ curl "http://localhost:5000/api/volumes?class=ms&noise=5"
 # 📄 Detalle de un volumen
 curl http://localhost:5000/api/volumes/normal_t1_pn0_rf0
 
-# 💾 Descargar un volumen
+# 💾 Descargar un volumen (.mnc.gz original)
 curl -OJ http://localhost:5000/api/volumes/normal_t1_pn0_rf0/download
+
+# 🔄 Descargar convertido a NIfTI (.nii.gz)
+curl -OJ http://localhost:5000/api/volumes/normal_t1_pn0_rf0/nifti
+
+# 🖼️ Ver un corte axial como imagen PNG (se abre en el navegador)
+# http://localhost:5000/api/volumes/normal_t1_pn0_rf0/slice?axis=axial&index=90
+
+# 🖼️ Descargar un corte sagital como PNG
+curl -o corte_sagital.png "http://localhost:5000/api/volumes/normal_t1_pn0_rf0/slice?axis=sagital"
 ```
 
 ---
@@ -278,6 +356,7 @@ Guías paso a paso para los integrantes del equipo:
 |---|---|---|
 | 📘 [manuel_guide.md](development_guides/manuel_guide.md) | **Manuel** — Especialista en Datos y Backend | `/api/volumes`, `/api/volumes/<id>`, `/api/volumes/<id>/download` |
 | 📗 [camila_guide.md](development_guides/camila_guide.md) | **Camila** — Endpoints de estado y configuración | `/api/health`, `/api/config`, `/api/runs`, `/api/stats` |
+| 📙 Frontend | **Jhan** — Visualización MRI (React + Vite) | Visor 3 planos ortogonales, demo de consumo de API |
 
 ---
 
