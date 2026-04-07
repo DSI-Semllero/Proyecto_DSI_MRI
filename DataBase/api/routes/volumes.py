@@ -58,3 +58,21 @@ def download_volume(volume_id: str):
         as_attachment=True,
         download_name=path.name,
     )
+@volumes_bp.route("/volumes/<volume_id>/download/nifti", methods=["GET"])
+def download_volume_nifti(volume_id: str):
+    """Descarga el archivo convertido a .nii.gz."""
+    from services.file_service import convert_to_nifti
+    path, error = resolve_volume_path(volume_id)
+    if error:
+        return jsonify({"error": error}), 404
+
+    nii_path, error = convert_to_nifti(path)
+    if error:
+        return jsonify({"error": error}), 500
+
+    return send_file(
+        nii_path,
+        mimetype="application/gzip",
+        as_attachment=True,
+        download_name=nii_path.name,
+    )
