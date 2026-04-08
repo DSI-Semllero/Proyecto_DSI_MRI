@@ -66,15 +66,34 @@ def download_volume(volume_id: str):
         as_attachment=True,
         download_name=path.name,
     )
+<<<<<<< HEAD
+@volumes_bp.route("/volumes/<volume_id>/download/nifti", methods=["GET"])
+def download_volume_nifti(volume_id: str):
+    """Descarga el archivo convertido a .nii.gz."""
+    from services.file_service import convert_to_nifti
+=======
 
 
 @volumes_bp.route("/volumes/<volume_id>/nifti", methods=["GET"])
 def download_volume_as_nifti(volume_id: str):
     """Convierte el .mnc.gz a .nii.gz al vuelo y lo envía al cliente."""
+>>>>>>> 7629fa21ab85f8099724cf0d74ad5ea12e1f3c64
     path, error = resolve_volume_path(volume_id)
     if error:
         return jsonify({"error": error}), 404
 
+<<<<<<< HEAD
+    nii_path, error = convert_to_nifti(path)
+    if error:
+        return jsonify({"error": error}), 500
+
+    return send_file(
+        nii_path,
+        mimetype="application/gzip",
+        as_attachment=True,
+        download_name=nii_path.name,
+    )
+=======
     img = nib.load(str(path))
     data = img.get_fdata().astype(np.float32)
     nifti_img = nib.Nifti1Image(data, img.affine)
@@ -144,3 +163,4 @@ def get_volume_slice(volume_id: str):
     buf.seek(0)
 
     return send_file(buf, mimetype="image/png")
+>>>>>>> 7629fa21ab85f8099724cf0d74ad5ea12e1f3c64
