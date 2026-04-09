@@ -41,13 +41,34 @@ function FilterPill({ label, active, onClick }) {
 
 function SlicePanel({ volumeId, axis }) {
   const src = `${API}/volumes/${volumeId}/slice?axis=${axis}`;
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  // Reset al cambiar de volumen o eje
+  useEffect(() => {
+    setLoading(true);
+    setError(false);
+  }, [volumeId, axis]);
+
   return (
     <div style={styles.sliceCard}>
       <div style={styles.sliceHeader}>
         <span style={styles.axisTag}>{LABELS_AXIS[axis]}</span>
       </div>
       <div style={styles.imgWrapper}>
-        <img src={src} alt={axis} style={styles.img} />
+        {loading && !error && (
+          <div style={styles.spinner} />
+        )}
+        <img
+          src={src}
+          alt={axis}
+          style={{ ...styles.img, opacity: loading ? 0 : 1 }}
+          onLoad={() => setLoading(false)}
+          onError={() => { setLoading(false); setError(true); }}
+        />
+        {error && (
+          <div style={styles.errorOverlay}>Cargando datos...</div>
+        )}
         <div style={styles.imgOverlay}>
           <span style={styles.overlayAxis}>{LABELS_AXIS[axis].toUpperCase()}</span>
         </div>
@@ -615,6 +636,24 @@ const styles = {
     borderTop: "1px solid #21262d",
     wordBreak: "break-all",
     lineHeight: 1.5,
+  },
+
+  // Spinner
+  spinner: {
+    position: "absolute",
+    width: 28,
+    height: 28,
+    border: "3px solid #21262d",
+    borderTop: "3px solid #58a6ff",
+    borderRadius: "50%",
+    animation: "spin 0.8s linear infinite",
+    zIndex: 2,
+  },
+  errorOverlay: {
+    position: "absolute",
+    fontSize: 12,
+    color: "#8b949e",
+    zIndex: 2,
   },
 
   // Empty state
