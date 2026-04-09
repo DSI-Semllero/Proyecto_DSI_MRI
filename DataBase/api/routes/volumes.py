@@ -1,6 +1,4 @@
 import io
-import gzip
-import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -13,7 +11,7 @@ from services.index_service import (
     filter_volumes,
     paginate,
 )
-from services.file_service import resolve_volume_path
+from services.file_service import resolve_volume_path, convert_to_nifti
 
 volumes_bp = Blueprint("volumes", __name__)
 

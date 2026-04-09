@@ -1,8 +1,4 @@
 flask>=3.0
-<<<<<<< HEAD
-nibabel
-=======
 nibabel>=5.0
 numpy>=1.24
 Pillow>=10.0
->>>>>>> 7629fa21ab85f8099724cf0d74ad5ea12e1f3c64
