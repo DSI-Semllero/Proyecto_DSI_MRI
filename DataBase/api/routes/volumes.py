@@ -109,14 +109,15 @@ def get_volume_slice(volume_id: str):
     dimX, dimY, dimZ = data.shape
 
     # Índice por defecto: mitad del eje
-    default_idx = {"axial": dimZ // 2, "sagital": dimX // 2, "coronal": dimY // 2}
+    # BrainWeb MNC: dim0=sagital, dim1=coronal, dim2=axial
+    default_idx = {"axial": dimX // 2, "sagital": dimZ // 2, "coronal": dimY // 2}
     index = int(request.args.get("index", default_idx[axis]))
 
     # Extraer el corte 2D
     if axis == "axial":
-        slc = data[:, :, min(index, dimZ - 1)]
-    elif axis == "sagital":
         slc = data[min(index, dimX - 1), :, :]
+    elif axis == "sagital":
+        slc = data[:, :, min(index, dimZ - 1)]
     else:
         slc = data[:, min(index, dimY - 1), :]
 
@@ -124,7 +125,9 @@ def get_volume_slice(volume_id: str):
     p2, p98 = np.percentile(slc, [2, 98])
     rng = p98 - p2 if p98 != p2 else 1
     normalized = np.clip((slc - p2) / rng * 255, 0, 255).astype(np.uint8)
-    normalized = np.rot90(normalized)
+    # Axial: 1 rotación (90° antihorario), sagital/coronal: 2 rotaciones (180°)
+    rotations = 2 if axis in ("sagital", "coronal") else 1
+    normalized = np.rot90(normalized, k=rotations)
 
     # Convertir a PNG
     pil_img = Image.fromarray(normalized, mode="L")
