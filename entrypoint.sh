@@ -12,8 +12,10 @@ download_data() {
             echo "=== Datos MRI no encontrados ($FILE_COUNT/108). Descargando de BrainWeb en background... ==="
             mkdir -p "$DATA_DIR"
 
-            # Symlink para que download_sbd.py escriba en el Volume
-            ln -sfn "$DATA_DIR" /app/DataBase/data/raw 2>/dev/null || true
+            # Crear directorio padre y symlink para que download_sbd.py escriba en el Volume
+            mkdir -p /app/DataBase/data
+            rm -rf /app/DataBase/data/raw
+            ln -sfn "$DATA_DIR" /app/DataBase/data/raw
 
             cd /app/DataBase
 
