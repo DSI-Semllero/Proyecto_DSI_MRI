@@ -51,14 +51,8 @@ def load_all_volumes() -> list[dict]:
                 "noise":      entry["noise"],
                 "rf":         entry["rf"],
                 "size_bytes": entry["size_bytes"],
-<<<<<<< HEAD
-                "path":       str(Path(*Path(normalized).parts[-3:])),  # relativa para JSON
-                "full_path":  normalized,                               # absoluta para disco
-                "exists":     _volume_exists(normalized),
-=======
                 "path":      str(Path(abs_path).relative_to(DATA_DIR)),
                 "exists":    _volume_exists(abs_path),
->>>>>>> 7629fa21ab85f8099724cf0d74ad5ea12e1f3c64
             })
     return volumes
 
