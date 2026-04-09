@@ -6,6 +6,7 @@
  */
 
 import { useEffect, useState, useMemo } from "react";
+import unisimonLogo from "./assets/unisimon-logo.png";
 
 const API = "/api";
 
@@ -72,32 +73,56 @@ export default function DemoApiViewer() {
       .catch((err) => setError(err.message));
   }, []);
 
-  // Filtrar volúmenes según clase + filtros activos
-  const filtered = useMemo(() => {
-    return allVolumes.filter((v) => {
-      if (v.class !== activeClass) return false;
-      if (modality && v.modality?.toUpperCase() !== modality.toLowerCase() &&
-          v.modality?.toUpperCase() !== modality) return false;
+  // Todos los volúmenes de la clase activa (para el combobox)
+  const classVolumes = useMemo(() => {
+    return allVolumes.filter((v) => v.class === activeClass);
+  }, [allVolumes, activeClass]);
+
+  // Volumen que coincide con los filtros activos
+  const matchByFilters = useMemo(() => {
+    return classVolumes.find((v) => {
+      if (modality && v.modality?.toUpperCase() !== modality) return false;
       if (noise !== "" && String(v.noise) !== noise) return false;
       if (rf !== "" && String(v.rf) !== rf) return false;
       return true;
     });
-  }, [allVolumes, activeClass, modality, noise, rf]);
+  }, [classVolumes, modality, noise, rf]);
 
-  // Auto-seleccionar primer resultado cuando cambian filtros
+  // Auto-seleccionar cuando cambian filtros
   useEffect(() => {
-    if (filtered.length > 0) {
-      setSelectedId(filtered[0].volume_id);
-    } else {
-      setSelectedId("");
+    if (matchByFilters) {
+      setSelectedId(matchByFilters.volume_id);
+    } else if (classVolumes.length > 0 && !classVolumes.find((v) => v.volume_id === selectedId)) {
+      setSelectedId(classVolumes[0].volume_id);
     }
-  }, [filtered]);
+  }, [matchByFilters, classVolumes]);
+
+  // Cuando cambia el combobox, sincronizar filtros con el volumen seleccionado
+  const handleSelectVolume = (id) => {
+    setSelectedId(id);
+    const vol = allVolumes.find((v) => v.volume_id === id);
+    if (vol) {
+      setModality(vol.modality?.toUpperCase() || "");
+      setNoise(String(vol.noise));
+      setRf(String(vol.rf));
+    }
+  };
+
+  const formatVolumeName = (v) => {
+    const cls = v.class === "normal" ? "Normal" : "MS";
+    return `${cls} · ${v.modality?.toUpperCase()} — Ruido ${v.noise}% — RF ${v.rf}%`;
+  };
 
   const toggle = (val, setter, current) =>
     setter(current === val ? "" : val);
 
   return (
     <div style={styles.page}>
+      {/* ── Header institucional ── */}
+      <div style={styles.uniBar}>
+        <img src={unisimonLogo} alt="Universidad Simón Bolívar" style={styles.uniLogo} />
+      </div>
+
       {/* ── Header ── */}
       <header style={styles.header}>
         <div style={styles.headerInner}>
@@ -194,22 +219,30 @@ export default function DemoApiViewer() {
             </div>
           </div>
 
-          {/* Selector manual */}
-          <div style={styles.filterDivider} />
-          <div style={styles.filterGroup}>
-            <span style={styles.filterLabel}>Volumen</span>
+        </div>
+
+        {/* ── Selector de volumen ── */}
+        <div style={styles.volumeSelector}>
+          <div style={styles.volumeSelectorLeft}>
+            <span style={styles.volumeSelectorIcon}>🧬</span>
+            <div>
+              <span style={styles.volumeSelectorTitle}>Volumen activo</span>
+              <span style={styles.volumeSelectorCount}>{classVolumes.length} disponibles</span>
+            </div>
+          </div>
+          <div style={styles.selectWrapper}>
             <select
               value={selectedId}
-              onChange={(e) => setSelectedId(e.target.value)}
+              onChange={(e) => handleSelectVolume(e.target.value)}
               style={styles.select}
             >
-              <option value="">— sin resultados —</option>
-              {filtered.map((v) => (
+              {classVolumes.map((v) => (
                 <option key={v.volume_id} value={v.volume_id}>
-                  {v.volume_id}
+                  {formatVolumeName(v)}
                 </option>
               ))}
             </select>
+            <span style={styles.selectArrow}>▾</span>
           </div>
         </div>
 
@@ -245,8 +278,8 @@ export default function DemoApiViewer() {
           </div>
         ) : (
           <div style={styles.emptyState}>
-            {filtered.length === 0
-              ? "No hay volúmenes con los filtros seleccionados."
+            {classVolumes.length === 0
+              ? "No hay volúmenes disponibles."
               : "Selecciona un volumen para visualizar los cortes."}
           </div>
         )}
@@ -271,6 +304,22 @@ function MetaItem({ label, value, mono }) {
 }
 
 const styles = {
+  // Universidad header
+  uniBar: {
+    background: "#ffffff",
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: "12px 32px",
+    boxShadow: "0 1px 4px rgba(0,0,0,0.15)",
+    position: "relative",
+    zIndex: 10,
+  },
+  uniLogo: {
+    height: 40,
+    objectFit: "contain",
+  },
+
   page: {
     minHeight: "100vh",
     background: "#0d1117",
@@ -390,15 +439,69 @@ const styles = {
     background: "#21262d",
     margin: "0 4px",
   },
-  select: {
-    padding: "6px 12px",
+  // Volume selector
+  volumeSelector: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    background: "linear-gradient(135deg, #161b22 0%, #1c2333 100%)",
+    border: "1px solid #30363d",
+    borderRadius: 10,
+    padding: "14px 20px",
+    marginBottom: 16,
+    gap: 16,
+  },
+  volumeSelectorLeft: {
+    display: "flex",
+    alignItems: "center",
+    gap: 10,
+    flexShrink: 0,
+  },
+  volumeSelectorIcon: {
+    fontSize: 24,
+    lineHeight: 1,
+  },
+  volumeSelectorTitle: {
+    display: "block",
     fontSize: 13,
-    borderRadius: 6,
+    fontWeight: 700,
+    color: "#e6edf3",
+    letterSpacing: "-0.01em",
+  },
+  volumeSelectorCount: {
+    display: "block",
+    fontSize: 11,
+    color: "#8b949e",
+    marginTop: 1,
+  },
+  selectWrapper: {
+    position: "relative",
+    flex: 1,
+    maxWidth: 420,
+  },
+  select: {
+    width: "100%",
+    padding: "10px 36px 10px 14px",
+    fontSize: 13,
+    fontWeight: 600,
+    borderRadius: 8,
     border: "1px solid #30363d",
     background: "#0d1117",
     color: "#e6edf3",
-    minWidth: 220,
     cursor: "pointer",
+    appearance: "none",
+    WebkitAppearance: "none",
+    transition: "border-color 0.15s, box-shadow 0.15s",
+    outline: "none",
+  },
+  selectArrow: {
+    position: "absolute",
+    right: 12,
+    top: "50%",
+    transform: "translateY(-50%)",
+    color: "#58a6ff",
+    fontSize: 14,
+    pointerEvents: "none",
   },
 
   // Error
