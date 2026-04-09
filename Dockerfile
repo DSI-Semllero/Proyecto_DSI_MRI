@@ -17,7 +17,7 @@ FROM python:3.12-slim
 WORKDIR /app
 
 COPY DataBase/api/requirements.txt /app/requirements.txt
-RUN pip install --no-cache-dir -r requirements.txt gunicorn
+RUN pip install --no-cache-dir -r requirements.txt gunicorn requests
 
 # Application code
 COPY DataBase/ /app/DataBase/
@@ -25,8 +25,10 @@ COPY DataBase/ /app/DataBase/
 # Frontend build output
 COPY --from=frontend-build /app/frontend/dist /app/static
 
+# Entrypoint: descarga datos si el Volume esta vacio, luego arranca gunicorn
+COPY entrypoint.sh /app/entrypoint.sh
+RUN chmod +x /app/entrypoint.sh
+
 EXPOSE 5000
 
-# --chdir ensures working directory is DataBase/api/ so relative imports work
-# Shell form enables ${PORT} variable expansion (Railway injects PORT)
-CMD gunicorn --config /app/DataBase/api/gunicorn.conf.py --chdir /app/DataBase/api app:app
+CMD ["/app/entrypoint.sh"]
