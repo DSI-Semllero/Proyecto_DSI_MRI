@@ -85,3 +85,53 @@ def download_volume_as_nifti(volume_id: str):
         as_attachment=True,
         download_name=nii_path.name,
     )
+
+
+@volumes_bp.route("/volumes/<volume_id>/slice", methods=["GET"])
+def get_volume_slice(volume_id: str):
+    """
+    Devuelve un corte 2D del volumen como imagen PNG.
+
+    Query params:
+      axis  = axial | sagital | coronal  (default: axial)
+      index = número de corte (default: mitad del eje)
+
+    Ejemplo: GET /api/volumes/normal_t1_pn0_rf0/slice?axis=axial&index=90
+    """
+    path, error = resolve_volume_path(volume_id)
+    if error:
+        return jsonify({"error": error}), 404
+
+    axis = request.args.get("axis", "axial")
+    if axis not in ("axial", "sagital", "coronal"):
+        return jsonify({"error": "axis debe ser: axial, sagital o coronal"}), 400
+
+    img = nib.load(str(path))
+    data = img.get_fdata().astype(np.float32)
+    dimX, dimY, dimZ = data.shape
+
+    # Índice por defecto: mitad del eje
+    default_idx = {"axial": dimZ // 2, "sagital": dimX // 2, "coronal": dimY // 2}
+    index = int(request.args.get("index", default_idx[axis]))
+
+    # Extraer el corte 2D
+    if axis == "axial":
+        slc = data[:, :, min(index, dimZ - 1)]
+    elif axis == "sagital":
+        slc = data[min(index, dimX - 1), :, :]
+    else:
+        slc = data[:, min(index, dimY - 1), :]
+
+    # Normalizar a 0-255 (percentil 2-98)
+    p2, p98 = np.percentile(slc, [2, 98])
+    rng = p98 - p2 if p98 != p2 else 1
+    normalized = np.clip((slc - p2) / rng * 255, 0, 255).astype(np.uint8)
+    normalized = np.rot90(normalized)
+
+    # Convertir a PNG
+    pil_img = Image.fromarray(normalized, mode="L")
+    buf = io.BytesIO()
+    pil_img.save(buf, format="PNG")
+    buf.seek(0)
+
+    return send_file(buf, mimetype="image/png")
