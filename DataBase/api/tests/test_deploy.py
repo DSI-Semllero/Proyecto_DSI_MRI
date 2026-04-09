@@ -235,6 +235,13 @@ def test_entrypoint_ends_with_gunicorn():
     assert "exec gunicorn" in content
 
 
+def test_entrypoint_downloads_in_background():
+    """entrypoint.sh lanza la descarga en background para no bloquear el healthcheck."""
+    entrypoint = Path(__file__).resolve().parent.parent.parent.parent / "entrypoint.sh"
+    content = entrypoint.read_text()
+    assert "download_data &" in content
+
+
 # ── Archivos de deploy ──────────────────────────────────────────────────────
 
 def test_dockerfile_exists():
