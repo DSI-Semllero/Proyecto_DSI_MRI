@@ -16,6 +16,13 @@ cd DataBase/api && python app.py
 # Runs on http://localhost:5000
 ```
 
+## Running the Frontend
+
+```bash
+cd frontend && npm install && npm run dev
+# Vite dev server with proxy to the API
+```
+
 ## Running Tests
 
 ```bash
@@ -51,9 +58,9 @@ python DataBase/scripts/rebuild_index.py
 
 - `DataBase/api/app.py` — Flask entry point, registers blueprints
 - `DataBase/api/config.py` — Centralized path constants (BASE_DIR, DATA_DIR, INDEX_FILE, etc.)
-- `DataBase/api/routes/volumes.py` — HTTP endpoints for volumes (list, detail, download)
+- `DataBase/api/routes/volumes.py` — HTTP endpoints for volumes (list, detail, download, NIfTI conversion, 2D slice extraction)
 - `DataBase/api/services/index_service.py` — Loads JSONL index, normalizes any path format (relative, Windows abs, Linux abs) to local absolute paths, filters and paginates
-- `DataBase/api/services/file_service.py` — Resolves file paths against DATA_DIR and validates existence
+- `DataBase/api/services/file_service.py` — Resolves file paths against DATA_DIR, validates existence, and converts MNC to NIfTI format
 - `DataBase/api/tests/test_volumes_api.py` — Integration tests using Flask test client
 
 **Data pipeline:**
@@ -65,6 +72,13 @@ python DataBase/scripts/rebuild_index.py
 
 **Data flow:** BrainWeb API → download_sbd.py → raw files + index.jsonl → index_service → volumes routes → client
 
+**Frontend (React + Vite):**
+- `frontend/` — Single-page application for MRI visualization
+- `frontend/src/App.jsx` — Main app component
+- `frontend/src/DemoApiViewer.jsx` — Demo component consuming the API
+- `frontend/src/MRIViewer.jsx` — MRI volume viewer component
+- `frontend/vite.config.js` — Vite config with proxy to Flask API
+
 **Documentation:**
 - `DataBase/data/preview/CATALOGO_IMAGENES.md` — Visual catalog of all MRI image categories with sample images
 - `development_guides/` — Per-developer step-by-step guides
@@ -74,9 +88,26 @@ python DataBase/scripts/rebuild_index.py
 Three developers have assigned responsibilities:
 - **Manuel**: Volume endpoints (`/api/volumes`) — implemented
 - **Camila**: Health, config, runs, stats endpoints (`/api/health`, `/api/config`, `/api/runs`, `/api/stats`) — pending
-- **Jhan**: Frontend visualization (Bloque B) — in progress
+- **Jhan**: Frontend visualization (Bloque B) — in progress (React + Vite app in `frontend/`)
 
 Detailed per-developer guides are in `development_guides/`.
+
+## API Endpoints
+
+| Endpoint | Method | Description |
+|---|---|---|
+| `/api/volumes` | GET | List volumes with pagination and filters (class, modality, noise, rf) |
+| `/api/volumes/<volume_id>` | GET | Volume detail |
+| `/api/volumes/<volume_id>/download` | GET | Download original .mnc.gz file |
+| `/api/volumes/<volume_id>/nifti` | GET | Download volume converted to NIfTI (.nii.gz) on-the-fly |
+| `/api/volumes/<volume_id>/slice` | GET | 2D PNG slice extraction. Params: `axis` (axial/sagital/coronal), `index` (slice number) |
+
+## Key Dependencies
+
+- **Flask** — Web framework
+- **nibabel** — NIfTI/MNC neuroimaging file I/O
+- **numpy** — Array operations for slice extraction
+- **Pillow** — PNG image generation for slices
 
 ## Key Conventions
 
@@ -86,3 +117,7 @@ Detailed per-developer guides are in `development_guides/`.
 - All paths must be cross-platform compatible (Windows + Linux). Use `Path.as_posix()` when writing paths to files, never store absolute paths
 - New API endpoint groups should follow the existing pattern: create a route blueprint in `routes/` and a service in `services/`, then register the blueprint in `app.py`
 - The API resolves relative paths from the index against `DATA_DIR` (defined in `config.py`) at runtime — this is what makes the same code work on both OSes
+
+## Known Issues
+
+- The `/nifti` and `/slice` endpoints have no integration tests yet
