@@ -40,15 +40,31 @@ function FilterPill({ label, active, onClick }) {
 }
 
 function SlicePanel({ volumeId, axis }) {
-  const src = `${API}/volumes/${volumeId}/slice?axis=${axis}`;
+  const baseSrc = `${API}/volumes/${volumeId}/slice?axis=${axis}`;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [retry, setRetry] = useState(0);
 
   // Reset al cambiar de volumen o eje
   useEffect(() => {
     setLoading(true);
     setError(false);
+    setRetry(0);
   }, [volumeId, axis]);
+
+  // Auto-retry: si lleva mas de 5s cargando, reintentar (max 3 veces)
+  useEffect(() => {
+    if (!loading) return;
+    const timer = setTimeout(() => {
+      if (loading && retry < 3) {
+        setRetry((r) => r + 1);
+      }
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, [loading, retry]);
+
+  // Agregar retry al src para forzar nueva peticion
+  const src = retry > 0 ? `${baseSrc}&_r=${retry}` : baseSrc;
 
   return (
     <div style={styles.sliceCard}>
@@ -60,11 +76,19 @@ function SlicePanel({ volumeId, axis }) {
           <div style={styles.spinner} />
         )}
         <img
+          key={retry}
           src={src}
           alt={axis}
           style={{ ...styles.img, opacity: loading ? 0 : 1 }}
           onLoad={() => setLoading(false)}
-          onError={() => { setLoading(false); setError(true); }}
+          onError={() => {
+            if (retry < 3) {
+              setTimeout(() => setRetry((r) => r + 1), 2000);
+            } else {
+              setLoading(false);
+              setError(true);
+            }
+          }}
         />
         {error && (
           <div style={styles.errorOverlay}>Cargando datos...</div>
