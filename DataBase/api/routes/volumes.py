@@ -135,4 +135,6 @@ def get_volume_slice(volume_id: str):
     pil_img.save(buf, format="PNG")
     buf.seek(0)
 
-    return send_file(buf, mimetype="image/png")
+    response = send_file(buf, mimetype="image/png")
+    response.headers["Cache-Control"] = "public, max-age=86400"
+    return response
