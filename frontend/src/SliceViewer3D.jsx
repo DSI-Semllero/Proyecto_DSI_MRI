@@ -1,14 +1,44 @@
 import { Canvas } from "@react-three/fiber";
-import { OrbitControls } from "@react-three/drei";
+import { OrbitControls, useTexture, Html } from "@react-three/drei";
+import * as THREE from "three";
 import { useState, useEffect } from "react";
 import unisimonLogo from "./assets/unisimon-logo.png";
 
 const API = "/api";
 
+function OrthoPlane({ url, rotation, position, label, labelColor, loading }) {
+  const texture = useTexture(url);
+  texture.colorSpace = THREE.SRGBColorSpace;
+
+  return (
+    <group>
+      <mesh rotation={rotation} position={position}>
+        <planeGeometry args={[2, 2]} />
+        <meshBasicMaterial
+          map={texture}
+          side={THREE.DoubleSide}
+          transparent
+          opacity={loading ? 0.4 : 1}
+        />
+      </mesh>
+      <Html position={position} style={{ color: labelColor, fontWeight: 700, fontSize: 13, pointerEvents: "none", whiteSpace: "nowrap", textShadow: "0 0 6px #000" }}>
+        {label}
+      </Html>
+    </group>
+  );
+}
+
 export default function SliceViewer3D() {
   const params = new URLSearchParams(window.location.search);
   const [volumeId, setVolumeId] = useState(params.get("volumeId") || "");
   const [volumes, setVolumes] = useState([]);
+  const [indices, setIndices] = useState({ axial: 90, sagital: 90, coronal: 90 });
+  const [loadingAxis] = useState({ axial: false, sagital: false, coronal: false });
+
+  const sliceUrl = (axis) =>
+    volumeId
+      ? `${API}/volumes/${volumeId}/slice?axis=${axis}&index=${indices[axis]}`
+      : null;
 
   useEffect(() => {
     fetch(`${API}/volumes?page_size=200`)
@@ -55,7 +85,34 @@ export default function SliceViewer3D() {
             <Canvas camera={{ position: [3, 3, 3], fov: 50 }} style={{ background: "#000" }}>
               <ambientLight intensity={1} />
               <OrbitControls enableZoom enablePan={false} />
-              {/* planos se agregan en Task 3 */}
+              {volumeId && (
+                <>
+                  <OrthoPlane
+                    url={sliceUrl("axial")}
+                    rotation={[-Math.PI / 2, 0, 0]}
+                    position={[0, 0, 0]}
+                    label="AXIAL"
+                    labelColor="#4fc3f7"
+                    loading={loadingAxis.axial}
+                  />
+                  <OrthoPlane
+                    url={sliceUrl("coronal")}
+                    rotation={[0, 0, 0]}
+                    position={[0, 0, 0]}
+                    label="CORONAL"
+                    labelColor="#ffb74d"
+                    loading={loadingAxis.coronal}
+                  />
+                  <OrthoPlane
+                    url={sliceUrl("sagital")}
+                    rotation={[0, -Math.PI / 2, 0]}
+                    position={[0, 0, 0]}
+                    label="SAGITAL"
+                    labelColor="#81c784"
+                    loading={loadingAxis.sagital}
+                  />
+                </>
+              )}
             </Canvas>
           )}
         </div>
