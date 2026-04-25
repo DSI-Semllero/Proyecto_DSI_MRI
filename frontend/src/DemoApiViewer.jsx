@@ -291,6 +291,31 @@ export default function DemoApiViewer() {
           </div>
         </div>
 
+        {selectedId && (
+          <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 8 }}>
+            <a
+              href={`/viewer?volumeId=${selectedId}`}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                padding: "7px 14px",
+                fontSize: 12,
+                fontWeight: 700,
+                borderRadius: 6,
+                border: "1px solid #1f6feb",
+                background: "#1f3a5f",
+                color: "#58a6ff",
+                textDecoration: "none",
+                letterSpacing: "0.03em",
+                transition: "background 0.15s",
+              }}
+            >
+              Ver en 3D ↗
+            </a>
+          </div>
+        )}
+
         {error && (
           <div style={styles.errorBox}>
             Error al conectar con la API: {error}
