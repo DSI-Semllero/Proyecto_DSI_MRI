@@ -36,10 +36,20 @@ function OrthoPlane({ url, rotation, position, label, labelColor, loading }) {
   );
 }
 
+function checkWebGL() {
+  try {
+    const canvas = document.createElement("canvas");
+    return !!(canvas.getContext("webgl") || canvas.getContext("experimental-webgl"));
+  } catch {
+    return false;
+  }
+}
+
 export default function SliceViewer3D() {
   const params = new URLSearchParams(window.location.search);
   const [volumeId, setVolumeId] = useState(params.get("volumeId") || "");
   const [volumes, setVolumes] = useState([]);
+  const webglAvailable = checkWebGL();
   const [indices, setIndices] = useState({ axial: 90, sagital: 90, coronal: 90 });
   const [loadingAxis] = useState({ axial: false, sagital: false, coronal: false });
 
@@ -91,40 +101,46 @@ export default function SliceViewer3D() {
 
         {/* Canvas Three.js */}
         <div style={styles.canvasWrapper}>
-          {!volumeId ? (
+          {!webglAvailable ? (
+            <div style={styles.noWebGL}>
+              <div style={{ fontSize: 32, marginBottom: 12 }}>⚠️</div>
+              <div style={{ fontWeight: 700, marginBottom: 6 }}>WebGL no disponible</div>
+              <div style={{ fontSize: 12, color: "#8b949e", maxWidth: 320, textAlign: "center" }}>
+                Tu navegador no puede crear un contexto WebGL. Activá la aceleración de hardware en la configuración del navegador, o probá con Firefox / Chrome en otro equipo.
+              </div>
+            </div>
+          ) : !volumeId ? (
             <div style={styles.emptyCanvas}>Seleccioná un volumen para visualizar</div>
           ) : (
             <Canvas camera={{ position: [3, 3, 3], fov: 50 }} style={{ background: "#000" }}>
               <ambientLight intensity={1} />
               <OrbitControls enableZoom enablePan={false} />
-              {volumeId && (
-                <>
-                  <OrthoPlane
-                    url={sliceUrl("axial")}
-                    rotation={[-Math.PI / 2, 0, 0]}
-                    position={[0, 0, 0]}
-                    label="AXIAL"
-                    labelColor="#4fc3f7"
-                    loading={loadingAxis.axial}
-                  />
-                  <OrthoPlane
-                    url={sliceUrl("coronal")}
-                    rotation={[0, 0, 0]}
-                    position={[0, 0, 0]}
-                    label="CORONAL"
-                    labelColor="#ffb74d"
-                    loading={loadingAxis.coronal}
-                  />
-                  <OrthoPlane
-                    url={sliceUrl("sagital")}
-                    rotation={[0, -Math.PI / 2, 0]}
-                    position={[0, 0, 0]}
-                    label="SAGITAL"
-                    labelColor="#81c784"
-                    loading={loadingAxis.sagital}
-                  />
-                </>
-              )}
+              <>
+                <OrthoPlane
+                  url={sliceUrl("axial")}
+                  rotation={[-Math.PI / 2, 0, 0]}
+                  position={[0, 0, 0]}
+                  label="AXIAL"
+                  labelColor="#4fc3f7"
+                  loading={loadingAxis.axial}
+                />
+                <OrthoPlane
+                  url={sliceUrl("coronal")}
+                  rotation={[0, 0, 0]}
+                  position={[0, 0, 0]}
+                  label="CORONAL"
+                  labelColor="#ffb74d"
+                  loading={loadingAxis.coronal}
+                />
+                <OrthoPlane
+                  url={sliceUrl("sagital")}
+                  rotation={[0, -Math.PI / 2, 0]}
+                  position={[0, 0, 0]}
+                  label="SAGITAL"
+                  labelColor="#81c784"
+                  loading={loadingAxis.sagital}
+                />
+              </>
             </Canvas>
           )}
         </div>
@@ -170,6 +186,7 @@ const styles = {
   select: { flex: 1, padding: "8px 12px", fontSize: 13, fontWeight: 600, borderRadius: 6, border: "1px solid #30363d", background: "#0d1117", color: "#e6edf3", outline: "none" },
   canvasWrapper: { borderRadius: 10, overflow: "hidden", border: "1px solid #21262d", height: "60vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#000" },
   emptyCanvas: { color: "#484f58", fontSize: 14 },
+  noWebGL: { display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", color: "#f78166", fontSize: 14, padding: 32 },
   slidersPanel: { marginTop: 16, background: "#161b22", border: "1px solid #21262d", borderRadius: 8, padding: "16px 20px", display: "flex", flexDirection: "column", gap: 12 },
   sliderRow: { display: "flex", alignItems: "center", gap: 12 },
   sliderLabel: { width: 70, fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", flexShrink: 0 },
