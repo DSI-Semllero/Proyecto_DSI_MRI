@@ -65,7 +65,13 @@ export default function SliceViewer3D() {
   useEffect(() => {
     fetch(`${API}/volumes?page_size=200`)
       .then((r) => r.json())
-      .then((d) => setVolumes(d.items ?? []));
+      .then((d) => {
+        const items = d.items ?? [];
+        setVolumes(items);
+        if (!params.get("volumeId") && items.length > 0) {
+          setVolumeId(items[0].volume_id);
+        }
+      });
   }, []);
 
   return (
