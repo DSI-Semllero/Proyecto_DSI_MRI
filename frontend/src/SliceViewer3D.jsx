@@ -1,10 +1,18 @@
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, useTexture, Html } from "@react-three/drei";
 import * as THREE from "three";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import unisimonLogo from "./assets/unisimon-logo.png";
 
 const API = "/api";
+
+function useDebounce(fn, delay) {
+  const timer = useRef(null);
+  return useCallback((...args) => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => fn(...args), delay);
+  }, [fn, delay]);
+}
 
 function OrthoPlane({ url, rotation, position, label, labelColor, loading }) {
   const texture = useTexture(url);
@@ -34,6 +42,10 @@ export default function SliceViewer3D() {
   const [volumes, setVolumes] = useState([]);
   const [indices, setIndices] = useState({ axial: 90, sagital: 90, coronal: 90 });
   const [loadingAxis] = useState({ axial: false, sagital: false, coronal: false });
+
+  const handleSliderChange = useDebounce((axis, value) => {
+    setIndices((prev) => ({ ...prev, [axis]: value }));
+  }, 150);
 
   const sliceUrl = (axis) =>
     volumeId
@@ -117,7 +129,28 @@ export default function SliceViewer3D() {
           )}
         </div>
 
-        {/* Sliders — se agregan en Task 4 */}
+        {volumeId && (
+          <div style={styles.slidersPanel}>
+            {[
+              { axis: "axial", label: "Axial", color: "#4fc3f7" },
+              { axis: "sagital", label: "Sagital", color: "#81c784" },
+              { axis: "coronal", label: "Coronal", color: "#ffb74d" },
+            ].map(({ axis, label, color }) => (
+              <div key={axis} style={styles.sliderRow}>
+                <span style={{ ...styles.sliderLabel, color }}>{label}</span>
+                <input
+                  type="range"
+                  min={0}
+                  max={180}
+                  defaultValue={90}
+                  onChange={(e) => handleSliderChange(axis, Number(e.target.value))}
+                  style={styles.sliderInput}
+                />
+                <span style={styles.sliderValue}>{indices[axis]}</span>
+              </div>
+            ))}
+          </div>
+        )}
       </main>
     </div>
   );
@@ -137,4 +170,9 @@ const styles = {
   select: { flex: 1, padding: "8px 12px", fontSize: 13, fontWeight: 600, borderRadius: 6, border: "1px solid #30363d", background: "#0d1117", color: "#e6edf3", outline: "none" },
   canvasWrapper: { borderRadius: 10, overflow: "hidden", border: "1px solid #21262d", height: "60vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#000" },
   emptyCanvas: { color: "#484f58", fontSize: 14 },
+  slidersPanel: { marginTop: 16, background: "#161b22", border: "1px solid #21262d", borderRadius: 8, padding: "16px 20px", display: "flex", flexDirection: "column", gap: 12 },
+  sliderRow: { display: "flex", alignItems: "center", gap: 12 },
+  sliderLabel: { width: 70, fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", flexShrink: 0 },
+  sliderInput: { flex: 1, accentColor: "#58a6ff", cursor: "pointer" },
+  sliderValue: { width: 32, textAlign: "right", fontSize: 12, color: "#8b949e", fontFamily: "monospace" },
 };
