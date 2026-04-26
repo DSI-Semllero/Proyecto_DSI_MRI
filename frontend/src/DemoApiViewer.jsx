@@ -7,6 +7,7 @@
 
 import { useEffect, useState, useMemo } from "react";
 import unisimonLogo from "./assets/unisimon-logo.png";
+import Footer from "./Footer";
 
 const API = "/api";
 
@@ -71,7 +72,7 @@ function SlicePanel({ volumeId, axis }) {
       <div style={styles.sliceHeader}>
         <span style={styles.axisTag}>{LABELS_AXIS[axis]}</span>
       </div>
-      <div style={styles.imgWrapper}>
+      <div className="slice-img-wrapper" style={styles.imgWrapper}>
         {loading && !error && (
           <div style={styles.spinner} />
         )}
@@ -163,6 +164,11 @@ export default function DemoApiViewer() {
 
   return (
     <div style={styles.page}>
+      <style>{`
+        @media (min-width: 1024px) {
+          .slice-img-wrapper { aspect-ratio: 1.15 / 1 !important; }
+        }
+      `}</style>
       {/* ── Header institucional ── */}
       <div style={styles.uniBar}>
         <img src={unisimonLogo} alt="Universidad Simón Bolívar" style={styles.uniLogo} />
@@ -355,9 +361,7 @@ export default function DemoApiViewer() {
         )}
       </main>
 
-      <footer style={styles.footer}>
-        BrainWeb Simulated Brain Database · Plataforma Interactiva de BrainWeb · Semillero DSI
-      </footer>
+      <Footer />
     </div>
   );
 }

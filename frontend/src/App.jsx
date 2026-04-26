@@ -1,6 +1,7 @@
 import VolumeViewer from "./MRIViewer";
 import DemoApiViewer from "./DemoApiViewer";
 import SliceViewer3D from "./SliceViewer3D";
+import Footer from "./Footer";
 
 function LandingPage() {
   return (
@@ -58,9 +59,7 @@ function LandingPage() {
         </a>
       </div>
 
-      <footer style={landing.footer}>
-        BrainWeb Simulated Brain Database · Semillero DSI · Universidad Simón Bolívar
-      </footer>
+      <Footer />
     </div>
   );
 }

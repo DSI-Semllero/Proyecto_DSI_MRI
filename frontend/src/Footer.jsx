@@ -1,0 +1,54 @@
+export default function Footer() {
+  const year = new Date().getFullYear();
+  return (
+    <footer style={styles.footer}>
+      <div style={styles.inner}>
+        <div style={styles.authors}>
+          Stivenson Rincón · Manuel Contreras · Jhan Medina · Camila Pedraza
+        </div>
+        <div style={styles.advisor}>
+          En acompañamiento del Prof. Antonio José Bravo
+        </div>
+        <div style={styles.copy}>
+          © {year} Semillero de Investigación DSI — Universidad Simón Bolívar, sede Cúcuta.
+          Todos los derechos reservados.
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+const styles = {
+  footer: {
+    borderTop: "1px solid #21262d",
+    background: "#0d1117",
+    padding: "20px 32px",
+    marginTop: "auto",
+  },
+  inner: {
+    maxWidth: 1100,
+    margin: "0 auto",
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    gap: 4,
+    textAlign: "center",
+  },
+  authors: {
+    fontSize: 12,
+    color: "#c9d1d9",
+    fontWeight: 600,
+    letterSpacing: "0.02em",
+  },
+  advisor: {
+    fontSize: 11,
+    color: "#8b949e",
+    fontStyle: "italic",
+  },
+  copy: {
+    fontSize: 11,
+    color: "#484f58",
+    letterSpacing: "0.03em",
+    marginTop: 4,
+  },
+};

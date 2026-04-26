@@ -3,6 +3,7 @@ import { OrbitControls, useTexture, Html } from "@react-three/drei";
 import * as THREE from "three";
 import { useState, useEffect, useRef, useCallback } from "react";
 import unisimonLogo from "./assets/unisimon-logo.png";
+import Footer from "./Footer";
 
 const API = "/api";
 
@@ -14,9 +15,14 @@ function useDebounce(fn, delay) {
   }, [fn, delay]);
 }
 
-function OrthoPlane({ url, rotation, position, label, labelColor, loading, labelOffset }) {
+function OrthoPlane({ url, rotation, position, label, labelColor, loading, labelOffset, onTimeout }) {
   const texture = useTexture(url);
   texture.colorSpace = THREE.SRGBColorSpace;
+
+  useEffect(() => {
+    const timer = setTimeout(() => onTimeout?.(), 3000);
+    return () => clearTimeout(timer);
+  }, [url]);
 
   const lpos = [
     position[0] + labelOffset[0],
@@ -72,15 +78,18 @@ export default function SliceViewer3D() {
   const webglAvailable = checkWebGL();
   const [indices, setIndices] = useState({ axial: 90, sagital: 90, coronal: 90 });
   const [loadingAxis] = useState({ axial: false, sagital: false, coronal: false });
+  const [retries, setRetries] = useState({ axial: 0, sagital: 0, coronal: 0 });
 
   const handleSliderChange = useDebounce((axis, value) => {
     setIndices((prev) => ({ ...prev, [axis]: value }));
+    setRetries((prev) => ({ ...prev, [axis]: 0 }));
   }, 150);
 
-  const sliceUrl = (axis) =>
-    volumeId
-      ? `${API}/volumes/${volumeId}/slice?axis=${axis}&index=${indices[axis]}`
-      : null;
+  const sliceUrl = (axis) => {
+    if (!volumeId) return null;
+    const base = `${API}/volumes/${volumeId}/slice?axis=${axis}&index=${indices[axis]}`;
+    return retries[axis] > 0 ? `${base}&_r=${retries[axis]}` : base;
+  };
 
   useEffect(() => {
     fetch(`${API}/volumes?page_size=200`)
@@ -150,6 +159,7 @@ export default function SliceViewer3D() {
                   labelColor="#4fc3f7"
                   loading={loadingAxis.axial}
                   labelOffset={[1.1, 0.15, -1.1]}
+                  onTimeout={() => setRetries((p) => ({ ...p, axial: p.axial < 3 ? p.axial + 1 : p.axial }))}
                 />
                 <OrthoPlane
                   url={sliceUrl("coronal")}
@@ -159,6 +169,7 @@ export default function SliceViewer3D() {
                   labelColor="#ffb74d"
                   loading={loadingAxis.coronal}
                   labelOffset={[-1.1, 1.1, 0]}
+                  onTimeout={() => setRetries((p) => ({ ...p, coronal: p.coronal < 3 ? p.coronal + 1 : p.coronal }))}
                 />
                 <OrthoPlane
                   url={sliceUrl("sagital")}
@@ -168,6 +179,7 @@ export default function SliceViewer3D() {
                   labelColor="#81c784"
                   loading={loadingAxis.sagital}
                   labelOffset={[0.15, 1.1, -1.1]}
+                  onTimeout={() => setRetries((p) => ({ ...p, sagital: p.sagital < 3 ? p.sagital + 1 : p.sagital }))}
                 />
               </>
             </Canvas>
@@ -203,6 +215,7 @@ export default function SliceViewer3D() {
           </a>
         </div>
       </main>
+      <Footer />
     </div>
   );
 }
