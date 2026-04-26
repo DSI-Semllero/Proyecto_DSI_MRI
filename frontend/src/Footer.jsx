@@ -4,10 +4,10 @@ export default function Footer() {
     <footer style={styles.footer}>
       <div style={styles.inner}>
         <div style={styles.authors}>
-          Stivenson Rincón · Manuel Contreras · Jhan Medina · Camila Pedraza
+          Stivenson Rincón · Manuel Marciales · Jhan Solano · Camila Roa Yañez
         </div>
         <div style={styles.advisor}>
-          En acompañamiento del Prof. Antonio José Bravo
+          En acompañamiento del <strong>Prof. Antonio José Bravo</strong>
         </div>
         <div style={styles.copy}>
           © {year} Semillero de Investigación DSI — Universidad Simón Bolívar, sede Cúcuta.
