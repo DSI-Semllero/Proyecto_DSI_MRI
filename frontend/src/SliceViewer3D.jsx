@@ -14,9 +14,15 @@ function useDebounce(fn, delay) {
   }, [fn, delay]);
 }
 
-function OrthoPlane({ url, rotation, position, label, labelColor, loading }) {
+function OrthoPlane({ url, rotation, position, label, labelColor, loading, labelOffset }) {
   const texture = useTexture(url);
   texture.colorSpace = THREE.SRGBColorSpace;
+
+  const lpos = [
+    position[0] + labelOffset[0],
+    position[1] + labelOffset[1],
+    position[2] + labelOffset[2],
+  ];
 
   return (
     <group>
@@ -29,8 +35,22 @@ function OrthoPlane({ url, rotation, position, label, labelColor, loading }) {
           opacity={loading ? 0.4 : 1}
         />
       </mesh>
-      <Html position={position} style={{ color: labelColor, fontWeight: 700, fontSize: 13, pointerEvents: "none", whiteSpace: "nowrap", textShadow: "0 0 6px #000" }}>
-        {label}
+      <Html position={lpos} center style={{ pointerEvents: "none" }}>
+        <div style={{
+          color: labelColor,
+          fontWeight: 800,
+          fontSize: 11,
+          letterSpacing: "0.12em",
+          textTransform: "uppercase",
+          background: "#00000099",
+          border: `1px solid ${labelColor}`,
+          borderRadius: 4,
+          padding: "2px 8px",
+          whiteSpace: "nowrap",
+          userSelect: "none",
+        }}>
+          {label}
+        </div>
       </Html>
     </group>
   );
@@ -129,6 +149,7 @@ export default function SliceViewer3D() {
                   label="AXIAL"
                   labelColor="#4fc3f7"
                   loading={loadingAxis.axial}
+                  labelOffset={[1.1, 0.15, -1.1]}
                 />
                 <OrthoPlane
                   url={sliceUrl("coronal")}
@@ -137,6 +158,7 @@ export default function SliceViewer3D() {
                   label="CORONAL"
                   labelColor="#ffb74d"
                   loading={loadingAxis.coronal}
+                  labelOffset={[-1.1, 1.1, 0]}
                 />
                 <OrthoPlane
                   url={sliceUrl("sagital")}
@@ -145,6 +167,7 @@ export default function SliceViewer3D() {
                   label="SAGITAL"
                   labelColor="#81c784"
                   loading={loadingAxis.sagital}
+                  labelOffset={[0.15, 1.1, -1.1]}
                 />
               </>
             </Canvas>
