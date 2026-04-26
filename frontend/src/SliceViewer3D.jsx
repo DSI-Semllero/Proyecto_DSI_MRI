@@ -196,6 +196,12 @@ export default function SliceViewer3D() {
             ))}
           </div>
         )}
+
+        <div style={styles.navBar}>
+          <a href={volumeId ? `/demo?volumeId=${volumeId}` : "/demo"} style={styles.navBtn}>
+            ← Explorador de Volúmenes
+          </a>
+        </div>
       </main>
     </div>
   );
@@ -221,4 +227,6 @@ const styles = {
   sliderLabel: { width: 70, fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", flexShrink: 0 },
   sliderInput: { flex: 1, accentColor: "#58a6ff", cursor: "pointer" },
   sliderValue: { width: 32, textAlign: "right", fontSize: 12, color: "#8b949e", fontFamily: "monospace" },
+  navBar: { marginTop: 20, display: "flex", justifyContent: "flex-start" },
+  navBtn: { display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 16px", fontSize: 12, fontWeight: 600, borderRadius: 6, border: "1px solid #30363d", background: "#161b22", color: "#8b949e", textDecoration: "none", letterSpacing: "0.02em", transition: "border-color 0.15s, color 0.15s" },
 };
