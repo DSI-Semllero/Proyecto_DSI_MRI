@@ -1,6 +1,7 @@
 import VolumeViewer from "./MRIViewer";
 import DemoApiViewer from "./DemoApiViewer";
 import SliceViewer3D from "./SliceViewer3D";
+import MainViewer from "./MainViewer";
 import Footer from "./Footer";
 
 function LandingPage() {
@@ -82,9 +83,7 @@ const landing = {
 
 function App() {
   const path = window.location.pathname;
-  if (path === "/demo") return <DemoApiViewer />;
-  if (path === "/viewer") return <SliceViewer3D />;
-  if (path === "/") return <LandingPage />;
+  if (path === "/" || path === "/demo" || path === "/viewer") return <MainViewer />;
   // fallback: viewer original de Jhan (NIfTI local)
   return <VolumeViewer url="https://niivue.github.io/niivue-demo-images/mni152.nii.gz" />;
 }

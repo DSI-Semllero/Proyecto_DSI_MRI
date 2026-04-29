@@ -1,0 +1,320 @@
+import { useState, useEffect, useMemo, useRef } from "react";
+import { Canvas } from "@react-three/fiber";
+import { OrbitControls, Html } from "@react-three/drei";
+import * as THREE from "three";
+import unisimonLogo from "./assets/unisimon-logo.png";
+import Footer from "./Footer";
+
+const API = "/api";
+
+const MODALITIES = ["T1", "T2", "DP"];
+const NOISES     = ["0", "1", "3", "5", "7", "9"];
+const RFS        = ["0", "20", "40"];
+
+const AXIS_CONFIG = [
+  { axis: "axial",   label: "Axial",   color: "#4fc3f7" },
+  { axis: "sagital", label: "Sagital", color: "#81c784" },
+  { axis: "coronal", label: "Coronal", color: "#ffb74d" },
+];
+
+const pill = (active) => ({
+  padding: "4px 12px",
+  borderRadius: 20,
+  border: `1px solid ${active ? "#4fc3f7" : "#444"}`,
+  background: active ? "#1a3a4a" : "#1e1e1e",
+  color: active ? "#4fc3f7" : "#aaa",
+  cursor: "pointer",
+  fontSize: 13,
+  transition: "all .15s",
+});
+
+function FilterPill({ label, active, onClick }) {
+  return <button style={pill(active)} onClick={onClick}>{label}</button>;
+}
+
+// Plano ortogonal 3D. Carga la textura en background y solo la muestra cuando está lista.
+function OrthoPlane({ url, rotation, position, labelText, labelColor, labelOffset }) {
+  const [texture, setTexture] = useState(null);
+  const loadedUrl = useRef(null);
+
+  useEffect(() => {
+    if (url === loadedUrl.current) return;
+    const loader = new THREE.TextureLoader();
+    loader.load(url, (tex) => {
+      tex.colorSpace = THREE.SRGBColorSpace;
+      setTexture(tex);
+      loadedUrl.current = url;
+    });
+  }, [url]);
+
+  if (!texture) return null;
+
+  return (
+    <group position={position}>
+      <mesh rotation={rotation}>
+        <planeGeometry args={[2, 2]} />
+        <meshBasicMaterial map={texture} side={THREE.DoubleSide} />
+      </mesh>
+      <Html position={labelOffset} style={{ pointerEvents: "none" }}>
+        <span style={{ color: labelColor, fontSize: 12, fontWeight: "bold", textShadow: "0 0 4px #000" }}>
+          {labelText}
+        </span>
+      </Html>
+    </group>
+  );
+}
+
+function MRICanvas({ volumeId, indices, texIndices }) {
+  const p = (idx) => (idx - 90) / 90;
+  const url = (axis) => `${API}/volumes/${volumeId}/slice?axis=${axis}&index=${texIndices[axis]}`;
+
+  return (
+    <Canvas camera={{ position: [3, 3, 3], fov: 50 }} style={{ width: "100%", height: "100%", background: "#000" }}>
+      <ambientLight intensity={1} />
+      <OrbitControls enableZoom enablePan={false} />
+      <OrthoPlane url={url("axial")}   rotation={[-Math.PI / 2, 0, 0]} position={[0, p(indices.axial), 0]}    labelText="Axial"   labelColor="#4fc3f7" labelOffset={[1.1, 0.15, -1.1]} />
+      <OrthoPlane url={url("coronal")} rotation={[0, 0, 0]}            position={[0, 0, p(indices.coronal)]}  labelText="Coronal" labelColor="#ffb74d" labelOffset={[-1.1, 1.1, 0]} />
+      <OrthoPlane url={url("sagital")} rotation={[0, -Math.PI / 2, 0]} position={[p(indices.sagital), 0, 0]}  labelText="Sagital" labelColor="#81c784" labelOffset={[0.15, 1.1, -1.1]} />
+    </Canvas>
+  );
+}
+
+// Panel 2D inspirado en DemoApiViewer/SlicePanel.
+// Usa el mismo patrón sin-flicker que OrthoPlane: mantiene la imagen anterior
+// hasta que la nueva carga, haciendo el swap instantáneo si está cacheada.
+function SlicePanelWithSlider({ volumeId, axis, label, color, index, texIndex, onSliderChange }) {
+  const [displaySrc, setDisplaySrc] = useState(null);
+  const [initialLoading, setInitialLoading] = useState(true);
+
+  const targetSrc = `${API}/volumes/${volumeId}/slice?axis=${axis}&index=${texIndex}`;
+
+  // Reset completo solo cuando cambia el volumen o el eje
+  useEffect(() => {
+    setDisplaySrc(null);
+    setInitialLoading(true);
+  }, [volumeId, axis]);
+
+  // Carga la imagen en background; muestra la anterior hasta que llega la nueva
+  useEffect(() => {
+    const img = new Image();
+    img.onload = () => {
+      setDisplaySrc(targetSrc);
+      setInitialLoading(false);
+    };
+    img.src = targetSrc;
+    return () => { img.onload = null; };
+  }, [targetSrc]);
+
+  return (
+    <div style={{ flex: 1, display: "flex", flexDirection: "column", background: "#161b22", border: "1px solid #21262d", borderRadius: 10, overflow: "hidden", minWidth: 0 }}>
+
+      {/* Header */}
+      <div style={{ padding: "5px 12px", borderBottom: "1px solid #21262d", display: "flex", alignItems: "center", justifyContent: "space-between", flexShrink: 0 }}>
+        <span style={{ fontSize: 11, fontWeight: 700, color, textTransform: "uppercase", letterSpacing: "0.06em" }}>{label}</span>
+        <span style={{ background: "#0d0d0d", borderRadius: 4, padding: "1px 6px", fontSize: 11, color: "#ccc" }}>{index}</span>
+      </div>
+
+      {/* Imagen */}
+      <div style={{ position: "relative", background: "#000", flex: 1, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
+        {initialLoading && (
+          <div style={{ position: "absolute", width: 24, height: 24, border: "3px solid #21262d", borderTop: `3px solid ${color}`, borderRadius: "50%", animation: "spin 0.8s linear infinite", zIndex: 2 }} />
+        )}
+        {displaySrc && (
+          <img
+            src={displaySrc}
+            alt={axis}
+            style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }}
+          />
+        )}
+        <div style={{ position: "absolute", top: 6, right: 6, background: "#00000088", borderRadius: 4, padding: "2px 5px", pointerEvents: "none" }}>
+          <span style={{ fontSize: 9, fontWeight: 700, color: "#ffffff88", letterSpacing: "0.1em" }}>{label.toUpperCase()}</span>
+        </div>
+      </div>
+
+      {/* Slider */}
+      <div style={{ padding: "7px 12px", borderTop: "1px solid #21262d", background: "#0d1117", flexShrink: 0 }}>
+        <input
+          type="range" min={0} max={180} value={index}
+          onChange={(e) => onSliderChange(Number(e.target.value))}
+          style={{ width: "100%", accentColor: color, cursor: "pointer" }}
+        />
+      </div>
+    </div>
+  );
+}
+
+export default function MainViewer() {
+  const [allVolumes, setAllVolumes]   = useState([]);
+  const [activeClass, setActiveClass] = useState("normal");
+  const [modality, setModality]       = useState("T1");
+  const [noise, setNoise]             = useState("0");
+  const [rf, setRf]                   = useState("0");
+  const [selectedId, setSelectedId]   = useState(null);
+  const [indices, setIndices]         = useState({ axial: 90, sagital: 90, coronal: 90 });
+  const [texIndices, setTexIndices]   = useState({ axial: 90, sagital: 90, coronal: 90 });
+  const debounceRef                   = useRef({});
+  const preloadCancelRef              = useRef(null);
+
+  useEffect(() => {
+    fetch(`${API}/volumes?page_size=200`)
+      .then((r) => r.json())
+      .then((data) => setAllVolumes(data.items || []))
+      .catch(console.error);
+  }, []);
+
+  const classVolumes = useMemo(
+    () => allVolumes.filter((v) => v.class === activeClass),
+    [allVolumes, activeClass]
+  );
+
+  const filtered = useMemo(
+    () => classVolumes.filter((v) =>
+      String(v.modality).toUpperCase() === modality &&
+      String(v.noise) === noise &&
+      String(v.rf) === rf
+    ),
+    [classVolumes, modality, noise, rf]
+  );
+
+  useEffect(() => {
+    if (filtered.length > 0) setSelectedId(filtered[0].volume_id);
+    else setSelectedId(null);
+  }, [filtered]);
+
+  // Precarga todos los cortes en background, radiando desde el centro hacia afuera
+  useEffect(() => {
+    if (!selectedId) return;
+    if (preloadCancelRef.current) preloadCancelRef.current();
+    let cancelled = false;
+    preloadCancelRef.current = () => { cancelled = true; };
+
+    const axes = ["axial", "sagital", "coronal"];
+    const orderedIndices = [];
+    for (let d = 1; d <= 90; d++) { orderedIndices.push(90 + d); orderedIndices.push(90 - d); }
+    const urls = orderedIndices.flatMap((i) =>
+      axes.map((axis) => `${API}/volumes/${selectedId}/slice?axis=${axis}&index=${i}`)
+    );
+    const BATCH = 6;
+
+    const run = async () => {
+      await new Promise((r) => setTimeout(r, 700));
+      for (let i = 0; i < urls.length; i += BATCH) {
+        if (cancelled) break;
+        await Promise.all(urls.slice(i, i + BATCH).map((src) =>
+          new Promise((resolve) => { const img = new Image(); img.onload = img.onerror = resolve; img.src = src; })
+        ));
+      }
+    };
+    run();
+    return () => { cancelled = true; };
+  }, [selectedId]);
+
+  const handleSlider = (axis, val) => {
+    setIndices((prev) => ({ ...prev, [axis]: val }));
+    clearTimeout(debounceRef.current[axis]);
+    debounceRef.current[axis] = setTimeout(() => {
+      setTexIndices((prev) => ({ ...prev, [axis]: val }));
+    }, 50);
+  };
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", height: "100vh", background: "#0d0d0d", color: "#eee", fontFamily: "sans-serif" }}>
+      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+
+      {/* ── Cabecera institucional ─────────────────────────────────────────── */}
+      <div style={{ background: "#ffffff", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 24px", boxShadow: "0 1px 4px rgba(0,0,0,0.2)", flexShrink: 0, zIndex: 10 }}>
+        <img src={unisimonLogo} alt="Universidad Simón Bolívar" style={{ height: 36, objectFit: "contain" }} />
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <span style={{ fontSize: 13, fontWeight: 700, color: "#161b22", letterSpacing: "-0.01em" }}>
+            🧠 Plataforma Interactiva de BrainWeb
+          </span>
+          <span style={{ fontSize: 11, fontWeight: 600, padding: "3px 9px", borderRadius: 20, border: "1px solid #1f6feb", color: "#1f6feb", background: "#1f6feb18" }}>
+            BrainWeb SBD
+          </span>
+        </div>
+      </div>
+
+      {/* ── Fila superior: filtros + canvas 3D ───────────────────────────── */}
+      <div style={{ display: "flex", flex: "1 1 0", minHeight: 0 }}>
+
+        <aside style={{ width: 255, padding: "16px 14px", borderRight: "1px solid #2a2a2a", overflowY: "auto", display: "flex", flexDirection: "column", gap: 16, flexShrink: 0 }}>
+          <section>
+            <h3 style={S.title}>Clase</h3>
+            <div style={{ display: "flex", gap: 8 }}>
+              {["normal", "ms"].map((c) => (
+                <FilterPill key={c} label={c === "normal" ? "🟢 Normal" : "🔴 MS"} active={activeClass === c} onClick={() => setActiveClass(c)} />
+              ))}
+            </div>
+          </section>
+          <section>
+            <h3 style={S.title}>Modalidad</h3>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+              {MODALITIES.map((m) => <FilterPill key={m} label={m} active={modality === m} onClick={() => setModality(m)} />)}
+            </div>
+          </section>
+          <section>
+            <h3 style={S.title}>Ruido (%)</h3>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+              {NOISES.map((n) => <FilterPill key={n} label={n} active={noise === n} onClick={() => setNoise(n)} />)}
+            </div>
+          </section>
+          <section>
+            <h3 style={S.title}>No Unif. RF (%)</h3>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+              {RFS.map((r) => <FilterPill key={r} label={r} active={rf === r} onClick={() => setRf(r)} />)}
+            </div>
+          </section>
+          <section>
+            <h3 style={S.title}>Volumen</h3>
+            <select
+              value={selectedId || ""}
+              onChange={(e) => setSelectedId(e.target.value)}
+              style={{ width: "100%", background: "#1e1e1e", color: "#eee", border: "1px solid #444", borderRadius: 6, padding: "6px 8px", fontSize: 13 }}
+            >
+              {filtered.length === 0 && <option value="">Sin resultados</option>}
+              {filtered.map((v) => <option key={v.volume_id} value={v.volume_id}>{v.volume_id}</option>)}
+            </select>
+          </section>
+        </aside>
+
+        <main style={{ flex: 1, minWidth: 0 }}>
+          {selectedId ? (
+            <MRICanvas volumeId={selectedId} indices={indices} texIndices={texIndices} />
+          ) : (
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", color: "#555" }}>
+              Selecciona un volumen para visualizar
+            </div>
+          )}
+        </main>
+      </div>
+
+      {/* ── Fila inferior: 3 paneles 2D con sliders (ancho completo) ─────── */}
+      <div style={{ display: "flex", gap: 10, padding: "10px 14px", borderTop: "1px solid #2a2a2a", height: "38vh", flexShrink: 0, boxSizing: "border-box", width: "100%" }}>
+        {selectedId ? (
+          AXIS_CONFIG.map(({ axis, label, color }) => (
+            <SlicePanelWithSlider
+              key={axis}
+              volumeId={selectedId}
+              axis={axis}
+              label={label}
+              color={color}
+              index={indices[axis]}
+              texIndex={texIndices[axis]}
+              onSliderChange={(val) => handleSlider(axis, val)}
+            />
+          ))
+        ) : (
+          <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", color: "#555" }}>
+            Los cortes 2D aparecerán aquí
+          </div>
+        )}
+      </div>
+
+      <Footer />
+    </div>
+  );
+}
+
+const S = {
+  title: { margin: "0 0 8px", fontSize: 11, color: "#888", textTransform: "uppercase", letterSpacing: 1 },
+};
