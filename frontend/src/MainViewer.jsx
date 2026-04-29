@@ -271,8 +271,8 @@ export default function MainViewer() {
               onChange={(e) => setSelectedId(e.target.value)}
               style={{ width: "100%", background: "#1e1e1e", color: "#eee", border: "1px solid #444", borderRadius: 6, padding: "6px 8px", fontSize: 13 }}
             >
-              {filtered.length === 0 && <option value="">Sin resultados</option>}
-              {filtered.map((v) => <option key={v.volume_id} value={v.volume_id}>{v.volume_id}</option>)}
+              {classVolumes.length === 0 && <option value="">Sin volúmenes</option>}
+              {classVolumes.map((v) => <option key={v.volume_id} value={v.volume_id}>{v.volume_id}</option>)}
             </select>
           </section>
         </aside>
