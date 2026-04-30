@@ -55,7 +55,7 @@ function OrthoPlane({ url, rotation, position, labelText, labelColor, labelOffse
         <planeGeometry args={[2, 2]} />
         <meshBasicMaterial map={texture} side={THREE.DoubleSide} />
       </mesh>
-      <Html position={labelOffset} style={{ pointerEvents: "none" }}>
+      <Html position={labelOffset} style={{ pointerEvents: "none" }} zIndexRange={[1, 0]}>
         <span style={{ color: labelColor, fontSize: 12, fontWeight: "bold", textShadow: "0 0 4px #000" }}>
           {labelText}
         </span>
@@ -237,6 +237,7 @@ export default function MainViewer() {
           }
           .filter-section      { flex: 1 1 40%; min-width: 0; }
           .filter-section-full { flex: 0 0 100% !important; }
+          .content-col         { flex-direction: column-reverse !important; }
           .canvas-main         { height: 42vh !important; flex: none !important; min-height: 0 !important; }
           .bottom-panels       { height: 28vh !important; flex: none !important; min-height: 0 !important; }
           .outer-wrap          { height: 100vh !important; overflow: hidden !important; }
@@ -300,19 +301,20 @@ export default function MainViewer() {
           </section>
         </aside>
 
-        <main className="canvas-main" style={{ flex: 1, minWidth: 0 }}>
-          {selectedId ? (
-            <MRICanvas volumeId={selectedId} indices={indices} texIndices={texIndices} />
-          ) : (
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", color: "#555" }}>
-              Selecciona un volumen para visualizar
-            </div>
-          )}
-        </main>
-      </div>
+        <div className="content-col" style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0 }}>
 
-      {/* ── Fila inferior: 3 paneles 2D con sliders (ancho completo) ─────── */}
-      <div className="bottom-panels" style={{ display: "flex", gap: 10, padding: "10px 14px", borderTop: "1px solid #2a2a2a", height: "38vh", flexShrink: 0, boxSizing: "border-box", width: "100%" }}>
+          <main className="canvas-main" style={{ flex: 1, minWidth: 0 }}>
+            {selectedId ? (
+              <MRICanvas volumeId={selectedId} indices={indices} texIndices={texIndices} />
+            ) : (
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", color: "#555" }}>
+                Selecciona un volumen para visualizar
+              </div>
+            )}
+          </main>
+
+          {/* ── 3 paneles 2D con sliders ─────── */}
+          <div className="bottom-panels" style={{ display: "flex", gap: 10, padding: "10px 14px", borderTop: "1px solid #2a2a2a", height: "38vh", flexShrink: 0, boxSizing: "border-box", width: "100%" }}>
         {selectedId ? (
           AXIS_CONFIG.map(({ axis, label, color }) => (
             <SlicePanelWithSlider
@@ -331,7 +333,10 @@ export default function MainViewer() {
             Los cortes 2D aparecerán aquí
           </div>
         )}
-      </div>
+          </div>{/* bottom-panels */}
+
+        </div>{/* content-col */}
+      </div>{/* top-row */}
 
       <Footer />
     </div>
