@@ -222,17 +222,30 @@ export default function MainViewer() {
       <style>{`
         @keyframes spin { to { transform: rotate(360deg); } }
         @media (max-width: 768px) {
-          .header-title   { display: none !important; }
-          .top-row        { flex-direction: column !important; }
-          .filters-aside  { width: 100% !important; border-right: none !important; border-bottom: 1px solid #2a2a2a; max-height: 260px; flex-shrink: 0; }
-          .canvas-main    { height: 50vw !important; min-height: 180px; flex: none !important; }
-          .bottom-panels  { height: auto !important; min-height: 200px; }
-          .outer-wrap     { height: auto !important; min-height: 100vh; overflow-y: auto; }
+          .header-title    { display: none !important; }
+          .top-row         { flex-direction: column !important; }
+          .filters-aside   {
+            width: 100% !important;
+            border-right: none !important;
+            border-bottom: 1px solid #2a2a2a;
+            flex-direction: row !important;
+            flex-wrap: wrap !important;
+            gap: 6px 10px !important;
+            padding: 8px 12px !important;
+            overflow: visible !important;
+            flex-shrink: 0 !important;
+          }
+          .filter-section      { flex: 1 1 40%; min-width: 0; }
+          .filter-section-full { flex: 0 0 100% !important; }
+          .canvas-main         { height: 42vh !important; flex: none !important; min-height: 0 !important; }
+          .bottom-panels       { height: 28vh !important; flex: none !important; min-height: 0 !important; }
+          .outer-wrap          { height: 100vh !important; overflow: hidden !important; }
+          .site-header         { justify-content: center !important; }
         }
       `}</style>
 
       {/* ── Cabecera institucional ─────────────────────────────────────────── */}
-      <div style={{ background: "#ffffff", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 24px", boxShadow: "0 1px 4px rgba(0,0,0,0.2)", flexShrink: 0, zIndex: 10 }}>
+      <div className="site-header" style={{ background: "#ffffff", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 24px", boxShadow: "0 1px 4px rgba(0,0,0,0.2)", flexShrink: 0, zIndex: 10 }}>
         <img src={unisimonLogo} alt="Universidad Simón Bolívar" style={{ height: 36, objectFit: "contain" }} />
         <div className="header-title" style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <span style={{ fontSize: 13, fontWeight: 700, color: "#161b22", letterSpacing: "-0.01em" }}>
@@ -248,7 +261,7 @@ export default function MainViewer() {
       <div className="top-row" style={{ display: "flex", flex: "1 1 0", minHeight: 0 }}>
 
         <aside className="filters-aside" style={{ width: 255, padding: "16px 14px", borderRight: "1px solid #2a2a2a", overflowY: "auto", display: "flex", flexDirection: "column", gap: 16, flexShrink: 0 }}>
-          <section>
+          <section className="filter-section">
             <h3 style={S.title}>Clase</h3>
             <div style={{ display: "flex", gap: 8 }}>
               {["normal", "ms"].map((c) => (
@@ -256,25 +269,25 @@ export default function MainViewer() {
               ))}
             </div>
           </section>
-          <section>
+          <section className="filter-section">
             <h3 style={S.title}>Modalidad</h3>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
               {MODALITIES.map((m) => <FilterPill key={m} label={m} active={modality === m} onClick={() => setModality(m)} />)}
             </div>
           </section>
-          <section>
+          <section className="filter-section">
             <h3 style={S.title}>Ruido (%)</h3>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
               {NOISES.map((n) => <FilterPill key={n} label={n} active={noise === n} onClick={() => setNoise(n)} />)}
             </div>
           </section>
-          <section>
+          <section className="filter-section">
             <h3 style={S.title}>No Unif. RF (%)</h3>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
               {RFS.map((r) => <FilterPill key={r} label={r} active={rf === r} onClick={() => setRf(r)} />)}
             </div>
           </section>
-          <section>
+          <section className="filter-section-full">
             <h3 style={S.title}>Volumen</h3>
             <select
               value={selectedId || ""}
