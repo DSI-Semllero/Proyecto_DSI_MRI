@@ -168,6 +168,13 @@ export default function DemoApiViewer() {
         @media (min-width: 1024px) {
           .slice-img-wrapper { aspect-ratio: 1.15 / 1 !important; }
         }
+        @media (max-width: 640px) {
+          .slices-grid { grid-template-columns: 1fr !important; }
+          .main-content { padding: 16px 14px !important; }
+          .class-selector { flex-direction: column !important; }
+          .volume-selector { flex-direction: column !important; align-items: flex-start !important; }
+          .volume-selector-select { max-width: 100% !important; width: 100% !important; }
+        }
       `}</style>
       {/* ── Header institucional ── */}
       <div style={styles.uniBar}>
@@ -188,9 +195,9 @@ export default function DemoApiViewer() {
         </div>
       </header>
 
-      <main style={styles.main}>
+      <main style={styles.main} className="main-content">
         {/* ── Selector de clase ── */}
-        <div style={styles.classSelector}>
+        <div style={styles.classSelector} className="class-selector">
           {[
             { key: "normal", label: "Cerebro Normal", color: "#3fb950" },
             { key: "ms", label: "Esclerosis Múltiple (MS)", color: "#f78166" },
@@ -273,7 +280,7 @@ export default function DemoApiViewer() {
         </div>
 
         {/* ── Selector de volumen ── */}
-        <div style={styles.volumeSelector}>
+        <div style={styles.volumeSelector} className="volume-selector">
           <div style={styles.volumeSelectorLeft}>
             <span style={styles.volumeSelectorIcon}>🧬</span>
             <div>
@@ -281,7 +288,7 @@ export default function DemoApiViewer() {
               <span style={styles.volumeSelectorCount}>{classVolumes.length} disponibles</span>
             </div>
           </div>
-          <div style={styles.selectWrapper}>
+          <div style={styles.selectWrapper} className="volume-selector-select">
             <select
               value={selectedId}
               onChange={(e) => handleSelectVolume(e.target.value)}
@@ -346,7 +353,7 @@ export default function DemoApiViewer() {
         {/* ── Cortes MRI ── */}
         {selectedId ? (
           <div style={styles.slicesSection}>
-            <div style={styles.slicesGrid}>
+            <div style={styles.slicesGrid} className="slices-grid">
               {AXES.map((axis) => (
                 <SlicePanel key={axis} volumeId={selectedId} axis={axis} />
               ))}
@@ -555,7 +562,7 @@ const styles = {
   },
   select: {
     width: "100%",
-    padding: "10px 36px 10px 14px",
+    padding: "10px 52px 10px 14px",
     fontSize: 13,
     fontWeight: 600,
     borderRadius: 8,

@@ -41,7 +41,7 @@ function OrthoPlane({ url, rotation, position, label, labelColor, loading, label
           opacity={loading ? 0.4 : 1}
         />
       </mesh>
-      <Html position={lpos} center style={{ pointerEvents: "none" }}>
+      <Html position={lpos} center style={{ pointerEvents: "none" }} zIndexRange={[1, 0]}>
         <div style={{
           color: labelColor,
           fontWeight: 800,
@@ -232,7 +232,7 @@ const styles = {
   selectorBar: { display: "flex", alignItems: "center", gap: 12, marginBottom: 16, background: "#161b22", border: "1px solid #30363d", borderRadius: 8, padding: "12px 16px" },
   selectorLabel: { fontSize: 12, fontWeight: 700, color: "#8b949e", textTransform: "uppercase", letterSpacing: "0.06em", flexShrink: 0 },
   select: { flex: 1, padding: "8px 12px", fontSize: 13, fontWeight: 600, borderRadius: 6, border: "1px solid #30363d", background: "#0d1117", color: "#e6edf3", outline: "none" },
-  canvasWrapper: { borderRadius: 10, overflow: "hidden", border: "1px solid #21262d", height: "60vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#000" },
+  canvasWrapper: { borderRadius: 10, overflow: "hidden", border: "1px solid #21262d", height: "60vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#000", position: "relative", isolation: "isolate" },
   emptyCanvas: { color: "#484f58", fontSize: 14 },
   noWebGL: { display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", color: "#f78166", fontSize: 14, padding: 32 },
   slidersPanel: { marginTop: 16, background: "#161b22", border: "1px solid #21262d", borderRadius: 8, padding: "16px 20px", display: "flex", flexDirection: "column", gap: 12 },
