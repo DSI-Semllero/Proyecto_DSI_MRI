@@ -218,13 +218,23 @@ export default function MainViewer() {
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "100vh", background: "#0d0d0d", color: "#eee", fontFamily: "sans-serif" }}>
-      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+    <div className="outer-wrap" style={{ display: "flex", flexDirection: "column", height: "100vh", background: "#0d0d0d", color: "#eee", fontFamily: "sans-serif" }}>
+      <style>{`
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @media (max-width: 768px) {
+          .header-title   { display: none !important; }
+          .top-row        { flex-direction: column !important; }
+          .filters-aside  { width: 100% !important; border-right: none !important; border-bottom: 1px solid #2a2a2a; max-height: 260px; flex-shrink: 0; }
+          .canvas-main    { height: 50vw !important; min-height: 180px; flex: none !important; }
+          .bottom-panels  { height: auto !important; min-height: 200px; }
+          .outer-wrap     { height: auto !important; min-height: 100vh; overflow-y: auto; }
+        }
+      `}</style>
 
       {/* ── Cabecera institucional ─────────────────────────────────────────── */}
       <div style={{ background: "#ffffff", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 24px", boxShadow: "0 1px 4px rgba(0,0,0,0.2)", flexShrink: 0, zIndex: 10 }}>
         <img src={unisimonLogo} alt="Universidad Simón Bolívar" style={{ height: 36, objectFit: "contain" }} />
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <div className="header-title" style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <span style={{ fontSize: 13, fontWeight: 700, color: "#161b22", letterSpacing: "-0.01em" }}>
             🧠 Plataforma Interactiva de BrainWeb
           </span>
@@ -235,9 +245,9 @@ export default function MainViewer() {
       </div>
 
       {/* ── Fila superior: filtros + canvas 3D ───────────────────────────── */}
-      <div style={{ display: "flex", flex: "1 1 0", minHeight: 0 }}>
+      <div className="top-row" style={{ display: "flex", flex: "1 1 0", minHeight: 0 }}>
 
-        <aside style={{ width: 255, padding: "16px 14px", borderRight: "1px solid #2a2a2a", overflowY: "auto", display: "flex", flexDirection: "column", gap: 16, flexShrink: 0 }}>
+        <aside className="filters-aside" style={{ width: 255, padding: "16px 14px", borderRight: "1px solid #2a2a2a", overflowY: "auto", display: "flex", flexDirection: "column", gap: 16, flexShrink: 0 }}>
           <section>
             <h3 style={S.title}>Clase</h3>
             <div style={{ display: "flex", gap: 8 }}>
@@ -277,7 +287,7 @@ export default function MainViewer() {
           </section>
         </aside>
 
-        <main style={{ flex: 1, minWidth: 0 }}>
+        <main className="canvas-main" style={{ flex: 1, minWidth: 0 }}>
           {selectedId ? (
             <MRICanvas volumeId={selectedId} indices={indices} texIndices={texIndices} />
           ) : (
@@ -289,7 +299,7 @@ export default function MainViewer() {
       </div>
 
       {/* ── Fila inferior: 3 paneles 2D con sliders (ancho completo) ─────── */}
-      <div style={{ display: "flex", gap: 10, padding: "10px 14px", borderTop: "1px solid #2a2a2a", height: "38vh", flexShrink: 0, boxSizing: "border-box", width: "100%" }}>
+      <div className="bottom-panels" style={{ display: "flex", gap: 10, padding: "10px 14px", borderTop: "1px solid #2a2a2a", height: "38vh", flexShrink: 0, boxSizing: "border-box", width: "100%" }}>
         {selectedId ? (
           AXIS_CONFIG.map(({ axis, label, color }) => (
             <SlicePanelWithSlider
