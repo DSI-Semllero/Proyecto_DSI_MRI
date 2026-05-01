@@ -14,8 +14,8 @@ export default function ChatFab({ isOpen, hasPendingQuestion, onClick }) {
         }
         .chatfab-wrap {
           position: fixed;
-          bottom: 24px;
-          right: 24px;
+          bottom: max(16px, env(safe-area-inset-bottom, 16px));
+          right: max(16px, env(safe-area-inset-right, 16px));
           z-index: 1002;
           display: flex;
           flex-direction: row;
@@ -41,6 +41,12 @@ export default function ChatFab({ isOpen, hasPendingQuestion, onClick }) {
           letter-spacing: 0.02em;
           white-space: nowrap;
           box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+        }
+        @media (max-width: 480px) {
+          .chatfab-wrap {
+            bottom: max(12px, env(safe-area-inset-bottom, 12px));
+            right: max(12px, env(safe-area-inset-right, 12px));
+          }
         }
         @media (min-width: 1200px) {
           .chatfab-wrap {
@@ -84,8 +90,8 @@ export default function ChatFab({ isOpen, hasPendingQuestion, onClick }) {
             onClick={onClick}
             title={isOpen ? "Cerrar asistente" : "Abrir asistente MRI"}
             style={{
-              width: isOpen ? 52 : 60,
-              height: isOpen ? 52 : 60,
+              width: isOpen ? "clamp(44px, 6vw, 52px)" : "clamp(48px, 7vw, 60px)",
+              height: isOpen ? "clamp(44px, 6vw, 52px)" : "clamp(48px, 7vw, 60px)",
               borderRadius: "50%",
               background: isOpen ? "#21262d" : "#1f6feb",
               border: isOpen ? "2px solid #30363d" : "2px solid rgba(255,255,255,0.2)",

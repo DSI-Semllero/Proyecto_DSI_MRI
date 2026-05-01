@@ -403,6 +403,7 @@ export default function MainViewer() {
           0%, 80%, 100% { transform: scale(0.7); opacity: 0.5; }
           40% { transform: scale(1); opacity: 1; }
         }
+        /* ── tablet vertical / móvil grande ─────────────────── */
         @media (max-width: 768px) {
           .header-title    { display: none !important; }
           .top-row         { flex-direction: column !important; }
@@ -417,21 +418,54 @@ export default function MainViewer() {
             overflow-y: auto !important;
             flex-shrink: 0 !important;
             min-height: 0 !important;
-            max-height: min(54vh, 560px);
+            max-height: min(50vh, 480px);
           }
           .sidebar-chat-slot {
             flex: 0 0 auto !important;
-            min-height: min(220px, 38vh);
-            max-height: min(288px, 42vh);
+            min-height: min(200px, 34vh) !important;
+            max-height: min(260px, 38vh) !important;
             padding-bottom: 4px !important;
           }
           .content-col         { flex-direction: column-reverse !important; }
-          .canvas-main         { height: 42vh !important; flex: none !important; min-height: 0 !important; }
-          .canvas-stack        { flex: none !important; height: 42vh !important; min-height: 0 !important; }
-          .slice-float-layer   { align-items: end !important; padding: 0 10px 8px !important; gap: 6px !important; }
-          .bottom-panels       { height: auto !important; flex: none !important; min-height: 0 !important; }
-          .outer-wrap          { height: 100vh !important; overflow: hidden !important; }
-          .site-header         { justify-content: center !important; }
+          .canvas-main         { height: 38vh !important; flex: none !important; min-height: 0 !important; }
+          .canvas-stack        { flex: none !important; height: 38vh !important; min-height: 0 !important; }
+          .slice-float-layer   {
+            grid-template-columns: 1fr 1fr 1fr !important;
+            align-items: end !important;
+            padding: 0 8px 8px !important;
+            gap: 6px !important;
+          }
+          .bottom-panels       { height: auto !important; flex: none !important; min-height: 0 !important; gap: 6px !important; padding: 8px !important; }
+          .outer-wrap          { height: 100svh !important; overflow: hidden !important; }
+          .site-header         { justify-content: center !important; padding: 6px 12px !important; }
+        }
+
+        /* ── móvil pequeño (< 480 px) ────────────────────── */
+        @media (max-width: 480px) {
+          .filters-aside       { max-height: min(44vh, 380px) !important; }
+          .sidebar-chat-slot   {
+            min-height: min(160px, 28vh) !important;
+            max-height: min(200px, 32vh) !important;
+          }
+          .canvas-main         { height: 32vh !important; }
+          .canvas-stack        { height: 32vh !important; }
+          .slice-float-layer   {
+            grid-template-columns: 1fr !important;
+            justify-items: center !important;
+            padding: 0 6px 6px !important;
+            gap: 4px !important;
+          }
+          .bottom-panels       { flex-wrap: wrap !important; gap: 4px !important; padding: 6px !important; }
+          .site-header img     { height: 28px !important; }
+        }
+
+        /* ── pantalla grande (> 1440 px) ─────────────────── */
+        @media (min-width: 1440px) {
+          .filters-aside       { width: 320px !important; }
+          .sidebar-chat-slot   { min-height: 200px !important; }
+        }
+        @media (min-width: 1920px) {
+          .filters-aside       { width: 360px !important; }
         }
       `}</style>
 
@@ -454,7 +488,7 @@ export default function MainViewer() {
         <aside
           className="filters-aside sidebar-stack"
           style={{
-            width: 296,
+            width: "clamp(260px, 22vw, 320px)",
             minWidth: 0,
             flexShrink: 0,
             borderRight: "1px solid #2a2a2a",

@@ -73,13 +73,11 @@ export default function ChatPanel({
       }
     : {
         position: "fixed",
-        bottom: 84,
-        right: 24,
+        bottom: "max(84px, env(safe-area-inset-bottom, 84px))",
+        right: "max(16px, env(safe-area-inset-right, 24px))",
         zIndex: 1001,
-        width: 340,
-        maxWidth: "calc(100vw - 48px)",
-        height: 480,
-        maxHeight: "calc(100vh - 120px)",
+        width: "min(340px, calc(100vw - 32px))",
+        height: "min(480px, calc(100svh - 120px))",
         background: "#161b22",
         border: "1px solid #30363d",
         borderRadius: 16,
