@@ -1,5 +1,5 @@
 from flask import Blueprint, jsonify, request
-from services.chat_service import call_llm, HF_API_KEY
+from services.chat_service import call_llm, call_qa_llm, HF_API_KEY
 
 chat_bp = Blueprint("chat", __name__)
 
@@ -38,8 +38,13 @@ def chat():
     if not isinstance(messages, list):
         return jsonify({"error": "'messages' debe ser una lista."}), 400
 
+    volume_id = body.get("volume_id") or None
+
     try:
-        result = call_llm(messages, resolved_params)
+        if volume_id:
+            result = call_qa_llm(messages, volume_id, resolved_params)
+        else:
+            result = call_llm(messages, resolved_params)
         return jsonify(result), 200
     except RuntimeError as e:
         return jsonify({

@@ -242,6 +242,7 @@ export default function MainViewer() {
     setNoise,
     setRf,
     setSelectedId,
+    selectedId,
   });
 
   useEffect(() => {

@@ -4,7 +4,7 @@ const API = "/api";
 
 const EMPTY_PARAMS = { class: null, modality: null, noise: null, rf: null };
 
-export function useChatStore({ setActiveClass, setModality, setNoise, setRf, setSelectedId }) {
+export function useChatStore({ setActiveClass, setModality, setNoise, setRf, setSelectedId, selectedId }) {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([]);
   const [resolvedParams, setResolvedParams] = useState(EMPTY_PARAMS);
@@ -39,7 +39,7 @@ export function useChatStore({ setActiveClass, setModality, setNoise, setRf, set
       const resp = await fetch(`${API}/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: newMessages, resolved_params: currentParams }),
+        body: JSON.stringify({ messages: newMessages, resolved_params: currentParams, volume_id: selectedId || null }),
       });
       const data = await resp.json();
       if (!resp.ok) {
@@ -60,7 +60,7 @@ export function useChatStore({ setActiveClass, setModality, setNoise, setRf, set
     } finally {
       setIsLoading(false);
     }
-  }, [_applyResponse]);
+  }, [_applyResponse, selectedId]);
 
   const open = useCallback(() => {
     setIsOpen(true);

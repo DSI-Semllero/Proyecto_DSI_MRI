@@ -6,7 +6,8 @@ from dotenv import load_dotenv
 load_dotenv()
 
 HF_API_KEY = os.environ.get("HF_API_KEY", "")
-HF_MODEL = "meta-llama/Llama-3.1-8B-Instruct"
+HF_MODEL_WIZARD = "meta-llama/Llama-3.1-8B-Instruct"
+HF_MODEL_QA     = "meta-llama/Llama-3.3-70B-Instruct"
 HF_MODEL_URL = "https://router.huggingface.co/v1/chat/completions"
 HF_TIMEOUT = 30  # seconds
 
@@ -142,7 +143,7 @@ def call_llm(messages: list[dict], resolved_params: dict) -> dict:
 
     headers = {"Authorization": f"Bearer {HF_API_KEY}", "Content-Type": "application/json"}
     payload = {
-        "model": HF_MODEL,
+        "model": HF_MODEL_WIZARD,
         "messages": api_messages,
         "max_tokens": 400,
         "temperature": 0.2,
@@ -179,10 +180,77 @@ def call_llm(messages: list[dict], resolved_params: dict) -> dict:
         parsed["approximated"] = True
         parsed["approximation_note"] = approx_note
 
-    # Si todos los params están completos, construir volume_id
+    # Si todos los params están completos, forzar confirmación y cargar volumen
     all_param_keys = ["class", "modality", "noise", "rf"]
     if all(llm_params.get(p) for p in all_param_keys):
-        parsed["volume_id"] = build_volume_id(llm_params)
+        volume_id = build_volume_id(llm_params)
+        parsed["volume_id"] = volume_id
         parsed["options"] = []
+        parsed["message"] = (
+            f"✅ Volumen encontrado: {volume_id}. "
+            f"La imagen ya fue cargada en el visor. "
+            f"Ahora puedes preguntarme lo que quieras sobre esta imagen MRI."
+        )
 
     return parsed
+
+
+_CLASS_LABELS = {"normal": "cerebro sano", "ms": "Esclerosis Múltiple"}
+_MODALITY_DESC = {
+    "T1": "T1 — contraste grasa/tejido blanco brillante",
+    "T2": "T2 — líquido cefalorraquídeo brillante",
+    "PD": "PD — densidad de protones, contraste intermedio",
+}
+
+QA_SYSTEM_PROMPT = """Eres un experto en resonancia magnética (MRI) cerebral con enfoque educativo. \
+El usuario está viendo el siguiente volumen del simulador BrainWeb (McGill University):
+
+- ID del volumen: {volume_id}
+- Clase: {class_label}
+- Modalidad: {modality_desc}
+- Ruido gaussiano simulado: {noise}%
+- Inhomogeneidad de campo RF: {rf}%
+
+Estos son datos sintéticos generados por simulación, no imágenes de pacientes reales.
+Responde las preguntas del usuario de forma clara, precisa y educativa sobre esta imagen y sobre MRI en general.
+Si preguntan algo fuera de neuroimagen o MRI, redirige amablemente al tema."""
+
+
+def call_qa_llm(messages: list[dict], volume_id: str, resolved_params: dict) -> dict:
+    """Responde preguntas libres sobre el volumen MRI cargado usando Llama-3.3-70B."""
+    if not HF_API_KEY:
+        raise RuntimeError("HF_API_KEY no configurada.")
+
+    p = resolved_params
+    system = QA_SYSTEM_PROMPT.format(
+        volume_id=volume_id,
+        class_label=_CLASS_LABELS.get(p.get("class", ""), p.get("class", "?")),
+        modality_desc=_MODALITY_DESC.get(p.get("modality", ""), p.get("modality", "?")),
+        noise=p.get("noise", "?"),
+        rf=p.get("rf", "?"),
+    )
+
+    api_messages = [{"role": "system", "content": system}] + list(messages)
+    headers = {"Authorization": f"Bearer {HF_API_KEY}", "Content-Type": "application/json"}
+    payload = {
+        "model": HF_MODEL_QA,
+        "messages": api_messages,
+        "max_tokens": 600,
+        "temperature": 0.4,
+    }
+
+    try:
+        resp = requests.post(HF_MODEL_URL, headers=headers, json=payload, timeout=HF_TIMEOUT)
+        resp.raise_for_status()
+        answer = resp.json()["choices"][0]["message"]["content"].strip()
+    except (requests.RequestException, KeyError, IndexError) as e:
+        raise RuntimeError(f"QA LLM call failed: {e}") from e
+
+    return {
+        "message": answer,
+        "options": [],
+        "resolved_params": resolved_params,
+        "volume_id": volume_id,
+        "approximated": False,
+        "approximation_note": None,
+    }
