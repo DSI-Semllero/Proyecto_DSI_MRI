@@ -18,7 +18,7 @@ export function useChatStore({ setActiveClass, setModality, setNoise, setRf, set
       { role: "assistant", content: data.message },
     ]);
     setCurrentOptions(data.options || []);
-    setResolvedParams(data.resolved_params || EMPTY_PARAMS);
+    setResolvedParams({ ...EMPTY_PARAMS, ...(data.resolved_params || {}) });
 
     if (data.volume_id) {
       const p = data.resolved_params;

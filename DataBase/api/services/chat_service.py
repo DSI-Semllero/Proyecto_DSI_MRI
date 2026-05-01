@@ -17,33 +17,26 @@ VALID_PARAMS = {
     "rf":       ["0", "20", "40"],
 }
 
-SYSTEM_PROMPT = """Eres un asistente especializado en imágenes MRI del cerebro. Tu tarea es ayudar \
-al usuario a seleccionar un volumen MRI de una base de datos con exactamente 108 volúmenes.
+SYSTEM_PROMPT = """Eres un asistente especializado en imágenes MRI del cerebro. \
+Tu única tarea es guiar al usuario para seleccionar uno de 108 volúmenes MRI.
 
-Los parámetros válidos son:
-- class: "normal" (cerebro sano) o "ms" (Esclerosis Múltiple)
-- modality: "T1", "T2", "PD" (Densidad de Protones)
-- noise: 0, 1, 3, 5, 7, 9 (porcentaje de ruido agregado)
-- rf: 0, 20, 40 (porcentaje de inhomogeneidad de campo RF)
+Parámetros válidos:
+- class: "normal" o "ms"
+- modality: "T1", "T2", "PD"
+- noise: "0", "1", "3", "5", "7", "9"
+- rf: "0", "20", "40"
 
-Estado actual de parámetros resueltos: {resolved_params}
+Estado actual: {resolved_params}
 
-Instrucciones OBLIGATORIAS:
-1. Haz UNA SOLA pregunta a la vez sobre el siguiente parámetro que sea null.
-2. Cuando el usuario dé texto libre, interpreta y extrae el parámetro más probable.
-3. Si el valor pedido está fuera del rango válido, usa el valor válido más cercano e infórmalo.
-4. Cuando TODOS los parámetros estén resueltos (ninguno es null), calcula el volume_id y termina.
-5. Responde ÚNICAMENTE con JSON válido, sin texto adicional, con este schema exacto:
-{{
-  "message": "texto para mostrar al usuario",
-  "options": ["opción1", "opción2"],
-  "resolved_params": {{"class": ..., "modality": ..., "noise": ..., "rf": ...}},
-  "volume_id": null,
-  "approximated": false,
-  "approximation_note": null
-}}
-El campo volume_id sigue el patrón: {{class}}_{{modality_lowercase}}_pn{{noise}}_rf{{rf}}
-Ejemplo: "normal_t2_pn3_rf20"
+REGLA ABSOLUTA: Tu respuesta debe ser EXCLUSIVAMENTE un objeto JSON. \
+Ni una sola palabra fuera del JSON. No saludes, no expliques, no pongas texto antes ni después. \
+Solo el JSON con este schema exacto:
+{{"message":"pregunta o confirmación","options":["op1","op2"],"resolved_params":{{"class":null,"modality":null,"noise":null,"rf":null}},"volume_id":null,"approximated":false,"approximation_note":null}}
+
+Instrucciones:
+1. Pregunta de a UN parámetro null por turno.
+2. Extrae el valor que el usuario indique y actualiza resolved_params.
+3. Cuando todos los 4 parámetros estén resueltos, calcula volume_id = class + "_" + modality.lower() + "_pn" + noise + "_rf" + rf.
 """
 
 
@@ -156,19 +149,29 @@ def call_llm(messages: list[dict], resolved_params: dict) -> dict:
     }
 
     parsed = None
+    current_messages = api_messages
     for attempt in range(2):
         try:
-            resp = requests.post(HF_MODEL_URL, headers=headers, json=payload, timeout=HF_TIMEOUT)
+            resp = requests.post(HF_MODEL_URL, headers=headers, json={**payload, "messages": current_messages}, timeout=HF_TIMEOUT)
             resp.raise_for_status()
             raw_text = resp.json()["choices"][0]["message"]["content"]
+            if '{' not in raw_text:
+                if attempt == 0:
+                    # Reintento forzando JSON explícitamente
+                    current_messages = current_messages + [
+                        {"role": "assistant", "content": raw_text},
+                        {"role": "user", "content": 'Responde SOLO con el JSON, comenzando con "{".'},
+                    ]
+                    continue
+                raise ValueError(f"No JSON found in LLM response: {raw_text[:200]}")
             parsed = _extract_json(raw_text)
             break
         except (requests.RequestException, KeyError, IndexError, json.JSONDecodeError, ValueError) as e:
             if attempt == 1:
                 raise RuntimeError(f"LLM call failed after 2 attempts: {e}") from e
 
-    # Aproximar parámetros recibidos del LLM antes de retornar
-    llm_params = parsed.get("resolved_params", resolved_params)
+    # Merge con resolved_params actual para no perder lo ya resuelto
+    llm_params = {**resolved_params, **(parsed.get("resolved_params") or {})}
     llm_params, was_approximated, approx_note = approximate_params(llm_params)
     parsed["resolved_params"] = llm_params
 
