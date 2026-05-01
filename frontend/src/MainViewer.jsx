@@ -133,7 +133,7 @@ function BottomAxisHeader({ label, color, index, expanded, onToggle }) {
 }
 
 // Panel flotante sobre el canvas 3D: imagen + slider + cerrar (mismo patrón sin-flicker).
-function FloatingSlicePanel({ volumeId, axis, label, color, index, texIndex, onSliderChange, onClose }) {
+function FloatingSlicePanel({ volumeId, axis, label, color, index, texIndex, onSliderChange, onClose, closing }) {
   const [displaySrc, setDisplaySrc] = useState(null);
   const [initialLoading, setInitialLoading] = useState(true);
 
@@ -156,6 +156,7 @@ function FloatingSlicePanel({ volumeId, axis, label, color, index, texIndex, onS
 
   return (
     <div
+      className={closing ? "slice-panel-closing" : undefined}
       style={{
         display: "flex",
         flexDirection: "column",
@@ -164,7 +165,7 @@ function FloatingSlicePanel({ volumeId, axis, label, color, index, texIndex, onS
         borderRadius: 10,
         overflow: "hidden",
         boxShadow: "0 -12px 40px rgba(0,0,0,0.55), 0 0 0 1px #21262d",
-        animation: "slicePanelFloatIn 0.36s ease-out",
+        animation: closing ? undefined : "slicePanelFloatIn 0.36s ease-out",
         maxHeight: "min(52vh, 420px)",
         width: "100%",
       }}
@@ -231,6 +232,7 @@ export default function MainViewer() {
   const [indices, setIndices]         = useState({ axial: 90, sagital: 90, coronal: 90 });
   const [texIndices, setTexIndices]   = useState({ axial: 90, sagital: 90, coronal: 90 });
   const [panelExpanded, setPanelExpanded] = useState(INITIAL_PANEL_EXPANDED);
+  const [panelClosing, setPanelClosing]   = useState({ axial: false, sagital: false, coronal: false });
   const [controlsExpanded, setControlsExpanded] = useState(false);
   const debounceRef                   = useRef({});
   const preloadCancelRef              = useRef(null);
@@ -315,8 +317,13 @@ export default function MainViewer() {
     const scheduleCollapse = () => {
       clearTimeout(t);
       t = setTimeout(() => {
-        setPanelExpanded({ axial: false, sagital: false, coronal: false });
-      }, 1000);
+        const axes = ["axial", "sagital", "coronal"];
+        setPanelClosing({ axial: true, sagital: true, coronal: true });
+        setTimeout(() => {
+          setPanelExpanded({ axial: false, sagital: false, coronal: false });
+          setPanelClosing({ axial: false, sagital: false, coronal: false });
+        }, 360);
+      }, 2000);
     };
 
     if (typeof document !== "undefined" && document.readyState === "complete") scheduleCollapse();
@@ -333,7 +340,11 @@ export default function MainViewer() {
   };
 
   const closePanelExpanded = (axis) => {
-    setPanelExpanded((prev) => ({ ...prev, [axis]: false }));
+    setPanelClosing((prev) => ({ ...prev, [axis]: true }));
+    setTimeout(() => {
+      setPanelExpanded((prev) => ({ ...prev, [axis]: false }));
+      setPanelClosing((prev) => ({ ...prev, [axis]: false }));
+    }, 360);
   };
 
   const handleSlider = (axis, val) => {
@@ -401,7 +412,15 @@ export default function MainViewer() {
         @keyframes spin { to { transform: rotate(360deg); } }
         @keyframes slicePanelFloatIn {
           from { opacity: 0; transform: translateY(20px); }
-          to { opacity: 1; transform: translateY(0); }
+          to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slicePanelFloatOut {
+          from { opacity: 1; transform: translateY(0); }
+          to   { opacity: 0; transform: translateY(16px); }
+        }
+        .slice-panel-closing {
+          animation: slicePanelFloatOut 0.35s ease-in forwards;
+          pointer-events: none;
         }
         @keyframes chatPulse {
           0%, 80%, 100% { transform: scale(0.7); opacity: 0.5; }
@@ -600,8 +619,8 @@ export default function MainViewer() {
                 }}
               >
                 {AXIS_CONFIG.map(({ axis, label, color }) => (
-                  <div key={axis} style={{ minWidth: 0, alignSelf: "end", justifySelf: "stretch", pointerEvents: panelExpanded[axis] ? "auto" : "none" }}>
-                    {panelExpanded[axis] && (
+                  <div key={axis} style={{ minWidth: 0, alignSelf: "end", justifySelf: "stretch", pointerEvents: (panelExpanded[axis] && !panelClosing[axis]) ? "auto" : "none" }}>
+                    {(panelExpanded[axis] || panelClosing[axis]) && (
                       <FloatingSlicePanel
                         volumeId={selectedId}
                         axis={axis}
@@ -611,6 +630,7 @@ export default function MainViewer() {
                         texIndex={texIndices[axis]}
                         onSliderChange={(val) => handleSlider(axis, val)}
                         onClose={() => closePanelExpanded(axis)}
+                        closing={panelClosing[axis]}
                       />
                     )}
                   </div>
