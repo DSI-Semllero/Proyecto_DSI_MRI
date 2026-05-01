@@ -1,14 +1,93 @@
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useState } from "react";
 
-export default function ChatPanel({ isOpen, messages, currentOptions, isLoading, onSendMessage, onSelectOption, onReset, onClose }) {
+export default function ChatPanel({
+  variant = "floating",
+  isOpen,
+  messages,
+  currentOptions,
+  isLoading,
+  onSendMessage,
+  onSelectOption,
+  onReset,
+  onClose,
+}) {
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
+  const embedded = variant === "embedded";
+  const [embeddedMinimized, setEmbeddedMinimized] = useState(false);
 
   useEffect(() => {
-    if (isOpen) messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, isOpen]);
+    if (!embeddedMinimized && (embedded || isOpen)) messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, embedded, embeddedMinimized, isOpen]);
 
-  if (!isOpen) return null;
+  if (!embedded && !isOpen) return null;
+
+  const handleCloseClick = () => {
+    if (embedded) setEmbeddedMinimized(true);
+    else onClose();
+  };
+
+  if (embedded && embeddedMinimized) {
+    return (
+      <button
+        type="button"
+        onClick={() => setEmbeddedMinimized(false)}
+        aria-label="Expandir asistente MRI"
+        style={{
+          width: "100%",
+          padding: "10px 14px",
+          flexShrink: 0,
+          display: "flex",
+          alignItems: "center",
+          gap: 8,
+          background: "#0d1117",
+          border: "1px solid #30363d",
+          borderRadius: 12,
+          color: "#e6edf3",
+          cursor: "pointer",
+          fontSize: 13,
+          fontWeight: 650,
+          textAlign: "left",
+          fontFamily: "inherit",
+        }}
+      >
+        <span style={{ fontSize: 18 }} aria-hidden>🤖</span>
+        <span style={{ flex: 1 }}>Asistente MRI</span>
+        <span style={{ color: "#8b949e", fontSize: 11 }}>▸</span>
+      </button>
+    );
+  }
+
+  const rootStyle = embedded
+    ? {
+        flex: 1,
+        minHeight: 0,
+        width: "100%",
+        display: "flex",
+        flexDirection: "column",
+        overflow: "hidden",
+        background: "#161b22",
+        border: "1px solid #30363d",
+        borderRadius: 12,
+        boxShadow: "none",
+      }
+    : {
+        position: "fixed",
+        bottom: 84,
+        right: 24,
+        zIndex: 1001,
+        width: 340,
+        maxWidth: "calc(100vw - 48px)",
+        height: 480,
+        maxHeight: "calc(100vh - 120px)",
+        background: "#161b22",
+        border: "1px solid #30363d",
+        borderRadius: 16,
+        boxShadow: "0 8px 32px rgba(0,0,0,0.6)",
+        display: "flex",
+        flexDirection: "column",
+        overflow: "hidden",
+      };
 
   const handleKeyDown = (e) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -30,15 +109,7 @@ export default function ChatPanel({ isOpen, messages, currentOptions, isLoading,
   };
 
   return (
-    <div style={{
-      position: "fixed", bottom: 84, right: 24, zIndex: 1001,
-      width: 340, maxWidth: "calc(100vw - 48px)",
-      height: 480, maxHeight: "calc(100vh - 120px)",
-      background: "#161b22", border: "1px solid #30363d",
-      borderRadius: 16, boxShadow: "0 8px 32px rgba(0,0,0,0.6)",
-      display: "flex", flexDirection: "column", overflow: "hidden",
-    }}>
-
+    <div style={rootStyle}>
       {/* Header */}
       <div style={{
         padding: "12px 16px", borderBottom: "1px solid #21262d",
@@ -61,8 +132,8 @@ export default function ChatPanel({ isOpen, messages, currentOptions, isLoading,
             }}
           >↺</button>
           <button
-            onClick={onClose}
-            aria-label="Cerrar asistente"
+            onClick={handleCloseClick}
+            aria-label={embedded ? "Minimizar asistente" : "Cerrar asistente"}
             style={{
               background: "none", border: "none", color: "#8b949e",
               cursor: "pointer", fontSize: 18, padding: "0 4px",
@@ -76,6 +147,7 @@ export default function ChatPanel({ isOpen, messages, currentOptions, isLoading,
       <div style={{
         flex: 1, overflowY: "auto", padding: "12px 14px",
         display: "flex", flexDirection: "column", gap: 10,
+        minHeight: 0,
       }}>
         {messages.map((msg, i) => (
           <div key={i} style={{
@@ -96,7 +168,6 @@ export default function ChatPanel({ isOpen, messages, currentOptions, isLoading,
           </div>
         ))}
 
-        {/* Loading indicator */}
         {isLoading && (
           <div style={{ display: "flex", justifyContent: "flex-start" }}>
             <div style={{
@@ -115,7 +186,6 @@ export default function ChatPanel({ isOpen, messages, currentOptions, isLoading,
           </div>
         )}
 
-        {/* Option buttons */}
         {!isLoading && currentOptions.length > 0 && (
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 4 }}>
             {currentOptions.map((opt, i) => (
