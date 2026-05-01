@@ -4,10 +4,13 @@ import { OrbitControls, Html } from "@react-three/drei";
 import * as THREE from "three";
 import unisimonLogo from "./assets/unisimon-logo.png";
 import Footer from "./Footer";
+import ChatFab from "./ChatFab";
+import ChatPanel from "./ChatPanel";
+import { useChatStore } from "./useChatStore";
 
 const API = "/api";
 
-const MODALITIES = ["T1", "T2", "DP"];
+const MODALITIES = ["T1", "T2", "PD"];
 const NOISES     = ["0", "1", "3", "5", "7", "9"];
 const RFS        = ["0", "20", "40"];
 
@@ -154,6 +157,14 @@ export default function MainViewer() {
   const [texIndices, setTexIndices]   = useState({ axial: 90, sagital: 90, coronal: 90 });
   const debounceRef                   = useRef({});
   const preloadCancelRef              = useRef(null);
+
+  const chat = useChatStore({
+    setActiveClass,
+    setModality,
+    setNoise,
+    setRf,
+    setSelectedId,
+  });
 
   useEffect(() => {
     fetch(`${API}/volumes?page_size=200`)
@@ -339,6 +350,21 @@ export default function MainViewer() {
       </div>{/* top-row */}
 
       <Footer />
+      <ChatFab
+        isOpen={chat.isOpen}
+        hasPendingQuestion={chat.hasPendingQuestion}
+        onClick={chat.isOpen ? chat.close : chat.open}
+      />
+      <ChatPanel
+        isOpen={chat.isOpen}
+        messages={chat.messages}
+        currentOptions={chat.currentOptions}
+        isLoading={chat.isLoading}
+        onSendMessage={chat.sendMessage}
+        onSelectOption={chat.selectOption}
+        onReset={chat.reset}
+        onClose={chat.close}
+      />
     </div>
   );
 }
