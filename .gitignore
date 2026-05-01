@@ -4,3 +4,5 @@ __pycache__/
 *.nii.gz
 DataBase/data/
 .venv/
+.env
+DataBase/api/.env
