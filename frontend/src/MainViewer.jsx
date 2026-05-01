@@ -546,7 +546,7 @@ export default function MainViewer() {
             />
           </div>
 
-          <div style={{ flexShrink: 0, borderTop: "1px solid #2a2a2a", background: "#0d0d0d" }}>
+          <div style={{ flexShrink: 0, borderTop: "1px solid #1f6feb44", background: "#0d1117" }}>
             <div
               role="button"
               tabIndex={0}
@@ -560,10 +560,14 @@ export default function MainViewer() {
                 justifyContent: "space-between",
                 cursor: "pointer",
                 userSelect: "none",
+                background: controlsExpanded
+                  ? "linear-gradient(90deg, #1f6feb18 0%, transparent 100%)"
+                  : "transparent",
+                transition: "background 0.2s",
               }}
             >
-              <span style={{ fontSize: 12, fontWeight: 700, color: "#8b949e", textTransform: "uppercase", letterSpacing: "0.08em" }}>Controles</span>
-              <span aria-hidden style={{ color: "#6e7681", fontSize: 12 }}>{controlsExpanded ? "▼" : "◀"}</span>
+              <span style={{ fontSize: 12, fontWeight: 700, color: "#4fc3f7", textTransform: "uppercase", letterSpacing: "0.08em" }}>⚙ Controles</span>
+              <span aria-hidden style={{ color: "#4fc3f7", fontSize: 11 }}>{controlsExpanded ? "▼" : "◀"}</span>
             </div>
             <div
               style={{
