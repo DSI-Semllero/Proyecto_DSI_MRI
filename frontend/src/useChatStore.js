@@ -4,7 +4,7 @@ const API = "/api";
 
 const EMPTY_PARAMS = { class: null, modality: null, noise: null, rf: null };
 
-export function useChatStore({ setActiveClass, setModality, setNoise, setRf, setSelectedId, selectedId }) {
+export function useChatStore({ setActiveClass, setModality, setNoise, setRf, setSelectedId, selectedId, activeClass, modality, noise, rf }) {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([]);
   const [resolvedParams, setResolvedParams] = useState(EMPTY_PARAMS);
@@ -35,11 +35,15 @@ export function useChatStore({ setActiveClass, setModality, setNoise, setRf, set
 
   const _callBackend = useCallback(async (newMessages, currentParams) => {
     setIsLoading(true);
+    // Si hay imagen activa en el visor, usar sus params reales como contexto
+    const effectiveParams = selectedId
+      ? { class: activeClass || null, modality: modality || null, noise: noise || null, rf: rf || null }
+      : currentParams;
     try {
       const resp = await fetch(`${API}/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: newMessages, resolved_params: currentParams, volume_id: selectedId || null }),
+        body: JSON.stringify({ messages: newMessages, resolved_params: effectiveParams, volume_id: selectedId || null }),
       });
       const data = await resp.json();
       if (!resp.ok) {
@@ -60,7 +64,7 @@ export function useChatStore({ setActiveClass, setModality, setNoise, setRf, set
     } finally {
       setIsLoading(false);
     }
-  }, [_applyResponse, selectedId]);
+  }, [_applyResponse, selectedId, activeClass, modality, noise, rf]);
 
   const open = useCallback(() => {
     setIsOpen(true);

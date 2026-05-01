@@ -230,12 +230,27 @@ más allá de esa frase.
 FORMATO: Responde siempre en 3 oraciones o menos. Sin listas, sin encabezados, sin relleno introductorio."""
 
 
+def _params_from_volume_id(volume_id: str) -> dict:
+    """Extrae class/modality/noise/rf desde un volume_id como 'normal_t2_pn5_rf20'."""
+    try:
+        parts = volume_id.split("_")
+        cls = parts[0]
+        mod = parts[1].upper()
+        noise = parts[2].replace("pn", "")
+        rf = parts[3].replace("rf", "")
+        return {"class": cls, "modality": mod, "noise": noise, "rf": rf}
+    except Exception:
+        return {"class": None, "modality": None, "noise": None, "rf": None}
+
+
 def call_qa_llm(messages: list[dict], volume_id: str, resolved_params: dict) -> dict:
     """Responde preguntas libres sobre el volumen MRI cargado usando Llama-3.3-70B."""
     if not HF_API_KEY:
         raise RuntimeError("HF_API_KEY no configurada.")
 
-    p = resolved_params
+    # Fallback: si resolved_params está incompleto, extraer del volume_id
+    fallback = _params_from_volume_id(volume_id)
+    p = {k: resolved_params.get(k) or fallback.get(k) for k in ("class", "modality", "noise", "rf")}
     system = QA_SYSTEM_PROMPT.format(
         volume_id=volume_id,
         class_label=_CLASS_LABELS.get(p.get("class", ""), p.get("class", "?")),
