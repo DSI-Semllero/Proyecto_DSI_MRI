@@ -30,6 +30,34 @@ def test_approximate_rf_out_of_range():
     assert result["rf"] == "40"
     assert approximated is True
 
+def test_approximate_noise_non_numeric():
+    params = {"class": "normal", "modality": "T1", "noise": "abc", "rf": "0"}
+    result, approximated, note = approximate_params(params)
+    assert result["noise"] == "0"
+    assert approximated is True
+    assert "abc" in note  # note must reference the original invalid value
+
+def test_approximate_rf_non_numeric():
+    params = {"class": "ms", "modality": "T2", "noise": "3", "rf": "mucho"}
+    result, approximated, note = approximate_params(params)
+    assert result["rf"] == "0"
+    assert approximated is True
+    assert "mucho" in note
+
+def test_approximate_invalid_class_sets_none_and_approximated():
+    params = {"class": "unknown", "modality": "T1", "noise": "0", "rf": "0"}
+    result, approximated, note = approximate_params(params)
+    assert result["class"] is None
+    assert approximated is True
+    assert note is not None
+
+def test_approximate_invalid_modality_sets_none_and_approximated():
+    params = {"class": "normal", "modality": "FLAIR", "noise": "0", "rf": "0"}
+    result, approximated, note = approximate_params(params)
+    assert result["modality"] is None
+    assert approximated is True
+    assert note is not None
+
 def test_build_volume_id():
     params = {"class": "normal", "modality": "T2", "noise": "3", "rf": "20"}
     assert build_volume_id(params) == "normal_t2_pn3_rf20"

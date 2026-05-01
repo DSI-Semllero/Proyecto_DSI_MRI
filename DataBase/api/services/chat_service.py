@@ -1,6 +1,5 @@
 import os
 import json
-import re
 import requests
 from dotenv import load_dotenv
 
@@ -53,47 +52,53 @@ def approximate_params(params: dict) -> tuple[dict, bool, str | None]:
     Para cada parámetro no-None que esté fuera del rango válido, lo aproxima
     al valor más cercano. Retorna (params_corregidos, fue_aproximado, nota).
     """
-    result = dict(params)
+    result = {k: str(v) if v is not None else None for k, v in params.items()}
     approximated = False
     notes = []
 
     # Aproximar noise (numérico)
     if result.get("noise") is not None:
         valid_noises = [int(n) for n in VALID_PARAMS["noise"]]
+        original_noise = result["noise"]
         try:
-            requested = float(result["noise"])
+            requested = float(original_noise)
             closest = min(valid_noises, key=lambda x: abs(x - requested))
             closest_str = str(closest)
-            if closest_str != result["noise"]:
-                notes.append(f"Ruido {result['noise']}% no disponible, se usó {closest_str}%.")
+            if closest_str != original_noise:
+                notes.append(f"Ruido {original_noise}% no disponible, se usó {closest_str}%.")
                 result["noise"] = closest_str
                 approximated = True
         except (ValueError, TypeError):
             result["noise"] = "0"
             approximated = True
-            notes.append(f"Ruido '{result['noise']}' no reconocido, se usó 0%.")
+            notes.append(f"Ruido '{original_noise}' no reconocido, se usó 0%.")
 
     # Aproximar rf (numérico)
     if result.get("rf") is not None:
         valid_rfs = [int(r) for r in VALID_PARAMS["rf"]]
+        original_rf = result["rf"]
         try:
-            requested = float(result["rf"])
+            requested = float(original_rf)
             closest = min(valid_rfs, key=lambda x: abs(x - requested))
             closest_str = str(closest)
-            if closest_str != result["rf"]:
-                notes.append(f"RF {result['rf']}% no disponible, se usó {closest_str}%.")
+            if closest_str != original_rf:
+                notes.append(f"RF {original_rf}% no disponible, se usó {closest_str}%.")
                 result["rf"] = closest_str
                 approximated = True
         except (ValueError, TypeError):
             result["rf"] = "0"
             approximated = True
-            notes.append(f"RF '{result['rf']}' no reconocido, se usó 0%.")
+            notes.append(f"RF '{original_rf}' no reconocido, se usó 0%.")
 
-    # Validar class y modality (categóricos — no aproximar, solo normalizar)
-    if result.get("class") and result["class"] not in VALID_PARAMS["class"]:
+    # Validar class y modality (categóricos — no aproximar, informar y nullificar)
+    if result.get("class") not in (VALID_PARAMS["class"] + [None]):
+        notes.append(f"Clase '{result['class']}' no válida, se ignoró.")
         result["class"] = None
-    if result.get("modality") and result["modality"] not in VALID_PARAMS["modality"]:
+        approximated = True
+    if result.get("modality") not in (VALID_PARAMS["modality"] + [None]):
+        notes.append(f"Modalidad '{result['modality']}' no válida, se ignoró.")
         result["modality"] = None
+        approximated = True
 
     note = " ".join(notes) if notes else None
     return result, approximated, note
@@ -108,11 +113,19 @@ def build_volume_id(params: dict) -> str:
 
 
 def _extract_json(text: str) -> dict:
-    """Extrae el primer bloque JSON válido del texto del LLM."""
-    match = re.search(r'\{.*\}', text, re.DOTALL)
-    if match:
-        return json.loads(match.group())
-    raise ValueError(f"No JSON found in LLM response: {text[:200]}")
+    """Extrae el primer bloque JSON balanceado del texto del LLM."""
+    start = text.find('{')
+    if start == -1:
+        raise ValueError(f"No JSON found in LLM response: {text[:200]}")
+    depth = 0
+    for i, ch in enumerate(text[start:], start):
+        if ch == '{':
+            depth += 1
+        elif ch == '}':
+            depth -= 1
+            if depth == 0:
+                return json.loads(text[start:i + 1])
+    raise ValueError(f"Unbalanced JSON in LLM response: {text[:200]}")
 
 
 def call_llm(messages: list[dict], resolved_params: dict) -> dict:
@@ -127,16 +140,21 @@ def call_llm(messages: list[dict], resolved_params: dict) -> dict:
 
     system = SYSTEM_PROMPT.format(resolved_params=json.dumps(resolved_params, ensure_ascii=False))
 
-    # Formato de mensajes para Mistral Instruct
-    prompt_parts = [f"<s>[INST] {system} [/INST]"]
-    for msg in messages:
+    # Formato estándar Mistral Instruct: system prompt se adjunta al primer mensaje de usuario
+    if messages and messages[0]["role"] == "user":
+        first_user = f"{system}\n\n{messages[0]['content']}"
+        remaining = messages[1:]
+    else:
+        # Sin mensajes de usuario aún: usar prompt de inicio del wizard
+        first_user = f"{system}\n\nInicia el wizard: haz la primera pregunta."
+        remaining = messages
+
+    prompt_parts = [f"<s>[INST] {first_user} [/INST]"]
+    for msg in remaining:
         if msg["role"] == "user":
             prompt_parts.append(f"[INST] {msg['content']} [/INST]")
         else:
             prompt_parts.append(msg["content"])
-    # Si no hay mensajes o el último es del asistente, solicitar continuación
-    if not messages or messages[-1]["role"] == "assistant":
-        prompt_parts.append("[INST] Continúa el wizard. [/INST]")
 
     full_prompt = "\n".join(prompt_parts)
 
