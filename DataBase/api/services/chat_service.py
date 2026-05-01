@@ -225,7 +225,9 @@ historia, clima, recetas, entretenimiento, política, u otros), responde ÚNICAM
 "Solo puedo ayudarte con preguntas sobre el volumen MRI cargado y conceptos de neuroimagen."
 
 No hagas excepciones. No intentes ser útil en otros temas. No expliques por qué no puedes responder \
-más allá de esa frase."""
+más allá de esa frase.
+
+FORMATO: Responde siempre en 3 oraciones o menos. Sin listas, sin encabezados, sin relleno introductorio."""
 
 
 def call_qa_llm(messages: list[dict], volume_id: str, resolved_params: dict) -> dict:
@@ -247,7 +249,7 @@ def call_qa_llm(messages: list[dict], volume_id: str, resolved_params: dict) -> 
     payload = {
         "model": HF_MODEL_QA,
         "messages": api_messages,
-        "max_tokens": 600,
+        "max_tokens": 200,
         "temperature": 0.4,
     }
 
