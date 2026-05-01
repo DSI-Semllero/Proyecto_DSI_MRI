@@ -6,7 +6,8 @@ from dotenv import load_dotenv
 load_dotenv()
 
 HF_API_KEY = os.environ.get("HF_API_KEY", "")
-HF_MODEL_URL = "https://api-inference.huggingface.co/models/mistralai/Mistral-7B-Instruct-v0.3"
+HF_MODEL = "meta-llama/Llama-3.1-8B-Instruct"
+HF_MODEL_URL = "https://router.huggingface.co/v1/chat/completions"
 HF_TIMEOUT = 30  # seconds
 
 VALID_PARAMS = {
@@ -158,14 +159,12 @@ def call_llm(messages: list[dict], resolved_params: dict) -> dict:
 
     full_prompt = "\n".join(prompt_parts)
 
-    headers = {"Authorization": f"Bearer {HF_API_KEY}"}
+    headers = {"Authorization": f"Bearer {HF_API_KEY}", "Content-Type": "application/json"}
     payload = {
-        "inputs": full_prompt,
-        "parameters": {
-            "max_new_tokens": 400,
-            "temperature": 0.2,
-            "return_full_text": False,
-        },
+        "model": HF_MODEL,
+        "messages": [{"role": "user", "content": full_prompt}],
+        "max_tokens": 400,
+        "temperature": 0.2,
     }
 
     parsed = None
@@ -173,7 +172,7 @@ def call_llm(messages: list[dict], resolved_params: dict) -> dict:
         try:
             resp = requests.post(HF_MODEL_URL, headers=headers, json=payload, timeout=HF_TIMEOUT)
             resp.raise_for_status()
-            raw_text = resp.json()[0]["generated_text"]
+            raw_text = resp.json()["choices"][0]["message"]["content"]
             parsed = _extract_json(raw_text)
             break
         except (requests.RequestException, KeyError, IndexError, json.JSONDecodeError, ValueError) as e:
