@@ -232,6 +232,10 @@ export default function MainViewer() {
     <div className="outer-wrap" style={{ display: "flex", flexDirection: "column", height: "100vh", background: "#0d0d0d", color: "#eee", fontFamily: "sans-serif" }}>
       <style>{`
         @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes chatPulse {
+          0%, 80%, 100% { transform: scale(0.7); opacity: 0.5; }
+          40% { transform: scale(1); opacity: 1; }
+        }
         @media (max-width: 768px) {
           .header-title    { display: none !important; }
           .top-row         { flex-direction: column !important; }

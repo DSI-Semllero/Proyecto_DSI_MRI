@@ -13,10 +13,10 @@ export default function ChatPanel({ isOpen, messages, currentOptions, isLoading,
   const handleKeyDown = (e) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
-      const text = e.target.value.trim();
+      const text = inputRef.current?.value.trim();
       if (text) {
         onSendMessage(text);
-        e.target.value = "";
+        inputRef.current.value = "";
       }
     }
   };
@@ -53,6 +53,7 @@ export default function ChatPanel({ isOpen, messages, currentOptions, isLoading,
           <button
             onClick={onReset}
             title="Nueva conversación"
+            aria-label="Nueva conversación"
             style={{
               background: "none", border: "none", color: "#8b949e",
               cursor: "pointer", fontSize: 14, padding: "2px 6px",
@@ -61,6 +62,7 @@ export default function ChatPanel({ isOpen, messages, currentOptions, isLoading,
           >↺</button>
           <button
             onClick={onClose}
+            aria-label="Cerrar asistente"
             style={{
               background: "none", border: "none", color: "#8b949e",
               cursor: "pointer", fontSize: 18, padding: "0 4px",
@@ -167,6 +169,7 @@ export default function ChatPanel({ isOpen, messages, currentOptions, isLoading,
         <button
           onClick={handleSendClick}
           disabled={isLoading}
+          aria-label="Enviar mensaje"
           style={{
             background: "#1f6feb", border: "none", color: "#fff",
             borderRadius: "50%", width: 34, height: 34,
@@ -177,12 +180,6 @@ export default function ChatPanel({ isOpen, messages, currentOptions, isLoading,
         >→</button>
       </div>
 
-      <style>{`
-        @keyframes chatPulse {
-          0%, 80%, 100% { transform: scale(0.7); opacity: 0.5; }
-          40% { transform: scale(1); opacity: 1; }
-        }
-      `}</style>
     </div>
   );
 }
