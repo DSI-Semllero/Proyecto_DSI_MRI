@@ -141,28 +141,16 @@ def call_llm(messages: list[dict], resolved_params: dict) -> dict:
 
     system = SYSTEM_PROMPT.format(resolved_params=json.dumps(resolved_params, ensure_ascii=False))
 
-    # Formato estándar Mistral Instruct: system prompt se adjunta al primer mensaje de usuario
-    if messages and messages[0]["role"] == "user":
-        first_user = f"{system}\n\n{messages[0]['content']}"
-        remaining = messages[1:]
+    api_messages = [{"role": "system", "content": system}]
+    if messages:
+        api_messages.extend(messages)
     else:
-        # Sin mensajes de usuario aún: usar prompt de inicio del wizard
-        first_user = f"{system}\n\nInicia el wizard: haz la primera pregunta."
-        remaining = messages
-
-    prompt_parts = [f"<s>[INST] {first_user} [/INST]"]
-    for msg in remaining:
-        if msg["role"] == "user":
-            prompt_parts.append(f"[INST] {msg['content']} [/INST]")
-        else:
-            prompt_parts.append(msg["content"])
-
-    full_prompt = "\n".join(prompt_parts)
+        api_messages.append({"role": "user", "content": "Inicia el wizard: haz la primera pregunta."})
 
     headers = {"Authorization": f"Bearer {HF_API_KEY}", "Content-Type": "application/json"}
     payload = {
         "model": HF_MODEL,
-        "messages": [{"role": "user", "content": full_prompt}],
+        "messages": api_messages,
         "max_tokens": 400,
         "temperature": 0.2,
     }
