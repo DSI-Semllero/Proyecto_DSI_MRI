@@ -55,6 +55,72 @@ PROHIBIDO: preguntar por "el volumen", pedir un ID numérico, ofrecer opciones f
 """
 
 
+_SYNONYM_MAP = {
+    "class": {
+        "normal": ["normal", "sano", "cerebro sano", "sin patología", "sin patologia",
+                   "sin lesiones", "healthy"],
+        "ms":     ["ms", "em", "esclerosis", "esclerosis múltiple", "esclerosis multiple",
+                   "multiple sclerosis", "con lesiones", "enfermo", "patológico", "patologico"],
+    },
+    "modality": {
+        "T1": ["t1"],
+        "T2": ["t2"],
+        "PD": ["pd", "densidad de protones", "proton density", "densidad protónica",
+               "densidad protonica"],
+    },
+    "noise": {
+        "0": ["0", "sin ruido", "sin noise", "limpio", "0%"],
+        "1": ["1", "1%"],
+        "3": ["3", "3%"],
+        "5": ["5", "5%"],
+        "7": ["7", "7%"],
+        "9": ["9", "9%"],
+    },
+    "rf": {
+        "0":  ["0", "sin inhomogeneidad", "sin rf", "0%"],
+        "20": ["20", "20%"],
+        "40": ["40", "40%"],
+    },
+}
+
+_GENERIC_WORDS = {
+    "imagen", "imágenes", "imagenes", "resonancia", "scan", "escáner", "escaner",
+    "mri", "rmn", "corte", "volumen", "volúmenes", "volumenes",
+}
+
+
+def _extract_params_from_history(messages: list[dict], current: dict) -> dict:
+    """
+    Recorre los mensajes del usuario en el historial e intenta extraer valores
+    de parámetros aún no resueltos, usando el mapa de sinónimos.
+    Solo completa claves que aún son None en `current`.
+    """
+    result = dict(current)
+    for msg in messages:
+        if msg.get("role") != "user":
+            continue
+        text = msg.get("content", "").strip().lower()
+        words = {w.strip(".,!?;:\"'") for w in text.split()}
+        if words <= _GENERIC_WORDS:
+            continue
+        for param, mapping in _SYNONYM_MAP.items():
+            if result.get(param) is not None:
+                continue
+            for value, synonyms in mapping.items():
+                for s in synonyms:
+                    # Frases largas: buscar como subcadena; números sueltos: match de palabra exacta
+                    if " " in s:
+                        matched = s in text
+                    else:
+                        matched = s in words
+                    if matched:
+                        result[param] = value
+                        break
+                if result.get(param) is not None:
+                    break
+    return result
+
+
 def approximate_params(params: dict) -> tuple[dict, bool, str | None]:
     """
     Recibe un dict con class/modality/noise/rf (todos como strings o None).
@@ -147,7 +213,9 @@ def call_llm(messages: list[dict], resolved_params: dict) -> dict:
     if not HF_API_KEY:
         raise RuntimeError("HF_API_KEY no configurada.")
 
-    system = SYSTEM_PROMPT.format(resolved_params=json.dumps(resolved_params, ensure_ascii=False))
+    # Pre-resolver params desde el historial antes de construir el system prompt
+    preresolved = _extract_params_from_history(messages, resolved_params)
+    system = SYSTEM_PROMPT.format(resolved_params=json.dumps(preresolved, ensure_ascii=False))
 
     api_messages = [{"role": "system", "content": system}]
     if messages:
@@ -185,8 +253,10 @@ def call_llm(messages: list[dict], resolved_params: dict) -> dict:
             if attempt == 1:
                 raise RuntimeError(f"LLM call failed after 2 attempts: {e}") from e
 
-    # Merge con resolved_params actual para no perder lo ya resuelto
-    llm_params = {**resolved_params, **(parsed.get("resolved_params") or {})}
+    # Extraer params del historial de mensajes (fuente de verdad del usuario)
+    history_params = _extract_params_from_history(messages, resolved_params)
+    # Merge: historial > LLM > resolved_params (el LLM puede completar lo que el historial no captó)
+    llm_params = {**resolved_params, **(parsed.get("resolved_params") or {}), **{k: v for k, v in history_params.items() if v is not None}}
     llm_params, was_approximated, approx_note = approximate_params(llm_params)
     parsed["resolved_params"] = llm_params
 
