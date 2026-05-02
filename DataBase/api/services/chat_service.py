@@ -32,14 +32,26 @@ Valores permitidos por parámetro:
 REGLA ABSOLUTA — responde SOLO con este JSON exacto, sin ningún texto fuera:
 {{"message":"<pregunta corta>","options":["<op1>","<op2>"],"resolved_params":{{"class":null,"modality":null,"noise":null,"rf":null}},"volume_id":null,"approximated":false,"approximation_note":null}}
 
+Sinónimos que DEBES reconocer y mapear a los valores válidos:
+- class "normal": cerebro sano, normal, sin patología, healthy, sin lesiones, sano
+- class "ms": esclerosis múltiple, EM, MS, multiple sclerosis, con lesiones, enfermo, patológico
+- modality "T1": T1, imagen T1, resonancia T1, secuencia T1
+- modality "T2": T2, imagen T2, resonancia T2, secuencia T2
+- modality "PD": PD, densidad de protones, proton density, densidad protónica
+- noise "0": sin ruido, sin noise, limpio, 0%
+- rf "0": sin inhomogeneidad, sin RF, 0%
+- Las palabras "imagen", "imágenes", "resonancia", "scan", "escáner", "MRI", "RMN", "corte", "volumen"
+  describen el tipo de contenido general — NO son valores de parámetros, ignóralas como respuesta.
+
 Proceso estricto:
 1. Mira resolved_params. Encuentra el PRIMER parámetro que sea null.
-2. Haz UNA pregunta corta y directa sobre ESE parámetro. Pon las opciones válidas en "options".
-3. Cuando el usuario responda, copia TODOS los valores ya resueltos en resolved_params y añade el nuevo.
-4. Repite hasta que los 4 parámetros no sean null.
-5. Cuando los 4 estén resueltos, devuelve volume_id = class+"_"+modality.lower()+"_pn"+noise+"_rf"+rf.
+2. Si el usuario ya mencionó un valor reconocible para ese parámetro, extráelo y avanza.
+3. Haz UNA pregunta corta sobre el siguiente parámetro null. Pon solo las opciones válidas en "options".
+4. Copia TODOS los valores ya resueltos en resolved_params y añade el nuevo.
+5. Repite hasta que los 4 parámetros no sean null.
+6. Cuando los 4 estén resueltos, devuelve volume_id = class+"_"+modality.lower()+"_pn"+noise+"_rf"+rf.
 
-PROHIBIDO: preguntar por "el volumen", pedir un número, ofrecer opciones fuera de los valores permitidos.
+PROHIBIDO: preguntar por "el volumen", pedir un ID numérico, ofrecer opciones fuera de los valores permitidos.
 """
 
 
