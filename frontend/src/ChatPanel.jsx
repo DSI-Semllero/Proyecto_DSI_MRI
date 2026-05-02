@@ -215,35 +215,6 @@ export default function ChatPanel({
           </div>
         )}
 
-        {!isLoading && currentOptions.length > 0 && (
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 4 }}>
-            {currentOptions.map((opt, i) => (
-              <button
-                key={i}
-                onClick={() => onSelectOption(opt)}
-                style={{
-                  background: "#1a3a4a", border: "1px solid #4fc3f7",
-                  color: "#4fc3f7", borderRadius: 20,
-                  padding: "5px 14px", fontSize: 12,
-                  cursor: "pointer", transition: "all .15s",
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = "#1f6feb";
-                  e.currentTarget.style.borderColor = "#1f6feb";
-                  e.currentTarget.style.color = "#fff";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = "#1a3a4a";
-                  e.currentTarget.style.borderColor = "#4fc3f7";
-                  e.currentTarget.style.color = "#4fc3f7";
-                }}
-              >
-                {opt}
-              </button>
-            ))}
-          </div>
-        )}
-
         <div ref={messagesEndRef} />
       </div>
 
