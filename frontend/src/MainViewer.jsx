@@ -19,8 +19,6 @@ const AXIS_CONFIG = [
   { axis: "coronal", label: "Coronal", color: "#ffb74d" },
 ];
 
-const INITIAL_PANEL_EXPANDED = { axial: true, sagital: true, coronal: true };
-
 /** max-height CSS para animar acordeón de Controles */
 const CONTROLS_BODY_MAX_CSS = "min(70vh, 720px)";
 
@@ -86,142 +84,6 @@ function MRICanvas({ volumeId, indices, texIndices }) {
   );
 }
 
-// Cabecera en la franja inferior: abre/cierra el panel flotante sobre el 3D.
-function BottomAxisHeader({ label, color, index, expanded, onToggle }) {
-  const onHeaderKeyDown = (e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      onToggle();
-    }
-  };
-
-  return (
-    <div
-      style={{
-        flex: 1,
-        minWidth: 0,
-        background: "#161b22",
-        border: `1px solid ${expanded ? color : "#21262d"}`,
-        borderRadius: 10,
-        overflow: "hidden",
-        boxShadow: expanded ? `0 0 0 1px ${color}40, 0 -2px 12px rgba(0,0,0,0.4)` : "none",
-        transition: "border-color 0.2s, box-shadow 0.2s",
-      }}
-    >
-      <div
-        role="button"
-        tabIndex={0}
-        aria-expanded={expanded}
-        aria-label={`${expanded ? "Cerrar" : "Abrir"} panel ${label}`}
-        onClick={(e) => { e.preventDefault(); onToggle(); }}
-        onKeyDown={onHeaderKeyDown}
-        style={{
-          padding: "6px 12px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          flexShrink: 0,
-          cursor: "pointer",
-          outline: "none",
-        }}
-      >
-        <span style={{ fontSize: 11, fontWeight: 700, color, textTransform: "uppercase", letterSpacing: "0.06em" }}>{label}</span>
-        <span style={{ background: "#0d0d0d", borderRadius: 4, padding: "1px 6px", fontSize: 11, color: "#ccc" }}>{index}</span>
-      </div>
-    </div>
-  );
-}
-
-// Panel flotante sobre el canvas 3D: imagen + slider + cerrar (mismo patrón sin-flicker).
-function FloatingSlicePanel({ volumeId, axis, label, color, index, texIndex, onSliderChange, onClose, closing }) {
-  const [displaySrc, setDisplaySrc] = useState(null);
-  const [initialLoading, setInitialLoading] = useState(true);
-
-  const targetSrc = `${API}/volumes/${volumeId}/slice?axis=${axis}&index=${texIndex}`;
-
-  useEffect(() => {
-    setDisplaySrc(null);
-    setInitialLoading(true);
-  }, [volumeId, axis]);
-
-  useEffect(() => {
-    const img = new Image();
-    img.onload = () => {
-      setDisplaySrc(targetSrc);
-      setInitialLoading(false);
-    };
-    img.src = targetSrc;
-    return () => { img.onload = null; };
-  }, [targetSrc]);
-
-  return (
-    <div
-      className={closing ? "slice-panel-closing" : undefined}
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        background: "#161b22",
-        border: `1px solid ${color}66`,
-        borderRadius: 10,
-        overflow: "hidden",
-        boxShadow: "0 -12px 40px rgba(0,0,0,0.55), 0 0 0 1px #21262d",
-        animation: closing ? undefined : "slicePanelFloatIn 0.36s ease-out",
-        maxHeight: "min(52vh, 420px)",
-        width: "100%",
-      }}
-    >
-      <div style={{ padding: "5px 8px 5px 12px", borderBottom: "1px solid #21262d", display: "flex", alignItems: "center", justifyContent: "space-between", flexShrink: 0, background: "#161b22" }}>
-        <span style={{ fontSize: 11, fontWeight: 700, color, textTransform: "uppercase", letterSpacing: "0.06em" }}>{label}</span>
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <span style={{ background: "#0d0d0d", borderRadius: 4, padding: "1px 6px", fontSize: 11, color: "#ccc", fontFamily: "monospace" }}>{index}</span>
-          <button
-            type="button"
-            aria-label="Cerrar panel"
-            onClick={(e) => { e.stopPropagation(); onClose(); }}
-            style={{
-              width: 26,
-              height: 26,
-              borderRadius: 6,
-              border: "1px solid #30363d",
-              background: "#21262d",
-              color: "#8b949e",
-              cursor: "pointer",
-              fontSize: 18,
-              lineHeight: 1,
-              padding: 0,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            ×
-          </button>
-        </div>
-      </div>
-
-      <div style={{ position: "relative", background: "#000", flex: "1 1 auto", minHeight: 140, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
-        {initialLoading && (
-          <div style={{ position: "absolute", width: 24, height: 24, border: "3px solid #21262d", borderTop: `3px solid ${color}`, borderRadius: "50%", animation: "spin 0.8s linear infinite", zIndex: 2 }} />
-        )}
-        {displaySrc && (
-          <img src={displaySrc} alt={axis} style={{ width: "100%", height: "100%", objectFit: "contain", display: "block", maxHeight: "min(36vh, 320px)" }} />
-        )}
-        <div style={{ position: "absolute", top: 6, right: 6, background: "#00000088", borderRadius: 4, padding: "2px 5px", pointerEvents: "none" }}>
-          <span style={{ fontSize: 9, fontWeight: 700, color: "#ffffff88", letterSpacing: "0.1em" }}>{label.toUpperCase()}</span>
-        </div>
-      </div>
-
-      <div style={{ padding: "7px 12px", borderTop: "1px solid #21262d", background: "#0d1117", flexShrink: 0 }}>
-        <input
-          type="range" min={0} max={180} value={index}
-          onChange={(e) => onSliderChange(Number(e.target.value))}
-          style={{ width: "100%", accentColor: color, cursor: "pointer" }}
-        />
-      </div>
-    </div>
-  );
-}
-
 export default function MainViewer() {
   const [allVolumes, setAllVolumes]   = useState([]);
   const [activeClass, setActiveClass] = useState("normal");
@@ -231,11 +93,7 @@ export default function MainViewer() {
   const [selectedId, setSelectedId]   = useState(null);
   const [indices, setIndices]         = useState({ axial: 90, sagital: 90, coronal: 90 });
   const [texIndices, setTexIndices]   = useState({ axial: 90, sagital: 90, coronal: 90 });
-  const [panelExpanded, setPanelExpanded] = useState(INITIAL_PANEL_EXPANDED);
-  const [panelClosing, setPanelClosing]   = useState({ axial: false, sagital: false, coronal: false });
   const [controlsExpanded, setControlsExpanded] = useState(false);
-  const [sliceHintDismissed, setSliceHintDismissed] = useState(false);
-  const [sliceHintReady, setSliceHintReady] = useState(false);
   const [controlsHintDismissed, setControlsHintDismissed] = useState(false);
   const [controlsHintReady, setControlsHintReady] = useState(false);
   const debounceRef                   = useRef({});
@@ -316,63 +174,6 @@ export default function MainViewer() {
   }, [selectedId]);
 
   useEffect(() => {
-    let t = null;
-
-    const scheduleCollapse = () => {
-      clearTimeout(t);
-      t = setTimeout(() => {
-        const axes = ["axial", "sagital", "coronal"];
-        setPanelClosing({ axial: true, sagital: true, coronal: true });
-        setTimeout(() => {
-          setPanelExpanded({ axial: false, sagital: false, coronal: false });
-          setPanelClosing({ axial: false, sagital: false, coronal: false });
-        }, 360);
-      }, 2000);
-    };
-
-    if (typeof document !== "undefined" && document.readyState === "complete") scheduleCollapse();
-    else window.addEventListener("load", scheduleCollapse);
-
-    return () => {
-      window.removeEventListener("load", scheduleCollapse);
-      clearTimeout(t);
-    };
-  }, []);
-
-  useEffect(() => {
-    setSliceHintDismissed(false);
-    setSliceHintReady(false);
-  }, [selectedId]);
-
-  useEffect(() => {
-    if (!selectedId || sliceHintDismissed) {
-      setSliceHintReady(false);
-      return;
-    }
-    const allCollapsed =
-      !panelExpanded.axial && !panelExpanded.sagital && !panelExpanded.coronal;
-    if (!allCollapsed) {
-      setSliceHintReady(false);
-      return;
-    }
-    const show = () => setSliceHintReady(true);
-    const t = setTimeout(show, 850);
-    return () => clearTimeout(t);
-  }, [
-    selectedId,
-    sliceHintDismissed,
-    panelExpanded.axial,
-    panelExpanded.sagital,
-    panelExpanded.coronal,
-  ]);
-
-  useEffect(() => {
-    if (!sliceHintReady || sliceHintDismissed) return;
-    const t = setTimeout(() => setSliceHintDismissed(true), 12000);
-    return () => clearTimeout(t);
-  }, [sliceHintReady, sliceHintDismissed]);
-
-  useEffect(() => {
     if (controlsHintDismissed) {
       setControlsHintReady(false);
       return;
@@ -390,19 +191,6 @@ export default function MainViewer() {
     const t = setTimeout(() => setControlsHintDismissed(true), 12000);
     return () => clearTimeout(t);
   }, [controlsHintReady, controlsHintDismissed]);
-
-  const togglePanelExpanded = (axis) => {
-    setSliceHintDismissed(true);
-    setPanelExpanded((prev) => ({ ...prev, [axis]: !prev[axis] }));
-  };
-
-  const closePanelExpanded = (axis) => {
-    setPanelClosing((prev) => ({ ...prev, [axis]: true }));
-    setTimeout(() => {
-      setPanelExpanded((prev) => ({ ...prev, [axis]: false }));
-      setPanelClosing((prev) => ({ ...prev, [axis]: false }));
-    }, 360);
-  };
 
   const handleSlider = (axis, val) => {
     setIndices((prev) => ({ ...prev, [axis]: val }));
@@ -472,18 +260,6 @@ export default function MainViewer() {
     <div className="outer-wrap" style={{ display: "flex", flexDirection: "column", height: "100vh", background: "#0d0d0d", color: "#eee", fontFamily: "sans-serif" }}>
       <style>{`
         @keyframes spin { to { transform: rotate(360deg); } }
-        @keyframes slicePanelFloatIn {
-          from { opacity: 0; transform: translateY(20px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes slicePanelFloatOut {
-          from { opacity: 1; transform: translateY(0); }
-          to   { opacity: 0; transform: translateY(16px); }
-        }
-        .slice-panel-closing {
-          animation: slicePanelFloatOut 0.35s ease-in forwards;
-          pointer-events: none;
-        }
         @keyframes chatPulse {
           0%, 80%, 100% { transform: scale(0.7); opacity: 0.5; }
           40% { transform: scale(1); opacity: 1; }
@@ -522,12 +298,6 @@ export default function MainViewer() {
           .content-col         { flex-direction: column-reverse !important; }
           .canvas-main         { height: 38vh !important; flex: none !important; min-height: 0 !important; }
           .canvas-stack        { flex: none !important; height: 38vh !important; min-height: 0 !important; }
-          .slice-float-layer   {
-            grid-template-columns: 1fr 1fr 1fr !important;
-            align-items: end !important;
-            padding: 0 8px 8px !important;
-            gap: 6px !important;
-          }
           .bottom-panels       { height: auto !important; flex: none !important; min-height: 0 !important; gap: 6px !important; padding: 8px !important; }
           .outer-wrap          { height: 100svh !important; overflow: hidden !important; }
           .site-header         { justify-content: center !important; padding: 6px 12px !important; }
@@ -542,12 +312,6 @@ export default function MainViewer() {
           }
           .canvas-main         { height: 32vh !important; }
           .canvas-stack        { height: 32vh !important; }
-          .slice-float-layer   {
-            grid-template-columns: 1fr !important;
-            justify-items: center !important;
-            padding: 0 6px 6px !important;
-            gap: 4px !important;
-          }
           .bottom-panels       { flex-wrap: wrap !important; gap: 4px !important; padding: 6px !important; }
           .site-header img     { height: 28px !important; }
         }
@@ -746,40 +510,6 @@ export default function MainViewer() {
               )}
             </main>
 
-            {selectedId && (
-              <div
-                className="slice-float-layer"
-                style={{
-                  position: "absolute",
-                  inset: 0,
-                  display: "grid",
-                  gridTemplateColumns: "1fr 1fr 1fr",
-                  gap: 10,
-                  padding: "0 14px 10px",
-                  alignItems: "end",
-                  pointerEvents: "none",
-                  zIndex: 5,
-                }}
-              >
-                {AXIS_CONFIG.map(({ axis, label, color }) => (
-                  <div key={axis} style={{ minWidth: 0, alignSelf: "end", justifySelf: "stretch", pointerEvents: (panelExpanded[axis] && !panelClosing[axis]) ? "auto" : "none" }}>
-                    {(panelExpanded[axis] || panelClosing[axis]) && (
-                      <FloatingSlicePanel
-                        volumeId={selectedId}
-                        axis={axis}
-                        label={label}
-                        color={color}
-                        index={indices[axis]}
-                        texIndex={texIndices[axis]}
-                        onSliderChange={(val) => handleSlider(axis, val)}
-                        onClose={() => closePanelExpanded(axis)}
-                        closing={panelClosing[axis]}
-                      />
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
           </div>
 
           <div
@@ -790,73 +520,6 @@ export default function MainViewer() {
               zIndex: 1,
             }}
           >
-            {selectedId && sliceHintReady && !sliceHintDismissed && (
-              <div
-                role="status"
-                aria-live="polite"
-                style={{
-                  position: "absolute",
-                  left: "50%",
-                  bottom: "100%",
-                  marginBottom: 6,
-                  zIndex: 24,
-                  maxWidth: "min(428px, calc(100vw - 40px))",
-                  width: "max-content",
-                  padding: "10px 32px 10px 12px",
-                  background: "linear-gradient(155deg, #1f3a54 0%, #161b22 100%)",
-                  border: "1px solid #58a6ff88",
-                  borderRadius: 10,
-                  boxShadow: "0 10px 32px rgba(0,0,0,0.45), 0 0 0 1px #21262d",
-                  animation: "sliceHintIn 0.45s ease-out forwards",
-                  pointerEvents: "auto",
-                }}
-              >
-                <div
-                  aria-hidden
-                  style={{
-                    position: "absolute",
-                    left: "50%",
-                    bottom: -8,
-                    marginLeft: -8,
-                    width: 14,
-                    height: 14,
-                    background: "#161b22",
-                    borderRight: "1px solid #58a6ff55",
-                    borderBottom: "1px solid #58a6ff55",
-                    transform: "rotate(45deg)",
-                  }}
-                />
-                <button
-                  type="button"
-                  aria-label="Cerrar aviso"
-                  onClick={() => setSliceHintDismissed(true)}
-                  style={{
-                    position: "absolute",
-                    top: 6,
-                    right: 8,
-                    width: 24,
-                    height: 24,
-                    borderRadius: 6,
-                    border: "1px solid #30363d",
-                    background: "#21262d",
-                    color: "#8b949e",
-                    cursor: "pointer",
-                    fontSize: 16,
-                    lineHeight: 1,
-                    padding: 0,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  ×
-                </button>
-                <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5, color: "#e6edf3", position: "relative", zIndex: 1 }}>
-                  <strong style={{ color: "#58a6ff" }}>¿Ves axial, sagital o coronal abajo?</strong>
-                  {' '}Hacé clic en cualquiera para desplegar el corte grande sobre el modelo&nbsp;3D.
-                </p>
-              </div>
-            )}
             <div
               className="bottom-panels"
               style={{
@@ -871,22 +534,9 @@ export default function MainViewer() {
                 minHeight: 0,
               }}
             >
-              {selectedId ? (
-                AXIS_CONFIG.map(({ axis, label, color }) => (
-                  <BottomAxisHeader
-                    key={axis}
-                    label={label}
-                    color={color}
-                    expanded={panelExpanded[axis]}
-                    index={indices[axis]}
-                    onToggle={() => togglePanelExpanded(axis)}
-                  />
-                ))
-              ) : (
-                <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", color: "#555" }}>
-                  Los cortes 2D aparecerán aquí
-                </div>
-              )}
+              <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", color: "#555" }}>
+                Los cortes 2D aparecerán aquí
+              </div>
             </div>
           </div>
 
