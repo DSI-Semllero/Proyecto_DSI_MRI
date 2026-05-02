@@ -264,10 +264,6 @@ export default function MainViewer() {
           0%, 80%, 100% { transform: scale(0.7); opacity: 0.5; }
           40% { transform: scale(1); opacity: 1; }
         }
-        @keyframes sliceHintIn {
-          from { opacity: 0; transform: translate(-50%, 14px); }
-          to { opacity: 1; transform: translate(-50%, 0); }
-        }
         @keyframes controlsHintDropIn {
           from { opacity: 0; transform: translate(-50%, -10px); }
           to { opacity: 1; transform: translate(-50%, 0); }
