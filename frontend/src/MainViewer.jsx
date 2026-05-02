@@ -19,7 +19,6 @@ const AXIS_CONFIG = [
   { axis: "coronal", label: "Coronal", color: "#ffb74d" },
 ];
 
-/** max-height CSS para animar acordeón de Controles */
 
 const pill = (active) => ({
   padding: "4px 12px",
