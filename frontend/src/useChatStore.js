@@ -45,8 +45,9 @@ export function useChatStore({ setActiveClass, setModality, setNoise, setRf, set
     setCurrentOptions([]);
     setHasPendingQuestion(false);
     _setWizardComplete(false);
-    callBackendRef.current?.(messagesRef.current, EMPTY_PARAMS);
-  }, [_setWizardComplete]);
+    _setMessages([]);
+    callBackendRef.current?.([], EMPTY_PARAMS);
+  }, [_setWizardComplete, _setMessages]);
 
   restartWizardRef.current = restartWizard;
 
