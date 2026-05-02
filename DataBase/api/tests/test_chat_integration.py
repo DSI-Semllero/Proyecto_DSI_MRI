@@ -68,6 +68,63 @@ def test_integration_wizard_completa_4_parametros(client):
     assert data["restart_wizard"] is False
 
 
+def test_integration_wizard_dos_parametros_en_un_mensaje(client):
+    """El wizard extrae correctamente dos parámetros dados en un solo mensaje."""
+    messages = [
+        {"role": "user", "content": "esclerosis múltiple con modalidad T2"},
+    ]
+    resp = client.post("/api/chat", json={
+        "messages": messages,
+        "resolved_params": {"class": None, "modality": None, "noise": None, "rf": None},
+    })
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["volume_id"] is None
+    assert data["resolved_params"]["class"] == "ms"
+    assert data["resolved_params"]["modality"] == "T2"
+
+
+def test_integration_wizard_valor_invalido_se_aproxima(client):
+    """El wizard aproxima un valor de ruido no exacto (4 → 3 o 5) y lo comunica."""
+    messages = [
+        {"role": "user", "content": "ms"},
+        {"role": "assistant", "content": "¿Qué modalidad?"},
+        {"role": "user", "content": "T1"},
+        {"role": "assistant", "content": "¿Nivel de ruido?"},
+        {"role": "user", "content": "4"},
+        {"role": "assistant", "content": "¿Nivel de inhomogeneidad RF?"},
+        {"role": "user", "content": "0"},
+    ]
+    resp = client.post("/api/chat", json={
+        "messages": messages,
+        "resolved_params": {"class": None, "modality": None, "noise": None, "rf": None},
+    })
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["volume_id"] in ("ms_t1_pn3_rf0", "ms_t1_pn5_rf0")
+    assert data["resolved_params"]["noise"] in ("3", "5")
+
+
+def test_integration_wizard_sinonimos(client):
+    """El wizard reconoce sinónimos: 'densidad de protones' → PD, 'sin ruido' → 0."""
+    messages = [
+        {"role": "user", "content": "cerebro sano"},
+        {"role": "assistant", "content": "¿Qué modalidad?"},
+        {"role": "user", "content": "densidad de protones"},
+        {"role": "assistant", "content": "¿Nivel de ruido?"},
+        {"role": "user", "content": "sin ruido"},
+        {"role": "assistant", "content": "¿Nivel de inhomogeneidad RF?"},
+        {"role": "user", "content": "0"},
+    ]
+    resp = client.post("/api/chat", json={
+        "messages": messages,
+        "resolved_params": {"class": None, "modality": None, "noise": None, "rf": None},
+    })
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["volume_id"] == "normal_pd_pn0_rf0"
+
+
 # ---------------------------------------------------------------------------
 # Modo QA (con volume_id) — respuestas sobre el volumen cargado
 # ---------------------------------------------------------------------------
@@ -130,5 +187,72 @@ def test_integration_qa_frase_ambigua_no_dispara_restart(client):
     })
     assert resp.status_code == 200
     data = resp.get_json()
+    assert data["restart_wizard"] is False
+    assert "[RESTART_WIZARD]" not in data["message"]
+
+
+def test_integration_qa_mencion_implicita_cambio_no_dispara_restart(client):
+    """Mención implícita de cambio ('¿y si quisiera ver MS en vez de normal?') NO dispara restart."""
+    resp = client.post("/api/chat", json={
+        "messages": [
+            {"role": "user", "content": "¿y si quisiera ver una imagen con esclerosis múltiple en vez de normal?"},
+        ],
+        "resolved_params": {"class": "normal", "modality": "T1", "noise": "0", "rf": "0"},
+        "volume_id": "normal_t1_pn0_rf0",
+    })
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["restart_wizard"] is False
+    assert "[RESTART_WIZARD]" not in data["message"]
+
+
+def test_integration_qa_intencion_en_ingles_dispara_restart(client):
+    """El LLM detecta intención en inglés ('show me another volume') y dispara restart."""
+    resp = client.post("/api/chat", json={
+        "messages": [
+            {"role": "user", "content": "show me another MRI volume"},
+        ],
+        "resolved_params": {"class": "ms", "modality": "T2", "noise": "3", "rf": "20"},
+        "volume_id": "ms_t2_pn3_rf20",
+    })
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["restart_wizard"] is True
+    assert "[RESTART_WIZARD]" not in data["message"]
+
+
+def test_integration_qa_pregunta_parametros_volumen_cargado(client):
+    """El QA responde correctamente sobre los parámetros del volumen activo."""
+    resp = client.post("/api/chat", json={
+        "messages": [
+            {"role": "user", "content": "¿qué nivel de ruido tiene esta imagen?"},
+        ],
+        "resolved_params": {"class": "ms", "modality": "T2", "noise": "3", "rf": "20"},
+        "volume_id": "ms_t2_pn3_rf20",
+    })
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert "3" in data["message"]
+    assert data["restart_wizard"] is False
+    assert "[RESTART_WIZARD]" not in data["message"]
+
+
+def test_integration_qa_historial_largo_coherente(client):
+    """Con historial de varias preguntas, el QA sigue respondiendo coherentemente."""
+    messages = [
+        {"role": "user", "content": "¿qué es el ruido gaussiano?"},
+        {"role": "assistant", "content": "El ruido gaussiano simula artefactos de adquisición en MRI."},
+        {"role": "user", "content": "¿y el RF?"},
+        {"role": "assistant", "content": "La inhomogeneidad RF simula variaciones del campo de radiofrecuencia."},
+        {"role": "user", "content": "¿qué modalidad es más sensible a lesiones de EM?"},
+    ]
+    resp = client.post("/api/chat", json={
+        "messages": messages,
+        "resolved_params": {"class": "ms", "modality": "T2", "noise": "3", "rf": "20"},
+        "volume_id": "ms_t2_pn3_rf20",
+    })
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert isinstance(data["message"], str) and len(data["message"]) > 10
     assert data["restart_wizard"] is False
     assert "[RESTART_WIZARD]" not in data["message"]
