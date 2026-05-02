@@ -1,8 +1,9 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 
 const API = "/api";
 
 const EMPTY_PARAMS = { class: null, modality: null, noise: null, rf: null };
+const MAX_CONSECUTIVE_ERRORS = 3;
 
 export function useChatStore({ setActiveClass, setModality, setNoise, setRf, setSelectedId, selectedId, activeClass, modality, noise, rf }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -13,7 +14,13 @@ export function useChatStore({ setActiveClass, setModality, setNoise, setRf, set
   const [hasPendingQuestion, setHasPendingQuestion] = useState(false);
   const [wizardComplete, setWizardComplete] = useState(false);
 
+  // Protección contra bucles: contar errores consecutivos
+  const consecutiveErrors = useRef(0);
+  // Protección contra llamadas concurrentes
+  const inflightRef = useRef(false);
+
   const _applyResponse = useCallback((data) => {
+    consecutiveErrors.current = 0;
     setMessages((prev) => [
       ...prev,
       { role: "assistant", content: data.message },
@@ -36,13 +43,19 @@ export function useChatStore({ setActiveClass, setModality, setNoise, setRf, set
   }, [setActiveClass, setModality, setNoise, setRf, setSelectedId]);
 
   const _callBackend = useCallback(async (newMessages, currentParams) => {
+    // Evitar llamadas concurrentes
+    if (inflightRef.current) return;
+    // Detener si demasiados errores seguidos
+    if (consecutiveErrors.current >= MAX_CONSECUTIVE_ERRORS) return;
+
+    inflightRef.current = true;
     setIsLoading(true);
-    // Solo enviar volume_id (modo Q&A) cuando el wizard se completó vía chat,
-    // no cuando hay una imagen cargada manualmente en el visor.
+
     const effectiveVolumeId = wizardComplete ? selectedId : null;
     const effectiveParams = wizardComplete && selectedId
       ? { class: activeClass || null, modality: modality || null, noise: noise || null, rf: rf || null }
       : currentParams;
+
     try {
       const resp = await fetch(`${API}/chat`, {
         method: "POST",
@@ -51,28 +64,43 @@ export function useChatStore({ setActiveClass, setModality, setNoise, setRf, set
       });
       const data = await resp.json();
       if (!resp.ok) {
+        consecutiveErrors.current += 1;
+        const tooManyErrors = consecutiveErrors.current >= MAX_CONSECUTIVE_ERRORS;
         setMessages((prev) => [
           ...prev,
-          { role: "assistant", content: data.message || "Error al conectar con el asistente." },
+          {
+            role: "assistant",
+            content: tooManyErrors
+              ? "El asistente no está disponible en este momento. Intenta de nuevo más tarde."
+              : (data.message || "Error al conectar con el asistente."),
+          },
         ]);
         setCurrentOptions([]);
       } else {
         _applyResponse(data);
       }
     } catch {
+      consecutiveErrors.current += 1;
+      const tooManyErrors = consecutiveErrors.current >= MAX_CONSECUTIVE_ERRORS;
       setMessages((prev) => [
         ...prev,
-        { role: "assistant", content: "No pude conectar con el asistente. Intenta de nuevo." },
+        {
+          role: "assistant",
+          content: tooManyErrors
+            ? "El asistente no está disponible en este momento. Intenta de nuevo más tarde."
+            : "No pude conectar con el asistente. Intenta de nuevo.",
+        },
       ]);
       setCurrentOptions([]);
     } finally {
+      inflightRef.current = false;
       setIsLoading(false);
     }
   }, [_applyResponse, wizardComplete, selectedId, activeClass, modality, noise, rf]);
 
   const open = useCallback(() => {
     setIsOpen(true);
-    if (messages.length === 0) {
+    if (messages.length === 0 && !inflightRef.current) {
       _callBackend([], EMPTY_PARAMS);
     }
   }, [messages.length, _callBackend]);
@@ -83,7 +111,11 @@ export function useChatStore({ setActiveClass, setModality, setNoise, setRf, set
   }, []);
 
   const sendMessage = useCallback((text) => {
-    if (!text.trim() || isLoading) return;
+    if (!text.trim() || isLoading || inflightRef.current) return;
+    if (consecutiveErrors.current >= MAX_CONSECUTIVE_ERRORS) {
+      // Usuario intenta de nuevo manualmente → resetear contador
+      consecutiveErrors.current = 0;
+    }
     const userMsg = { role: "user", content: text.trim() };
     const newMessages = [...messages, userMsg];
     setMessages(newMessages);
@@ -92,11 +124,13 @@ export function useChatStore({ setActiveClass, setModality, setNoise, setRf, set
   }, [messages, resolvedParams, isLoading, _callBackend]);
 
   const selectOption = useCallback((option) => {
-    if (isLoading) return;
+    if (isLoading || inflightRef.current) return;
     sendMessage(option);
   }, [isLoading, sendMessage]);
 
   const reset = useCallback(() => {
+    if (inflightRef.current) return;
+    consecutiveErrors.current = 0;
     setMessages([]);
     setResolvedParams(EMPTY_PARAMS);
     setCurrentOptions([]);
