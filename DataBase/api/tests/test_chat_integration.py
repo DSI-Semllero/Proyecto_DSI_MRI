@@ -119,6 +119,24 @@ def test_integration_wizard_sinonimos(client):
 
 
 # ---------------------------------------------------------------------------
+# Modo QA — confirmaciones coloquiales de intención de cambio
+# ---------------------------------------------------------------------------
+
+def test_integration_qa_confirmacion_coloquial_dispara_restart(client):
+    """Frases coloquiales de confirmación con 'imagen' disparan restart."""
+    for msg in ["aja quiero ver otra imagen", "sí, otra imagen", "quiero ver una imagen diferente"]:
+        resp = client.post("/api/chat", json={
+            "messages": [{"role": "user", "content": msg}],
+            "resolved_params": {"class": "ms", "modality": "T2", "noise": "3", "rf": "20"},
+            "volume_id": "ms_t2_pn3_rf20",
+        })
+        assert resp.status_code == 200, f"Falló con: '{msg}'"
+        data = resp.get_json()
+        assert data["restart_wizard"] is True, f"No disparó restart con: '{msg}'"
+        assert "[RESTART_WIZARD]" not in data["message"]
+
+
+# ---------------------------------------------------------------------------
 # Modo QA (con volume_id) — respuestas sobre el volumen cargado
 # ---------------------------------------------------------------------------
 

@@ -321,7 +321,8 @@ INTENCIÓN DE CAMBIAR VOLUMEN: SOLO incluye el marcador [RESTART_WIZARD] al fina
 respuesta si se cumplen LAS DOS condiciones siguientes:
   1. El usuario menciona explícitamente palabras como "volumen", "imagen", "resonancia" o "MRI".
   2. El usuario expresa claramente que quiere ver UNO DIFERENTE al actual.
-Ejemplos válidos: "quiero ver otro volumen", "muéstrame otra imagen MRI", "ver una resonancia diferente".
+Ejemplos válidos: "quiero ver otro volumen", "muéstrame otra imagen MRI", "ver una resonancia \
+diferente", "aja quiero ver otra imagen", "sí, otra imagen", "quiero ver una imagen diferente".
 Ejemplos NO válidos: preguntas fuera de tema, saludos, preguntas ambiguas, cualquier mensaje \
 que no mencione explícitamente un cambio de volumen o imagen.
 Si hay cualquier duda, NO incluyas el marcador.
