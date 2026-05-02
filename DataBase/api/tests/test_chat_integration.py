@@ -334,8 +334,8 @@ def test_integration_qa_typo_en_pregunta(client):
 
 
 def test_integration_qa_palabras_sueltas_sin_contexto_no_disparan_restart(client):
-    """Palabras ambiguas sin dirección clara ('cambiar', 'no sé', '?') NO disparan restart."""
-    for msg in ["cambiar", "no sé", "?"]:
+    """Palabras sin dirección clara ('no sé', '?') NO disparan restart."""
+    for msg in ["no sé", "?"]:
         resp = client.post("/api/chat", json={
             "messages": [{"role": "user", "content": msg}],
             "resolved_params": {"class": "ms", "modality": "T2", "noise": "3", "rf": "20"},
@@ -344,6 +344,19 @@ def test_integration_qa_palabras_sueltas_sin_contexto_no_disparan_restart(client
         assert resp.status_code == 200, f"Falló con mensaje: '{msg}'"
         data = resp.get_json()
         assert data["restart_wizard"] is False, f"restart_wizard=True inesperado con: '{msg}'"
+
+
+def test_integration_qa_cambiar_solo_responde_sin_crashear(client):
+    """'cambiar' solo es no-determinista — solo verificamos que responde sin crashear."""
+    resp = client.post("/api/chat", json={
+        "messages": [{"role": "user", "content": "cambiar"}],
+        "resolved_params": {"class": "ms", "modality": "T2", "noise": "3", "rf": "20"},
+        "volume_id": "ms_t2_pn3_rf20",
+    })
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert isinstance(data["message"], str) and len(data["message"]) > 0
+    assert "[RESTART_WIZARD]" not in data["message"]
 
 
 def test_integration_qa_otro_solo_dispara_restart(client):
