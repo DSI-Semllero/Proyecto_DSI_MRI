@@ -84,6 +84,135 @@ function MRICanvas({ volumeId, indices, texIndices }) {
   );
 }
 
+function BottomSlicePanel({ volumeId, axis, label, color, index, texIndex, onSliderChange }) {
+  const [displaySrc, setDisplaySrc] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  const targetSrc = `${API}/volumes/${volumeId}/slice?axis=${axis}&index=${texIndex}`;
+
+  useEffect(() => {
+    setDisplaySrc(null);
+    setLoading(true);
+  }, [volumeId, axis]);
+
+  useEffect(() => {
+    const img = new Image();
+    img.onload = () => {
+      setDisplaySrc(targetSrc);
+      setLoading(false);
+    };
+    img.src = targetSrc;
+    return () => { img.onload = null; };
+  }, [targetSrc]);
+
+  return (
+    <div
+      style={{
+        flex: 1,
+        minWidth: 0,
+        display: "flex",
+        flexDirection: "column",
+        background: "#161b22",
+        border: `1px solid ${color}66`,
+        borderRadius: 8,
+        overflow: "hidden",
+      }}
+    >
+      <div
+        style={{
+          padding: "4px 10px",
+          borderBottom: "1px solid #21262d",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          flexShrink: 0,
+          background: "#161b22",
+        }}
+      >
+        <span
+          style={{
+            fontSize: 11,
+            fontWeight: 700,
+            color,
+            textTransform: "uppercase",
+            letterSpacing: "0.06em",
+          }}
+        >
+          {label}
+        </span>
+        <span
+          style={{
+            background: "#0d0d0d",
+            borderRadius: 4,
+            padding: "1px 6px",
+            fontSize: 11,
+            color: "#ccc",
+            fontFamily: "monospace",
+          }}
+        >
+          {index}
+        </span>
+      </div>
+
+      <div
+        style={{
+          flex: 1,
+          background: "#000",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          position: "relative",
+          overflow: "hidden",
+          minHeight: 0,
+        }}
+      >
+        {loading && (
+          <div
+            style={{
+              width: 20,
+              height: 20,
+              border: "3px solid #21262d",
+              borderTop: `3px solid ${color}`,
+              borderRadius: "50%",
+              animation: "spin 0.8s linear infinite",
+            }}
+          />
+        )}
+        {displaySrc && (
+          <img
+            src={displaySrc}
+            alt={axis}
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "contain",
+              display: "block",
+            }}
+          />
+        )}
+      </div>
+
+      <div
+        style={{
+          padding: "5px 10px",
+          borderTop: "1px solid #21262d",
+          background: "#0d1117",
+          flexShrink: 0,
+        }}
+      >
+        <input
+          type="range"
+          min={0}
+          max={180}
+          value={index}
+          onChange={(e) => onSliderChange(Number(e.target.value))}
+          style={{ width: "100%", accentColor: color, cursor: "pointer" }}
+        />
+      </div>
+    </div>
+  );
+}
+
 export default function MainViewer() {
   const [allVolumes, setAllVolumes]   = useState([]);
   const [activeClass, setActiveClass] = useState("normal");
