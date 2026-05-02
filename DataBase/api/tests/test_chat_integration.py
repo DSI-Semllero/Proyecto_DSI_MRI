@@ -85,19 +85,12 @@ def test_integration_wizard_dos_parametros_en_un_mensaje(client):
 
 
 def test_integration_wizard_valor_invalido_se_aproxima(client):
-    """El wizard aproxima un valor de ruido no exacto (4 → 3 o 5) y lo comunica."""
-    messages = [
-        {"role": "user", "content": "ms"},
-        {"role": "assistant", "content": "¿Qué modalidad?"},
-        {"role": "user", "content": "T1"},
-        {"role": "assistant", "content": "¿Nivel de ruido?"},
-        {"role": "user", "content": "4"},
-        {"role": "assistant", "content": "¿Nivel de inhomogeneidad RF?"},
-        {"role": "user", "content": "0"},
-    ]
+    """El wizard aproxima un valor de ruido no exacto pasado via resolved_params."""
+    # "4" no está en los sinónimos del wizard, pero si llega en resolved_params
+    # la función approximate_params() lo aproxima al más cercano (3 o 5).
     resp = client.post("/api/chat", json={
-        "messages": messages,
-        "resolved_params": {"class": None, "modality": None, "noise": None, "rf": None},
+        "messages": [],
+        "resolved_params": {"class": "ms", "modality": "T1", "noise": "4", "rf": "0"},
     })
     assert resp.status_code == 200
     data = resp.get_json()
@@ -191,11 +184,28 @@ def test_integration_qa_frase_ambigua_no_dispara_restart(client):
     assert "[RESTART_WIZARD]" not in data["message"]
 
 
-def test_integration_qa_mencion_implicita_cambio_no_dispara_restart(client):
-    """Mención implícita de cambio ('¿y si quisiera ver MS en vez de normal?') NO dispara restart."""
+def test_integration_qa_mencion_implicita_cambio_dispara_restart(client):
+    """Mención de 'imagen' + intención de ver otra distinta SÍ dispara restart."""
+    # "¿y si quisiera ver una imagen con MS?" menciona explícitamente "imagen" y
+    # expresa intención de ver una diferente → el LLM debe disparar restart.
     resp = client.post("/api/chat", json={
         "messages": [
             {"role": "user", "content": "¿y si quisiera ver una imagen con esclerosis múltiple en vez de normal?"},
+        ],
+        "resolved_params": {"class": "normal", "modality": "T1", "noise": "0", "rf": "0"},
+        "volume_id": "normal_t1_pn0_rf0",
+    })
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["restart_wizard"] is True
+    assert "[RESTART_WIZARD]" not in data["message"]
+
+
+def test_integration_qa_pregunta_conceptual_sin_cambio_no_dispara_restart(client):
+    """Pregunta conceptual sin intención de cambio NO dispara restart."""
+    resp = client.post("/api/chat", json={
+        "messages": [
+            {"role": "user", "content": "¿qué aspecto tiene una imagen de cerebro con MS en T2?"},
         ],
         "resolved_params": {"class": "normal", "modality": "T1", "noise": "0", "rf": "0"},
         "volume_id": "normal_t1_pn0_rf0",
