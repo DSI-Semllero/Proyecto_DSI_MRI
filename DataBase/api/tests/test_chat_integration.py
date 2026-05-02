@@ -266,3 +266,81 @@ def test_integration_qa_historial_largo_coherente(client):
     assert isinstance(data["message"], str) and len(data["message"]) > 10
     assert data["restart_wizard"] is False
     assert "[RESTART_WIZARD]" not in data["message"]
+
+
+# ---------------------------------------------------------------------------
+# Usuarios que escriben corto, con errores o de forma ambigua
+# ---------------------------------------------------------------------------
+
+def test_integration_wizard_respuesta_muy_corta_ok(client):
+    """El wizard acepta una respuesta de una sola palabra: 'ms'."""
+    resp = client.post("/api/chat", json={
+        "messages": [{"role": "user", "content": "ms"}],
+        "resolved_params": {"class": None, "modality": None, "noise": None, "rf": None},
+    })
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["resolved_params"]["class"] == "ms"
+
+
+def test_integration_wizard_typo_clase(client):
+    """El wizard reconoce 'esclerosi' (typo de esclerosis) como ms o pide aclaración sin crashear."""
+    resp = client.post("/api/chat", json={
+        "messages": [{"role": "user", "content": "esclerosi"}],
+        "resolved_params": {"class": None, "modality": None, "noise": None, "rf": None},
+    })
+    assert resp.status_code == 200
+    data = resp.get_json()
+    # Puede resolverlo como ms o no, pero nunca debe crashear
+    assert isinstance(data["message"], str) and len(data["message"]) > 0
+
+
+def test_integration_wizard_respuesta_ambigua_pide_aclaracion(client):
+    """Ante una respuesta ambigua ('si'), el wizard pide aclaración sin avanzar mal."""
+    resp = client.post("/api/chat", json={
+        "messages": [{"role": "user", "content": "si"}],
+        "resolved_params": {"class": None, "modality": None, "noise": None, "rf": None},
+    })
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["volume_id"] is None
+    assert len(data["options"]) > 0
+
+
+def test_integration_qa_mensaje_muy_corto(client):
+    """En modo QA, un mensaje muy corto ('ok') no rompe ni dispara restart."""
+    resp = client.post("/api/chat", json={
+        "messages": [{"role": "user", "content": "ok"}],
+        "resolved_params": {"class": "ms", "modality": "T2", "noise": "3", "rf": "20"},
+        "volume_id": "ms_t2_pn3_rf20",
+    })
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert isinstance(data["message"], str) and len(data["message"]) > 0
+    assert data["restart_wizard"] is False
+
+
+def test_integration_qa_typo_en_pregunta(client):
+    """El QA responde coherentemente ante una pregunta con errores ortográficos."""
+    resp = client.post("/api/chat", json={
+        "messages": [{"role": "user", "content": "ke es el ruido gausiano"}],
+        "resolved_params": {"class": "ms", "modality": "T2", "noise": "3", "rf": "20"},
+        "volume_id": "ms_t2_pn3_rf20",
+    })
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert isinstance(data["message"], str) and len(data["message"]) > 10
+    assert data["restart_wizard"] is False
+
+
+def test_integration_qa_mensaje_ambiguo_corto_no_dispara_restart(client):
+    """Mensajes ambiguos y cortos ('otro', 'cambiar') solos NO deben disparar restart."""
+    for msg in ["otro", "cambiar", "no sé", "?"]:
+        resp = client.post("/api/chat", json={
+            "messages": [{"role": "user", "content": msg}],
+            "resolved_params": {"class": "ms", "modality": "T2", "noise": "3", "rf": "20"},
+            "volume_id": "ms_t2_pn3_rf20",
+        })
+        assert resp.status_code == 200, f"Falló con mensaje: '{msg}'"
+        data = resp.get_json()
+        assert data["restart_wizard"] is False, f"restart_wizard=True con mensaje ambiguo: '{msg}'"
