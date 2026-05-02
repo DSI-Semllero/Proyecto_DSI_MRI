@@ -3,7 +3,7 @@ import { useState, useCallback, useRef } from "react";
 const API = "/api";
 
 const EMPTY_PARAMS = { class: null, modality: null, noise: null, rf: null };
-const MAX_CONSECUTIVE_ERRORS = 3;
+const MAX_CONSECUTIVE_ERRORS = 7;
 
 export function useChatStore({ setActiveClass, setModality, setNoise, setRf, setSelectedId, selectedId, activeClass, modality, noise, rf }) {
   const [isOpen, setIsOpen] = useState(false);
