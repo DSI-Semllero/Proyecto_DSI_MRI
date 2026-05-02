@@ -11,6 +11,7 @@ export function useChatStore({ setActiveClass, setModality, setNoise, setRf, set
   const [currentOptions, setCurrentOptions] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [hasPendingQuestion, setHasPendingQuestion] = useState(false);
+  const [wizardComplete, setWizardComplete] = useState(false);
 
   const _applyResponse = useCallback((data) => {
     setMessages((prev) => [
@@ -27,6 +28,7 @@ export function useChatStore({ setActiveClass, setModality, setNoise, setRf, set
       setNoise(p.noise);
       setRf(p.rf);
       setSelectedId(data.volume_id);
+      setWizardComplete(true);
       setHasPendingQuestion(false);
     } else {
       setHasPendingQuestion(true);
@@ -35,15 +37,17 @@ export function useChatStore({ setActiveClass, setModality, setNoise, setRf, set
 
   const _callBackend = useCallback(async (newMessages, currentParams) => {
     setIsLoading(true);
-    // Si hay imagen activa en el visor, usar sus params reales como contexto
-    const effectiveParams = selectedId
+    // Solo enviar volume_id (modo Q&A) cuando el wizard se completó vía chat,
+    // no cuando hay una imagen cargada manualmente en el visor.
+    const effectiveVolumeId = wizardComplete ? selectedId : null;
+    const effectiveParams = wizardComplete && selectedId
       ? { class: activeClass || null, modality: modality || null, noise: noise || null, rf: rf || null }
       : currentParams;
     try {
       const resp = await fetch(`${API}/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: newMessages, resolved_params: effectiveParams, volume_id: selectedId || null }),
+        body: JSON.stringify({ messages: newMessages, resolved_params: effectiveParams, volume_id: effectiveVolumeId }),
       });
       const data = await resp.json();
       if (!resp.ok) {
@@ -64,7 +68,7 @@ export function useChatStore({ setActiveClass, setModality, setNoise, setRf, set
     } finally {
       setIsLoading(false);
     }
-  }, [_applyResponse, selectedId, activeClass, modality, noise, rf]);
+  }, [_applyResponse, wizardComplete, selectedId, activeClass, modality, noise, rf]);
 
   const open = useCallback(() => {
     setIsOpen(true);
@@ -97,6 +101,7 @@ export function useChatStore({ setActiveClass, setModality, setNoise, setRf, set
     setResolvedParams(EMPTY_PARAMS);
     setCurrentOptions([]);
     setHasPendingQuestion(false);
+    setWizardComplete(false);
     _callBackend([], EMPTY_PARAMS);
   }, [_callBackend]);
 
