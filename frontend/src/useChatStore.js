@@ -139,9 +139,22 @@ export function useChatStore({ setActiveClass, setModality, setNoise, setRf, set
     _callBackend([], EMPTY_PARAMS);
   }, [_callBackend]);
 
+  const restartWizard = useCallback(() => {
+    if (inflightRef.current) return;
+    consecutiveErrors.current = 0;
+    setResolvedParams(EMPTY_PARAMS);
+    setCurrentOptions([]);
+    setHasPendingQuestion(false);
+    setWizardComplete(false);
+    setMessages((prev) => {
+      _callBackend(prev, EMPTY_PARAMS);
+      return prev;
+    });
+  }, [_callBackend]);
+
   return {
     isOpen, hasPendingQuestion,
     messages, currentOptions, isLoading, resolvedParams,
-    open, close, sendMessage, selectOption, reset,
+    open, close, sendMessage, selectOption, reset, restartWizard,
   };
 }
