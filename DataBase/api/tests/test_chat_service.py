@@ -102,7 +102,7 @@ def test_call_qa_llm_restart_wizard_true_when_marker_at_end(monkeypatch):
     assert result["message"] == "Claro, vamos a elegir otro volumen."
 
 
-def test_call_qa_llm_marker_not_in_middle_triggers_restart(monkeypatch):
+def test_call_qa_llm_marker_not_in_middle_does_not_trigger_restart(monkeypatch):
     """Si el marcador está en el medio (no al final), restart_wizard es False (endswith)."""
     monkeypatch.setattr("services.chat_service.HF_API_KEY", "fake-key")
     monkeypatch.setattr("services.chat_service.requests.post", lambda *a, **kw: type("R", (), {
