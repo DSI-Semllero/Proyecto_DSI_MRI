@@ -650,19 +650,42 @@ export default function MainViewer() {
               className="bottom-panels"
               style={{
                 display: "flex",
-                alignItems: "center",
+                alignItems: "stretch",
                 gap: 10,
-                padding: "10px 14px",
+                padding: "8px 14px",
                 borderTop: "1px solid #2a2a2a",
                 flexShrink: 0,
                 boxSizing: "border-box",
                 width: "100%",
-                minHeight: 0,
+                height: 200,
               }}
             >
-              <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", color: "#555" }}>
-                Los cortes 2D aparecerán aquí
-              </div>
+              {selectedId ? (
+                AXIS_CONFIG.map(({ axis, label, color }) => (
+                  <BottomSlicePanel
+                    key={axis}
+                    volumeId={selectedId}
+                    axis={axis}
+                    label={label}
+                    color={color}
+                    index={indices[axis]}
+                    texIndex={texIndices[axis]}
+                    onSliderChange={(val) => handleSlider(axis, val)}
+                  />
+                ))
+              ) : (
+                <div
+                  style={{
+                    flex: 1,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    color: "#555",
+                  }}
+                >
+                  Los cortes 2D aparecerán aquí
+                </div>
+              )}
             </div>
           </div>
 
