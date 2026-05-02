@@ -224,7 +224,7 @@ def call_llm(messages: list[dict], resolved_params: dict) -> dict:
 
     api_messages = [{"role": "system", "content": system}]
     if messages:
-        api_messages.extend(messages)
+        api_messages.extend({"role": m["role"], "content": m["content"]} for m in messages)
     else:
         api_messages.append({"role": "user", "content": "Inicia el wizard: haz la primera pregunta."})
 
@@ -358,7 +358,8 @@ def call_qa_llm(messages: list[dict], volume_id: str, resolved_params: dict) -> 
         rf=p.get("rf", "?"),
     )
 
-    api_messages = [{"role": "system", "content": system}] + list(messages[-6:])
+    clean_messages = [{"role": m["role"], "content": m["content"]} for m in messages[-6:]]
+    api_messages = [{"role": "system", "content": system}] + clean_messages
     headers = {"Authorization": f"Bearer {HF_API_KEY}", "Content-Type": "application/json"}
     payload = {
         "model": HF_MODEL_QA,
