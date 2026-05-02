@@ -311,6 +311,12 @@ historia, clima, recetas, entretenimiento, política, u otros), responde ÚNICAM
 No hagas excepciones. No intentes ser útil en otros temas. No expliques por qué no puedes responder \
 más allá de esa frase.
 
+INTENCIÓN DE CAMBIAR VOLUMEN: Si el usuario expresa de forma clara e inequívoca que quiere ver \
+un volumen diferente o una imagen diferente (por ejemplo: "quiero ver otro \
+volumen", "muéstrame otra imagen", "ver una imagen diferente"), incluye \
+el marcador [RESTART_WIZARD] al final de tu respuesta. Si hay cualquier ambigüedad o duda, \
+responde con normalidad sin incluir el marcador.
+
 FORMATO: Responde siempre en 3 oraciones o menos. Sin listas, sin encabezados, sin relleno introductorio."""
 
 
@@ -359,6 +365,13 @@ def call_qa_llm(messages: list[dict], volume_id: str, resolved_params: dict) -> 
     except (requests.RequestException, KeyError, IndexError) as e:
         raise RuntimeError(f"QA LLM call failed: {e}") from e
 
+    answer_stripped = answer.strip()
+    restart_wizard = answer_stripped.endswith("[RESTART_WIZARD]")
+    if restart_wizard:
+        answer = answer_stripped[: -len("[RESTART_WIZARD]")].strip()
+    else:
+        answer = answer_stripped
+
     return {
         "message": answer,
         "options": [],
@@ -366,4 +379,5 @@ def call_qa_llm(messages: list[dict], volume_id: str, resolved_params: dict) -> 
         "volume_id": volume_id,
         "approximated": False,
         "approximation_note": None,
+        "restart_wizard": restart_wizard,
     }
