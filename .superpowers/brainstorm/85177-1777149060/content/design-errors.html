@@ -1,0 +1,43 @@
+<h2>Diseño — Errores y casos borde</h2>
+<p class="subtitle">Sección 4 de 4 — ¿Está completo?</p>
+
+<div class="section">
+  <h3>Estados de carga en SliceViewer3D</h3>
+  <div style="background:#0d1117;border-radius:8px;padding:16px;font-size:13px;color:#e6edf3;line-height:2;">
+    • <strong>Cargando volúmenes</strong> (fetch inicial del dropdown): spinner centrado en la página<br/>
+    • <strong>Cargando textura de un plano</strong>: ese plano se pone semitransparente (opacity 0.5) mientras llega la nueva imagen<br/>
+    • <strong>Error de API</strong> (404 o red caída): el plano muestra un rectángulo gris con texto "Sin datos"<br/>
+    • <strong>Sin volumeId en URL</strong>: el dropdown no tiene preselección, el canvas muestra mensaje "Seleccioná un volumen"
+  </div>
+</div>
+
+<div class="section">
+  <h3>Casos borde del slider</h3>
+  <div style="background:#0d1117;border-radius:8px;padding:16px;font-size:13px;color:#e6edf3;line-height:2;">
+    • Rango fijo 0–180 (BrainWeb SBD es siempre 181³ — el API clampea si el índice excede)<br/>
+    • El valor por defecto al cargar un volumen es 90 (mitad del rango) — coincide con el default del API<br/>
+    • Debounce 150ms: si el usuario arrastra rápido, solo se hace fetch al soltar
+  </div>
+</div>
+
+<div class="section">
+  <h3>Lo que NO se implementa (fuera de scope)</h3>
+  <div style="background:#0d1117;border-radius:8px;padding:16px;font-size:13px;color:#8b949e;line-height:2;">
+    ✗ Sincronización entre planos (mover axial no mueve sagital)<br/>
+    ✗ Windowing / ajuste de brillo-contraste<br/>
+    ✗ Anotaciones o mediciones sobre los cortes<br/>
+    ✗ Persistencia del índice en la URL
+  </div>
+</div>
+
+<div class="section">
+  <h3>Verificación manual (sin tests nuevos)</h3>
+  <div style="background:#0d1117;border-radius:8px;padding:16px;font-size:13px;color:#e6edf3;line-height:2;">
+    1. <code>/</code> → se ven las 2 cards, cada link navega correcto<br/>
+    2. <code>/demo</code> → todo igual que antes + botón "Ver en 3D ↗" visible<br/>
+    3. <code>/viewer</code> directo → dropdown funciona, canvas carga los 3 planos<br/>
+    4. Desde /demo → "Ver en 3D ↗" → /viewer con el volumeId correcto en URL<br/>
+    5. Mover un slider → plano se actualiza con nueva textura<br/>
+    6. OrbitControls: zoom con scroll, rotación arrastrando
+  </div>
+</div>

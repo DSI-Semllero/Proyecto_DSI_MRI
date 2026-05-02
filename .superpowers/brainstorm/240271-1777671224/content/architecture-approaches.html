@@ -1,0 +1,64 @@
+<h2>Enfoques de arquitectura para el chat</h2>
+<p class="subtitle">Tres formas de orquestar el wizard guiado + LLM de Mistral. Cuál se adapta mejor al stack Flask + React existente.</p>
+
+<div style="display: flex; flex-direction: column; gap: 20px; margin-top: 24px;">
+
+  <!-- Enfoque 1 -->
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Wizard en el frontend, LLM solo para texto libre</h3>
+      <p>El wizard guiado (botones clase/modalidad/ruido/RF) se maneja completamente en React con estado local. Solo cuando el usuario escribe texto libre en el último paso, se llama al backend que usa Mistral para interpretar. El endpoint <code>/api/chat</code> recibe el texto + parámetros ya conocidos y retorna el parámetro faltante.</p>
+      <div style="background: #0a1628; border-radius: 6px; padding: 12px; margin-top: 10px; font-size: 12px; font-family: monospace; color: #7eb8f7;">
+        React wizard state → botones → sin LLM<br>
+        React text input → POST /api/chat {text, known_params} → Mistral → {missing_param}<br>
+        React → GET /api/volumes?class=X&amp;modality=Y... → volume_id → update viewer
+      </div>
+      <div class="pros-cons" style="margin-top: 10px;">
+        <div class="pros"><h4>Pros</h4><ul><li>LLM solo se llama cuando es necesario (↓ latencia)</li><li>Lógica del wizard simple y predecible</li><li>Fácil de testear cada parte por separado</li></ul></div>
+        <div class="cons"><h4>Cons</h4><ul><li>El LLM no tiene contexto de toda la conversación</li><li>Dos flujos distintos: botones vs texto libre</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Enfoque 2 (Recomendado) -->
+  <div class="option" data-choice="b" onclick="toggleSelect(this)" style="border: 2px solid #e94560;">
+    <div class="letter" style="background: #e94560;">B</div>
+    <div class="content">
+      <h3>LLM orquesta todo — frontend solo renderiza ⭐ Recomendado</h3>
+      <p>Cada interacción del usuario (clic en botón O texto libre) se envía al backend. Mistral recibe todo el historial de conversación + el estado actual de parámetros. Retorna un JSON estructurado con: <code>next_question</code>, <code>resolved_params</code>, <code>volume_id</code> (cuando está completo) y <code>message</code> para mostrar al usuario.</p>
+      <div style="background: #0a1628; border-radius: 6px; padding: 12px; margin-top: 10px; font-size: 12px; font-family: monospace; color: #7eb8f7;">
+        React → POST /api/chat {messages: [...], current_params: {...}}<br>
+        Flask → prompt Mistral con contexto + params válidos<br>
+        Mistral → JSON {next_question, options, resolved_params, volume_id}<br>
+        React renderiza botones/texto según next_question<br>
+        Si volume_id → GET /api/volumes/{id} → update viewer
+      </div>
+      <div class="pros-cons" style="margin-top: 10px;">
+        <div class="pros"><h4>Pros</h4><ul><li>Un solo flujo — wizard Y texto libre usan el mismo endpoint</li><li>LLM tiene contexto completo de la conversación</li><li>Más natural ("no sé" puede ser manejado por el LLM)</li><li>El frontend es simple: solo renderiza lo que el backend dice</li></ul></div>
+        <div class="cons"><h4>Cons</h4><ul><li>Cada clic en botón hace una llamada a HuggingFace (puede ser lento)</li><li>Más complejo el prompt engineering para output JSON estructurado</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Enfoque 3 -->
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Wizard determinista + LLM para validar/aproximar al final</h3>
+      <p>El wizard completo (todos los pasos) es lógica determinista en el backend Flask — sin LLM. Solo al final, si el usuario escribió texto libre o pidió algo fuera de rango, se llama a Mistral para mapear al volumen más cercano. El endpoint <code>/api/chat/resolve</code> toma los 4 parámetros (algunos pueden ser texto) y retorna el <code>volume_id</code> más cercano.</p>
+      <div style="background: #0a1628; border-radius: 6px; padding: 12px; margin-top: 10px; font-size: 12px; font-family: monospace; color: #7eb8f7;">
+        React wizard → POST /api/chat/step {step, choice} → next_step (sin LLM)<br>
+        React submit → POST /api/chat/resolve {params_raw} → Mistral → volume_id<br>
+        React → update viewer con volume_id
+      </div>
+      <div class="pros-cons" style="margin-top: 10px;">
+        <div class="pros"><h4>Pros</h4><ul><li>Mínimas llamadas al LLM (solo al final si hay ambigüedad)</li><li>Máxima velocidad en el wizard guiado</li><li>Comportamiento 100% predecible para entradas válidas</li></ul></div>
+        <div class="cons"><h4>Cons</h4><ul><li>El wizard guiado no aprovecha las capacidades del LLM</li><li>Dos sistemas distintos que mantener</li><li>No permite conversación natural ni contexto acumulado</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<p style="margin-top: 16px; color: #888; font-size: 13px;">Recomiendo <strong>B</strong> — el frontend delega toda la lógica al backend, lo que hace el React más simple y el LLM más poderoso. Haz clic para seleccionar.</p>

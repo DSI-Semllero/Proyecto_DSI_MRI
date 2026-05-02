@@ -1,0 +1,39 @@
+<h2>¿Cómo se disponen los 3 cortes en el viewer 3D?</h2>
+<p class="subtitle">Cada corte (Axial, Sagital, Coronal) se muestra como un plano texturizado en Three.js. OrbitControls da zoom y rotación libre. ¿Cuál disposición preferís?</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Tres planos ortogonales en un solo canvas (como la imagen de referencia)</h3>
+      <p>Los 3 cortes se posicionan en el espacio 3D como planos perpendiculares entre sí — igual a la imagen que compartiste. Un solo canvas con OrbitControls: rotás y hacés zoom sobre los 3 a la vez. Debajo del canvas, un set de 3 sliders (uno por eje) para navegar los índices.</p>
+      <div style="background:#0d1117;border-radius:8px;padding:16px;margin-top:10px;font-family:monospace;font-size:12px;color:#58a6ff;">
+        ┌─────────────────────────────┐<br/>
+        │   🧠  Canvas Three.js 3D    │<br/>
+        │   [plano axial]             │<br/>
+        │      ╲ [plano coronal]      │<br/>
+        │         ╲ [plano sagital]   │<br/>
+        │   OrbitControls (zoom/rot.) │<br/>
+        └─────────────────────────────┘<br/>
+        [━━━━●━━━━] Axial  slice 90<br/>
+        [━━●━━━━━━] Sagital slice 45<br/>
+        [━━━━━●━━━] Coronal slice 60
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Tres canvas independientes con zoom propio (como MRIViewer actual pero mejorado)</h3>
+      <p>Cada corte tiene su propio mini-canvas Three.js con zoom y arrastre independiente. Mismo grid de 3 columnas que ya existe en DemoApiViewer. Más simple de implementar, menos espectacular visualmente.</p>
+      <div style="background:#0d1117;border-radius:8px;padding:16px;margin-top:10px;font-family:monospace;font-size:12px;color:#3fb950;">
+        ┌──────┐  ┌──────┐  ┌──────┐<br/>
+        │Axial │  │Sagit.│  │Coron.│<br/>
+        │ 🔍  │  │ 🔍  │  │ 🔍  │<br/>
+        │[━●━━]│  │[━━●━]│  │[●━━━]│<br/>
+        └──────┘  └──────┘  └──────┘
+      </div>
+    </div>
+  </div>
+</div>

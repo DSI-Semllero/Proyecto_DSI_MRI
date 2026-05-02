@@ -1,0 +1,39 @@
+<h2>Diseño — Arquitectura y Componentes</h2>
+<p class="subtitle">Sección 1 de 4 — ¿Se ve bien hasta acá?</p>
+
+<div class="section">
+  <h3>Archivos nuevos / modificados</h3>
+  <div style="background:#0d1117;border-radius:8px;padding:16px;font-family:monospace;font-size:13px;color:#e6edf3;line-height:2;">
+    <span style="color:#8b949e;">frontend/src/</span><br/>
+    &nbsp;&nbsp;<span style="color:#3fb950;">SliceViewer3D.jsx</span> &nbsp;<span style="color:#484f58;">← nuevo: canvas Three.js con planos ortogonales</span><br/>
+    &nbsp;&nbsp;<span style="color:#f78166;">App.jsx</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#484f58;">← agrega ruta /viewer</span><br/>
+    &nbsp;&nbsp;<span style="color:#f78166;">DemoApiViewer.jsx</span> &nbsp;<span style="color:#484f58;">← agrega botón "Ver en 3D ↗"</span>
+  </div>
+</div>
+
+<div class="section">
+  <h3>Estructura de SliceViewer3D.jsx</h3>
+  <div style="background:#0d1117;border-radius:8px;padding:16px;font-family:monospace;font-size:12px;color:#e6edf3;line-height:1.8;">
+    <span style="color:#58a6ff;">SliceViewer3D</span> (página completa)<br/>
+    &nbsp;&nbsp;├── header + dropdown selector de volumen<br/>
+    &nbsp;&nbsp;├── <span style="color:#58a6ff;">OrthoCanvas</span> (Canvas de @react-three/fiber)<br/>
+    &nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;├── ambientLight<br/>
+    &nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;├── <span style="color:#3fb950;">OrthogonalPlanes</span> — 3 meshes posicionados en X/Y/Z<br/>
+    &nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;└── cada mesh: PlaneGeometry + MeshBasicMaterial(texture)<br/>
+    &nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;├── <span style="color:#3fb950;">Html</span> labels (Axial / Sagital / Coronal) via @react-three/drei<br/>
+    &nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;└── <span style="color:#3fb950;">OrbitControls</span> (zoom + rotación libre) via @react-three/drei<br/>
+    &nbsp;&nbsp;└── panel de 3 sliders (uno por eje)
+  </div>
+</div>
+
+<div class="section">
+  <h3>Flujo de datos</h3>
+  <div style="background:#0d1117;border-radius:8px;padding:16px;font-size:13px;color:#e6edf3;line-height:1.8;">
+    1. Al montar, <code>SliceViewer3D</code> lee <code>?volumeId=</code> de la URL (o usa el dropdown)<br/>
+    2. Hace <code>GET /api/volumes</code> para poblar el dropdown<br/>
+    3. Para cada eje: <code>GET /api/volumes/{id}/slice?axis=X&index=N</code> → PNG<br/>
+    4. El PNG se convierte en <code>THREE.Texture</code> y se aplica al plano correspondiente<br/>
+    5. Al mover un slider → debounce 150ms → nuevo fetch → nueva textura<br/>
+    6. OrbitControls maneja zoom y rotación sin tocar los datos
+  </div>
+</div>

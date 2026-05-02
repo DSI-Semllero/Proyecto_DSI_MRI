@@ -1,0 +1,102 @@
+<h2>¿Dónde debe vivir el chat en el dashboard?</h2>
+<p class="subtitle">El dashboard actual tiene: filtros arriba (clase, modalidad, ruido, RF), 3 paneles 2D (axial, sagital, coronal) y el canvas 3D. ¿Cómo encaja el chat?</p>
+
+<div style="display: flex; gap: 24px; flex-wrap: wrap; margin-top: 24px;">
+
+  <!-- Opción A -->
+  <div class="card" data-choice="a" onclick="toggleSelect(this)" style="flex: 1; min-width: 280px;">
+    <div class="card-image" style="padding: 16px; background: #1a1a2e; border-radius: 8px;">
+      <div style="font-size: 11px; color: #aaa; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px;">Vista del dashboard</div>
+      <!-- Mockup A: Botón flotante esquina inferior derecha -->
+      <div style="position: relative; background: #16213e; border-radius: 6px; padding: 12px; min-height: 200px; overflow: hidden;">
+        <div style="background: #0f3460; border-radius: 4px; padding: 6px 8px; margin-bottom: 8px; font-size: 10px; color: #e2e2e2;">🔬 MRI Viewer — normal | T2 | ruido 3% | RF 20%</div>
+        <div style="display: flex; gap: 8px; height: 100px;">
+          <div style="flex: 1; background: #1a2744; border-radius: 4px; display:flex; align-items:center; justify-content:center; font-size:9px; color:#666;">Axial</div>
+          <div style="flex: 1; background: #1a2744; border-radius: 4px; display:flex; align-items:center; justify-content:center; font-size:9px; color:#666;">Sagital</div>
+          <div style="flex: 1; background: #1a2744; border-radius: 4px; display:flex; align-items:center; justify-content:center; font-size:9px; color:#666;">Coronal</div>
+          <div style="flex: 2; background: #0d1b36; border-radius: 4px; display:flex; align-items:center; justify-content:center; font-size:9px; color:#666;">3D Canvas</div>
+        </div>
+        <!-- Botón FAB flotante -->
+        <div style="position: absolute; bottom: 12px; right: 12px; background: #e94560; color: white; border-radius: 50%; width: 36px; height: 36px; display:flex; align-items:center; justify-content:center; font-size: 16px; box-shadow: 0 4px 12px rgba(233,69,96,0.5);">💬</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A — Botón FAB flotante</h3>
+      <p>Un botón circular en la esquina inferior derecha. Al clicar, el panel de chat se despliega desde esa esquina como un popover. No ocupa espacio en el dashboard hasta que se abre.</p>
+      <div class="pros-cons" style="margin-top: 12px;">
+        <div class="pros"><h4>Pros</h4><ul><li>Máxima densidad en pantalla</li><li>Patrón familiar (WhatsApp Web)</li><li>No desplaza nada</li></ul></div>
+        <div class="cons"><h4>Cons</h4><ul><li>Puede tapar las esquinas del 3D</li><li>Menos "integrado" al flujo</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Opción B -->
+  <div class="card" data-choice="b" onclick="toggleSelect(this)" style="flex: 1; min-width: 280px;">
+    <div class="card-image" style="padding: 16px; background: #1a1a2e; border-radius: 8px;">
+      <div style="font-size: 11px; color: #aaa; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px;">Vista del dashboard</div>
+      <!-- Mockup B: Panel lateral derecho replegable -->
+      <div style="position: relative; background: #16213e; border-radius: 6px; padding: 12px; min-height: 200px; display: flex; gap: 8px; overflow: hidden;">
+        <div style="flex: 1;">
+          <div style="background: #0f3460; border-radius: 4px; padding: 6px 8px; margin-bottom: 8px; font-size: 10px; color: #e2e2e2;">🔬 normal | T2 | pn3 | rf20</div>
+          <div style="display: flex; gap: 6px; margin-bottom: 6px;">
+            <div style="flex: 1; background: #1a2744; border-radius: 4px; height: 55px; display:flex; align-items:center; justify-content:center; font-size:8px; color:#666;">Axial</div>
+            <div style="flex: 1; background: #1a2744; border-radius: 4px; height: 55px; display:flex; align-items:center; justify-content:center; font-size:8px; color:#666;">Sagital</div>
+            <div style="flex: 1; background: #1a2744; border-radius: 4px; height: 55px; display:flex; align-items:center; justify-content:center; font-size:8px; color:#666;">Coronal</div>
+          </div>
+          <div style="background: #0d1b36; border-radius: 4px; height: 60px; display:flex; align-items:center; justify-content:center; font-size:8px; color:#666;">3D Canvas</div>
+        </div>
+        <!-- Panel lateral chat -->
+        <div style="width: 90px; background: #0f3460; border-radius: 4px; padding: 6px; display: flex; flex-direction: column; justify-content: space-between;">
+          <div style="font-size: 8px; color: #ccc; font-weight: bold; text-align:center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 4px;">🤖 Asistente</div>
+          <div style="flex: 1; padding: 4px 0; overflow: hidden;">
+            <div style="background: rgba(255,255,255,0.08); border-radius: 4px; padding: 3px 4px; margin-bottom: 3px; font-size: 7px; color: #9ab; line-height: 1.3;">Cargué el volumen T2 normal sin ruido ✓</div>
+            <div style="background: rgba(233,69,96,0.2); border-radius: 4px; padding: 3px 4px; font-size: 7px; color: #e94; line-height: 1.3;">Muéstrame EM con ruido alto</div>
+          </div>
+          <div style="background: rgba(255,255,255,0.1); border-radius: 3px; padding: 3px; font-size: 7px; color: #666; text-align:center;">Escribir...</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B — Panel lateral derecho</h3>
+      <p>El chat ocupa una columna lateral fija (200-250px) a la derecha del dashboard. Un botón en el header lo repliega/expande. Cuando está cerrado, el dashboard ocupa todo el ancho.</p>
+      <div class="pros-cons" style="margin-top: 12px;">
+        <div class="pros"><h4>Pros</h4><ul><li>Siempre visible y accesible</li><li>Historial de conversación visible</li><li>Integrado al layout</li></ul></div>
+        <div class="cons"><h4>Cons</h4><ul><li>Reduce el espacio del visor en móvil</li><li>Más complejo de implementar responsive</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Opción C -->
+  <div class="card" data-choice="c" onclick="toggleSelect(this)" style="flex: 1; min-width: 280px;">
+    <div class="card-image" style="padding: 16px; background: #1a1a2e; border-radius: 8px;">
+      <div style="font-size: 11px; color: #aaa; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px;">Vista del dashboard</div>
+      <!-- Mockup C: Barra de comandos en la parte inferior -->
+      <div style="position: relative; background: #16213e; border-radius: 6px; padding: 12px; min-height: 200px; display: flex; flex-direction: column; gap: 8px;">
+        <div style="background: #0f3460; border-radius: 4px; padding: 6px 8px; font-size: 10px; color: #e2e2e2;">🔬 normal | T2 | pn3 | rf20</div>
+        <div style="display: flex; gap: 6px; flex: 1;">
+          <div style="flex: 1; background: #1a2744; border-radius: 4px; display:flex; align-items:center; justify-content:center; font-size:8px; color:#666;">Axial</div>
+          <div style="flex: 1; background: #1a2744; border-radius: 4px; display:flex; align-items:center; justify-content:center; font-size:8px; color:#666;">Sagital</div>
+          <div style="flex: 1; background: #1a2744; border-radius: 4px; display:flex; align-items:center; justify-content:center; font-size:8px; color:#666;">Coronal</div>
+          <div style="flex: 2; background: #0d1b36; border-radius: 4px; display:flex; align-items:center; justify-content:center; font-size:8px; color:#666;">3D</div>
+        </div>
+        <!-- Barra inferior -->
+        <div style="background: #0a1628; border-radius: 4px; padding: 6px 8px; border: 1px solid #1a3a5c; display: flex; align-items: center; gap: 6px;">
+          <span style="font-size: 12px;">🤖</span>
+          <span style="flex: 1; font-size: 8px; color: #666; font-style: italic;">Describe qué quieres ver... (ej: "cerebro sano T2 con poco ruido")</span>
+          <div style="background: #e94560; border-radius: 3px; padding: 2px 6px; font-size: 8px; color: white;">Enviar</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C — Barra de comando inferior</h3>
+      <p>Una barra de entrada siempre visible en la parte inferior del dashboard. La respuesta del asistente aparece como un toast/banner temporal sobre los paneles. Enfocado en acción rápida, no en historial.</p>
+      <div class="pros-cons" style="margin-top: 12px;">
+        <div class="pros"><h4>Pros</h4><ul><li>Muy poco espacio ocupado</li><li>Flujo natural (escribir → ver)</li><li>Sin lógica de colapsar/expandir</li></ul></div>
+        <div class="cons"><h4>Cons</h4><ul><li>No hay historial de conversación</li><li>No hay contexto acumulado</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<p style="margin-top: 20px; color: #888; font-size: 13px;">Haz clic en la opción que prefieres, o cuéntame en el terminal si quieres mezclar ideas.</p>

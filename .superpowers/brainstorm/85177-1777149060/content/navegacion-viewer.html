@@ -1,0 +1,38 @@
+<h2>¿Cómo se navega al viewer 3D desde la app?</h2>
+<p class="subtitle">El viewer vive en <code>/viewer</code>. ¿Cómo llega el usuario ahí y qué volumen trae consigo?</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Botón "Ver en 3D" dentro de DemoApiViewer</h3>
+      <p>El usuario elige el volumen en <code>/demo</code> con los filtros que ya existen, y presiona un botón "Ver en 3D" que abre <code>/viewer?volumeId=normal_t1_pn3_rf0</code>. El viewer lee el <code>volumeId</code> de la URL y carga los 3 cortes automáticamente.</p>
+      <div style="background:#0d1117;border-radius:8px;padding:12px;margin-top:10px;font-size:12px;color:#e6edf3;">
+        <span style="color:#8b949e;">/demo</span> → filtros → [<span style="color:#58a6ff;">Ver en 3D ↗</span>] → <span style="color:#8b949e;">/viewer?volumeId=...</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Viewer independiente con su propio selector de volumen</h3>
+      <p>El viewer en <code>/viewer</code> tiene su propio dropdown para elegir el volumen, sin depender de <code>/demo</code>. El usuario puede ir directo a <code>/viewer</code> sin pasar por el listado.</p>
+      <div style="background:#0d1117;border-radius:8px;padding:12px;margin-top:10px;font-size:12px;color:#e6edf3;">
+        <span style="color:#8b949e;">/viewer</span> → dropdown propio → carga 3D
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Ambos: botón en /demo + selector propio en /viewer</h3>
+      <p>El viewer tiene su propio selector (puede usarse solo), pero también acepta <code>?volumeId=</code> en la URL para cuando llega desde <code>/demo</code>.</p>
+      <div style="background:#0d1117;border-radius:8px;padding:12px;margin-top:10px;font-size:12px;color:#e6edf3;">
+        <span style="color:#8b949e;">/demo</span> → [<span style="color:#58a6ff;">Ver en 3D ↗</span>] → <span style="color:#8b949e;">/viewer?volumeId=...</span><br/>
+        <span style="color:#8b949e;">/viewer</span> → dropdown propio (sin pasar por /demo)
+      </div>
+    </div>
+  </div>
+</div>

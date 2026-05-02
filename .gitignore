@@ -4,5 +4,6 @@ __pycache__/
 *.nii.gz
 DataBase/data/
 .venv/
+.venv-pdfgen/
 .env
 DataBase/api/.env

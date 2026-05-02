@@ -1,0 +1,42 @@
+<h2>3 enfoques para implementar el viewer 3D</h2>
+<p class="subtitle">Planos ortogonales con Three.js + navegación por slider + ruta <code>/viewer</code></p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>⭐ Recomendado — Planos Three.js texturizados con imágenes del API</h3>
+      <p>Cada plano 3D se texturiza con la imagen PNG que ya devuelve el API (<code>/slice?axis=X&index=N</code>). Al mover un slider, se hace fetch de la nueva imagen y se actualiza la textura. Three.js solo maneja la geometría y el zoom — el API sigue siendo la fuente de verdad de los datos.</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>Pro</h4><ul><li>No descarga el volumen NIfTI completo (hasta 6 MB por volumen)</li><li>Reutiliza el API existente sin cambios</li><li>Three.js + Drei son exactamente las librerías que Jhan tiene que usar</li><li>El canvas 3D con OrbitControls da zoom + rotación exactamente como la imagen de referencia</li></ul></div>
+        <div class="cons"><h4>Contra</h4><ul><li>Cada movimiento de slider hace un fetch; hay que debounce para no saturar el API</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Descargar el NIfTI y renderizar en cliente (como MRIViewer.jsx actual)</h3>
+      <p>Descargar el archivo <code>.nii.gz</code> completo vía el endpoint <code>/nifti</code> y calcular los cortes en el cliente con <code>nifti-reader-js</code> (ya instalado). Texturizar los planos Three.js con esos datos locales — sin fetch por cada slider.</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>Pro</h4><ul><li>Sliders sin latencia de red (datos locales)</li><li>La librería nifti-reader-js ya está en el proyecto</li></ul></div>
+        <div class="cons"><h4>Contra</h4><ul><li>Descarga inicial pesada (~6 MB por volumen)</li><li>Duplica lógica que ya existe en el API (normalización, extracción de cortes)</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Híbrido: descarga en background mientras muestra API</h3>
+      <p>Arranca mostrando imágenes del API (respuesta inmediata), descarga el NIfTI en background, y cuando termina cambia a renderizado local para sliders fluidos sin latencia.</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>Pro</h4><ul><li>Mejor experiencia de usuario final</li></ul></div>
+        <div class="cons"><h4>Contra</h4><ul><li>Mayor complejidad; dos modos de renderizado; difícil de debuggear</li><li>Más tiempo de implementación para un semillero</li></ul></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p class="subtitle" style="margin-top:24px">Mi recomendación: <strong>Opción A</strong>. Aprovecha el API existente, usa exactamente las librerías pedidas, y logra el efecto visual de la imagen de referencia sin complejidad extra.</p>

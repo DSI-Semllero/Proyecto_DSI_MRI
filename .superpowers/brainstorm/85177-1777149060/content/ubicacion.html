@@ -1,0 +1,40 @@
+<h2>¿Dónde vive la nueva funcionalidad de navegación + zoom?</h2>
+<p class="subtitle">Ya existe <code>DemoApiViewer.jsx</code> con los 3 paneles de cortes MRI. ¿Cómo integramos la navegación por slice y el zoom?</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Ampliar DemoApiViewer (ruta <code>/demo</code>)</h3>
+      <p>Añadir el slider de índice y zoom directamente en el componente existente. No rompe nada, Jhan sigue trabajando en el mismo archivo. El componente <code>SlicePanel</code> recibe el índice como prop y muestra la imagen del API.</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>Pro</h4><ul><li>Cero reconfiguración de rutas</li><li>Reutiliza todo el UI existente (filtros, metadata, header)</li></ul></div>
+        <div class="cons"><h4>Contra</h4><ul><li>El archivo crece un poco</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Nuevo componente <code>SliceViewer3D.jsx</code> + ruta <code>/viewer</code></h3>
+      <p>Crear un componente separado con Three.js que vive en su propia ruta. <code>App.jsx</code> añade la ruta <code>/viewer</code> y <code>DemoApiViewer</code> queda intacto como está hoy.</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>Pro</h4><ul><li>Separación clara de responsabilidades</li><li>El viewer 3D puede ser el "modo avanzado"</li></ul></div>
+        <div class="cons"><h4>Contra</h4><ul><li>Hay que agregar react-router o un switch manual en App.jsx</li><li>El usuario tiene que navegar a otra URL</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Reemplazar la vista de slices dentro de DemoApiViewer con Three.js</h3>
+      <p>En lugar de 3 imágenes PNG planas, mostrar los 3 cortes dentro de un canvas 3D con <code>@react-three/fiber</code>. Los sliders controlan el índice; OrbitControls da el zoom/rotación.</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>Pro</h4><ul><li>Experiencia visual más parecida a la imagen de referencia</li><li>Zoom y rotación nativos</li></ul></div>
+        <div class="cons"><h4>Contra</h4><ul><li>Mayor complejidad; necesita cargar bien Three.js</li><li>Cambio más invasivo del componente existente</li></ul></div>
+      </div>
+    </div>
+  </div>
+</div>

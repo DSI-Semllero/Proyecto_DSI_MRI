@@ -1,0 +1,41 @@
+<h2>Diseño — Comportamiento detallado</h2>
+<p class="subtitle">Sección 2 de 4 — Sliders, texturas y navegación</p>
+
+<div class="section">
+  <h3>Planos en el espacio 3D</h3>
+  <div style="background:#0d1117;border-radius:8px;padding:16px;font-family:monospace;font-size:12px;color:#e6edf3;line-height:1.8;">
+    Axial &nbsp;&nbsp; → PlaneGeometry horizontal &nbsp;(rotation.x = -π/2) &nbsp;posición Y=0<br/>
+    Coronal &nbsp;→ PlaneGeometry vertical &nbsp;&nbsp;&nbsp;(sin rotación) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;posición Z=0<br/>
+    Sagital → PlaneGeometry lateral &nbsp;&nbsp;&nbsp;(rotation.y = -π/2) &nbsp;posición X=0<br/><br/>
+    <span style="color:#484f58;">// Cada plano: 2×2 unidades Three.js, textura PNG del API</span><br/>
+    <span style="color:#484f58;">// Labels Html de Drei flotan en el borde de cada plano</span><br/>
+    <span style="color:#484f58;">// Color de label: azul=axial, naranja=coronal, verde=sagital (como imagen ref.)</span>
+  </div>
+</div>
+
+<div class="section">
+  <h3>Sliders de navegación</h3>
+  <div style="background:#0d1117;border-radius:8px;padding:16px;font-size:13px;color:#e6edf3;line-height:1.8;">
+    • <strong>3 sliders</strong> debajo del canvas, uno por eje<br/>
+    • Rango: <code>0</code> a <code>dimMax - 1</code> — pero el API acepta cualquier índice y clampea internamente<br/>
+    • Para no conocer el <code>dimMax</code> real, usamos un rango fijo <strong>0–180</strong> (BrainWeb SBD es 181³)<br/>
+    • <strong>Debounce 150ms</strong>: el fetch solo se dispara cuando el usuario deja de mover el slider<br/>
+    • Mientras carga la nueva textura: opacidad 0.5 en el plano correspondiente (feedback visual)
+  </div>
+</div>
+
+<div class="section">
+  <h3>Navegación entre /demo y /viewer</h3>
+  <div style="background:#0d1117;border-radius:8px;padding:16px;font-size:13px;color:#e6edf3;line-height:1.8;">
+    <strong>Desde /demo:</strong> botón "Ver en 3D ↗" junto al volumen activo → abre <code>/viewer?volumeId=X</code><br/>
+    <strong>Desde /viewer directo:</strong> dropdown con todos los volúmenes (mismo fetch que DemoApiViewer)<br/>
+    <strong>App.jsx:</strong> switch manual por pathname (sin react-router): <code>/</code>, <code>/demo</code>, <code>/viewer</code>
+  </div>
+</div>
+
+<div class="section">
+  <h3>Dependencias nuevas a instalar</h3>
+  <div style="background:#0d1117;border-radius:8px;padding:16px;font-family:monospace;font-size:13px;color:#3fb950;">
+    npm install three @react-three/fiber @react-three/drei
+  </div>
+</div>
