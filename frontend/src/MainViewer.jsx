@@ -20,7 +20,6 @@ const AXIS_CONFIG = [
 ];
 
 /** max-height CSS para animar acordeón de Controles */
-const CONTROLS_BODY_MAX_CSS = "min(70vh, 720px)";
 
 const pill = (active) => ({
   padding: "4px 12px",
@@ -223,9 +222,7 @@ export default function MainViewer() {
   const [selectedId, setSelectedId]   = useState(null);
   const [indices, setIndices]         = useState({ axial: 90, sagital: 90, coronal: 90 });
   const [texIndices, setTexIndices]   = useState({ axial: 90, sagital: 90, coronal: 90 });
-  const [controlsExpanded, setControlsExpanded] = useState(false);
-  const [controlsHintDismissed, setControlsHintDismissed] = useState(false);
-  const [controlsHintReady, setControlsHintReady] = useState(false);
+  const [controlsExpanded, setControlsExpanded] = useState(true);
   const debounceRef                   = useRef({});
   const preloadCancelRef              = useRef(null);
   const chatBootstrappedRef           = useRef(false);
@@ -303,24 +300,6 @@ export default function MainViewer() {
     return () => { cancelled = true; };
   }, [selectedId]);
 
-  useEffect(() => {
-    if (controlsHintDismissed) {
-      setControlsHintReady(false);
-      return;
-    }
-    if (controlsExpanded) {
-      setControlsHintReady(false);
-      return;
-    }
-    const t = setTimeout(() => setControlsHintReady(true), 1400);
-    return () => clearTimeout(t);
-  }, [controlsExpanded, controlsHintDismissed]);
-
-  useEffect(() => {
-    if (!controlsHintReady || controlsHintDismissed) return;
-    const t = setTimeout(() => setControlsHintDismissed(true), 12000);
-    return () => clearTimeout(t);
-  }, [controlsHintReady, controlsHintDismissed]);
 
   const handleSlider = (axis, val) => {
     setIndices((prev) => ({ ...prev, [axis]: val }));
@@ -331,10 +310,7 @@ export default function MainViewer() {
   };
 
   const toggleControlsAccordion = () => {
-    setControlsExpanded((prev) => {
-      if (!prev) setControlsHintDismissed(true);
-      return !prev;
-    });
+    setControlsExpanded((prev) => !prev);
   };
 
   const onControlsHeaderKeyDown = (e) => {
@@ -393,10 +369,6 @@ export default function MainViewer() {
         @keyframes chatPulse {
           0%, 80%, 100% { transform: scale(0.7); opacity: 0.5; }
           40% { transform: scale(1); opacity: 1; }
-        }
-        @keyframes controlsHintDropIn {
-          from { opacity: 0; transform: translate(-50%, -10px); }
-          to { opacity: 1; transform: translate(-50%, 0); }
         }
         /* ── tablet vertical / móvil grande ─────────────────── */
         @media (max-width: 768px) {
@@ -531,77 +503,10 @@ export default function MainViewer() {
               <span aria-hidden style={{ color: "#4fc3f7", fontSize: 11 }}>{controlsExpanded ? "▼" : "◀"}</span>
             </div>
 
-            {controlsHintReady && !controlsHintDismissed && !controlsExpanded && (
-              <div
-                role="status"
-                aria-live="polite"
-                style={{
-                  position: "absolute",
-                  left: "50%",
-                  top: "100%",
-                  marginTop: 6,
-                  zIndex: 30,
-                  maxWidth: "calc(100% - 24px)",
-                  width: "max-content",
-                  padding: "10px 36px 10px 12px",
-                  background: "linear-gradient(155deg, #1f3a54 0%, #161b22 100%)",
-                  border: "1px solid #58a6ff88",
-                  borderRadius: 10,
-                  boxShadow: "0 14px 32px rgba(0,0,0,0.5), 0 0 0 1px #21262d",
-                  animation: "controlsHintDropIn 0.45s ease-out forwards",
-                  pointerEvents: "auto",
-                }}
-              >
-                <div
-                  aria-hidden
-                  style={{
-                    position: "absolute",
-                    left: "50%",
-                    top: -8,
-                    marginLeft: -7,
-                    width: 14,
-                    height: 14,
-                    background: "#1f3a54",
-                    borderLeft: "1px solid #58a6ff55",
-                    borderTop: "1px solid #58a6ff55",
-                    transform: "rotate(45deg)",
-                  }}
-                />
-                <button
-                  type="button"
-                  aria-label="Cerrar aviso"
-                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); setControlsHintDismissed(true); }}
-                  style={{
-                    position: "absolute",
-                    top: 6,
-                    right: 8,
-                    width: 24,
-                    height: 24,
-                    borderRadius: 6,
-                    border: "1px solid #30363d",
-                    background: "#21262d",
-                    color: "#8b949e",
-                    cursor: "pointer",
-                    fontSize: 16,
-                    lineHeight: 1,
-                    padding: 0,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  ×
-                </button>
-                <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.48, color: "#e6edf3", position: "relative", zIndex: 1 }}>
-                  <strong style={{ color: "#58a6ff" }}>Tocá «Controles»</strong>
-                  {' '}para desplegar clase, modalidad, ruido, RF y el selector de volumen.
-                </p>
-              </div>
-            )}
             <div
               style={{
                 overflow: "hidden",
-                maxHeight: controlsExpanded ? CONTROLS_BODY_MAX_CSS : 0,
+                maxHeight: controlsExpanded ? "100%" : 0,
                 transition: "max-height 0.32s ease",
               }}
             >
