@@ -453,32 +453,20 @@ export default function MainViewer() {
             background: "#0d0d0d",
           }}
         >
+          {/* ── Controles (arriba, flex: 1) ───────────────────── */}
           <div
-            className="sidebar-chat-slot"
             style={{
               flex: 1,
               minHeight: 0,
-              minWidth: 0,
-              padding: "12px 12px 8px",
               display: "flex",
               flexDirection: "column",
+              borderBottom: "1px solid #1f6feb44",
+              background: "#0d1117",
               overflow: "hidden",
+              position: "relative",
+              zIndex: 3,
             }}
           >
-            <ChatPanel
-              variant="embedded"
-              isOpen
-              messages={chat.messages}
-              currentOptions={chat.currentOptions}
-              isLoading={chat.isLoading}
-              onSendMessage={chat.sendMessage}
-              onSelectOption={chat.selectOption}
-              onReset={chat.reset}
-              onClose={chat.close}
-            />
-          </div>
-
-          <div style={{ flexShrink: 0, borderTop: "1px solid #1f6feb44", background: "#0d1117", position: "relative", zIndex: 3 }}>
             <div
               role="button"
               tabIndex={0}
@@ -492,6 +480,7 @@ export default function MainViewer() {
                 justifyContent: "space-between",
                 cursor: "pointer",
                 userSelect: "none",
+                flexShrink: 0,
                 background: controlsExpanded
                   ? "linear-gradient(90deg, #1f6feb18 0%, transparent 100%)"
                   : "transparent",
@@ -499,11 +488,13 @@ export default function MainViewer() {
               }}
             >
               <span style={{ fontSize: 12, fontWeight: 700, color: "#4fc3f7", textTransform: "uppercase", letterSpacing: "0.08em" }}>⚙ Controles</span>
-              <span aria-hidden style={{ color: "#4fc3f7", fontSize: 11 }}>{controlsExpanded ? "▼" : "◀"}</span>
+              <span aria-hidden style={{ color: "#4fc3f7", fontSize: 11 }}>{controlsExpanded ? "▲" : "▼"}</span>
             </div>
 
             <div
               style={{
+                flex: 1,
+                minHeight: 0,
                 overflow: "hidden",
                 maxHeight: controlsExpanded ? "100%" : 0,
                 transition: "max-height 0.32s ease",
@@ -511,19 +502,46 @@ export default function MainViewer() {
             >
               <div
                 style={{
-                  padding: "0 14px 16px",
-                  paddingTop: 4,
+                  padding: "4px 14px 16px",
                   display: "flex",
                   flexDirection: "column",
                   gap: 14,
-                  maxHeight: "min(62vh, 640px)",
-                  overflowY: controlsExpanded ? "auto" : "hidden",
+                  overflowY: "auto",
+                  height: "100%",
+                  boxSizing: "border-box",
                   borderTop: controlsExpanded ? "1px solid #21262d" : "none",
                 }}
               >
                 {filterSections}
               </div>
             </div>
+          </div>
+
+          {/* ── Chat (abajo, flex: 1) ───────────────────────────── */}
+          <div
+            className="sidebar-chat-slot"
+            style={{
+              flex: 1,
+              minHeight: 0,
+              minWidth: 0,
+              padding: "12px 12px 8px",
+              display: "flex",
+              flexDirection: "column",
+              overflow: "hidden",
+              borderTop: "1px solid #2a2a2a",
+            }}
+          >
+            <ChatPanel
+              variant="embedded"
+              isOpen
+              messages={chat.messages}
+              currentOptions={chat.currentOptions}
+              isLoading={chat.isLoading}
+              onSendMessage={chat.sendMessage}
+              onSelectOption={chat.selectOption}
+              onReset={chat.reset}
+              onClose={chat.close}
+            />
           </div>
         </aside>
 
