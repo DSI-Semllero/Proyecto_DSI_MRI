@@ -17,6 +17,10 @@ export function useChatStore({ setActiveClass, setModality, setNoise, setRf, set
   const consecutiveErrors = useRef(0);
   const inflightRef = useRef(false);
 
+  // Refs para romper la dependencia circular entre restartWizard ↔ _callBackend ↔ _applyResponse
+  const callBackendRef = useRef(null);
+  const restartWizardRef = useRef(null);
+
   const restartWizard = useCallback(() => {
     if (inflightRef.current) return;
     consecutiveErrors.current = 0;
@@ -25,10 +29,12 @@ export function useChatStore({ setActiveClass, setModality, setNoise, setRf, set
     setHasPendingQuestion(false);
     setWizardComplete(false);
     setMessages((prev) => {
-      _callBackend(prev, EMPTY_PARAMS);
+      callBackendRef.current?.(prev, EMPTY_PARAMS);
       return prev;
     });
-  }, [_callBackend]);
+  }, []);
+
+  restartWizardRef.current = restartWizard;
 
   const _applyResponse = useCallback((data) => {
     consecutiveErrors.current = 0;
@@ -59,11 +65,11 @@ export function useChatStore({ setActiveClass, setModality, setNoise, setRf, set
         ]);
       }, 800);
     } else if (data.restart_wizard) {
-      restartWizard();
+      restartWizardRef.current?.();
     } else {
       setHasPendingQuestion(true);
     }
-  }, [setActiveClass, setModality, setNoise, setRf, setSelectedId, restartWizard]);
+  }, [setActiveClass, setModality, setNoise, setRf, setSelectedId]);
 
   const _callBackend = useCallback(async (newMessages, currentParams) => {
     if (inflightRef.current) return;
@@ -118,6 +124,8 @@ export function useChatStore({ setActiveClass, setModality, setNoise, setRf, set
       setIsLoading(false);
     }
   }, [_applyResponse, wizardComplete, selectedId, activeClass, modality, noise, rf]);
+
+  callBackendRef.current = _callBackend;
 
   const open = useCallback(() => {
     setIsOpen(true);
