@@ -77,7 +77,7 @@ export default function ChatPanel({
         right: "max(16px, env(safe-area-inset-right, 24px))",
         zIndex: 1001,
         width: "min(340px, calc(100vw - 32px))",
-        height: "min(480px, calc(100svh - 120px))",
+        height: "min(560px, calc(100svh - 96px))",
         background: "#161b22",
         border: "1px solid #30363d",
         borderRadius: 16,
