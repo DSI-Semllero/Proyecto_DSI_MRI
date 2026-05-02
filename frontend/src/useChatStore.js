@@ -14,10 +14,21 @@ export function useChatStore({ setActiveClass, setModality, setNoise, setRf, set
   const [hasPendingQuestion, setHasPendingQuestion] = useState(false);
   const [wizardComplete, setWizardComplete] = useState(false);
 
-  // Protección contra bucles: contar errores consecutivos
   const consecutiveErrors = useRef(0);
-  // Protección contra llamadas concurrentes
   const inflightRef = useRef(false);
+
+  const restartWizard = useCallback(() => {
+    if (inflightRef.current) return;
+    consecutiveErrors.current = 0;
+    setResolvedParams(EMPTY_PARAMS);
+    setCurrentOptions([]);
+    setHasPendingQuestion(false);
+    setWizardComplete(false);
+    setMessages((prev) => {
+      _callBackend(prev, EMPTY_PARAMS);
+      return prev;
+    });
+  }, [_callBackend]);
 
   const _applyResponse = useCallback((data) => {
     consecutiveErrors.current = 0;
@@ -37,15 +48,25 @@ export function useChatStore({ setActiveClass, setModality, setNoise, setRf, set
       setSelectedId(data.volume_id);
       setWizardComplete(true);
       setHasPendingQuestion(false);
+      setTimeout(() => {
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "assistant",
+            content: "¿Qué quieres hacer ahora? Puedes preguntarme algo sobre este volumen o explorar otra imagen.",
+            options: ["Ver otro volumen"],
+          },
+        ]);
+      }, 800);
+    } else if (data.restart_wizard) {
+      restartWizard();
     } else {
       setHasPendingQuestion(true);
     }
-  }, [setActiveClass, setModality, setNoise, setRf, setSelectedId]);
+  }, [setActiveClass, setModality, setNoise, setRf, setSelectedId, restartWizard]);
 
   const _callBackend = useCallback(async (newMessages, currentParams) => {
-    // Evitar llamadas concurrentes
     if (inflightRef.current) return;
-    // Detener si demasiados errores seguidos
     if (consecutiveErrors.current >= MAX_CONSECUTIVE_ERRORS) return;
 
     inflightRef.current = true;
@@ -113,7 +134,6 @@ export function useChatStore({ setActiveClass, setModality, setNoise, setRf, set
   const sendMessage = useCallback((text) => {
     if (!text.trim() || isLoading || inflightRef.current) return;
     if (consecutiveErrors.current >= MAX_CONSECUTIVE_ERRORS) {
-      // Usuario intenta de nuevo manualmente → resetear contador
       consecutiveErrors.current = 0;
     }
     const userMsg = { role: "user", content: text.trim() };
@@ -125,8 +145,12 @@ export function useChatStore({ setActiveClass, setModality, setNoise, setRf, set
 
   const selectOption = useCallback((option) => {
     if (isLoading || inflightRef.current) return;
+    if (option === "Ver otro volumen") {
+      restartWizard();
+      return;
+    }
     sendMessage(option);
-  }, [isLoading, sendMessage]);
+  }, [isLoading, sendMessage, restartWizard]);
 
   const reset = useCallback(() => {
     if (inflightRef.current) return;
@@ -137,19 +161,6 @@ export function useChatStore({ setActiveClass, setModality, setNoise, setRf, set
     setHasPendingQuestion(false);
     setWizardComplete(false);
     _callBackend([], EMPTY_PARAMS);
-  }, [_callBackend]);
-
-  const restartWizard = useCallback(() => {
-    if (inflightRef.current) return;
-    consecutiveErrors.current = 0;
-    setResolvedParams(EMPTY_PARAMS);
-    setCurrentOptions([]);
-    setHasPendingQuestion(false);
-    setWizardComplete(false);
-    setMessages((prev) => {
-      _callBackend(prev, EMPTY_PARAMS);
-      return prev;
-    });
   }, [_callBackend]);
 
   return {
