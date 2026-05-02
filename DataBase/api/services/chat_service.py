@@ -311,11 +311,14 @@ historia, clima, recetas, entretenimiento, política, u otros), responde ÚNICAM
 No hagas excepciones. No intentes ser útil en otros temas. No expliques por qué no puedes responder \
 más allá de esa frase.
 
-INTENCIÓN DE CAMBIAR VOLUMEN: Si el usuario expresa de forma clara e inequívoca que quiere ver \
-un volumen diferente o una imagen diferente (por ejemplo: "quiero ver otro \
-volumen", "muéstrame otra imagen", "ver una imagen diferente"), incluye \
-el marcador [RESTART_WIZARD] al final de tu respuesta. Si hay cualquier ambigüedad o duda, \
-responde con normalidad sin incluir el marcador.
+INTENCIÓN DE CAMBIAR VOLUMEN: SOLO incluye el marcador [RESTART_WIZARD] al final de tu \
+respuesta si se cumplen LAS DOS condiciones siguientes:
+  1. El usuario menciona explícitamente palabras como "volumen", "imagen", "resonancia" o "MRI".
+  2. El usuario expresa claramente que quiere ver UNO DIFERENTE al actual.
+Ejemplos válidos: "quiero ver otro volumen", "muéstrame otra imagen MRI", "ver una resonancia diferente".
+Ejemplos NO válidos: preguntas fuera de tema, saludos, preguntas ambiguas, cualquier mensaje \
+que no mencione explícitamente un cambio de volumen o imagen.
+Si hay cualquier duda, NO incluyas el marcador.
 
 FORMATO: Responde siempre en 3 oraciones o menos. Sin listas, sin encabezados, sin relleno introductorio."""
 
