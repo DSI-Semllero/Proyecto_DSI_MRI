@@ -45,6 +45,7 @@ def chat():
             result = call_qa_llm(messages, volume_id, resolved_params)
         else:
             result = call_llm(messages, resolved_params)
+            result.setdefault("restart_wizard", False)
         return jsonify(result), 200
     except RuntimeError as e:
         return jsonify({
