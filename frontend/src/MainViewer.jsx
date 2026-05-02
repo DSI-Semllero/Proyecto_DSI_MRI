@@ -234,6 +234,10 @@ export default function MainViewer() {
   const [panelExpanded, setPanelExpanded] = useState(INITIAL_PANEL_EXPANDED);
   const [panelClosing, setPanelClosing]   = useState({ axial: false, sagital: false, coronal: false });
   const [controlsExpanded, setControlsExpanded] = useState(false);
+  const [sliceHintDismissed, setSliceHintDismissed] = useState(false);
+  const [sliceHintReady, setSliceHintReady] = useState(false);
+  const [controlsHintDismissed, setControlsHintDismissed] = useState(false);
+  const [controlsHintReady, setControlsHintReady] = useState(false);
   const debounceRef                   = useRef({});
   const preloadCancelRef              = useRef(null);
   const chatBootstrappedRef           = useRef(false);
@@ -335,7 +339,60 @@ export default function MainViewer() {
     };
   }, []);
 
+  useEffect(() => {
+    setSliceHintDismissed(false);
+    setSliceHintReady(false);
+  }, [selectedId]);
+
+  useEffect(() => {
+    if (!selectedId || sliceHintDismissed) {
+      setSliceHintReady(false);
+      return;
+    }
+    const allCollapsed =
+      !panelExpanded.axial && !panelExpanded.sagital && !panelExpanded.coronal;
+    if (!allCollapsed) {
+      setSliceHintReady(false);
+      return;
+    }
+    const show = () => setSliceHintReady(true);
+    const t = setTimeout(show, 850);
+    return () => clearTimeout(t);
+  }, [
+    selectedId,
+    sliceHintDismissed,
+    panelExpanded.axial,
+    panelExpanded.sagital,
+    panelExpanded.coronal,
+  ]);
+
+  useEffect(() => {
+    if (!sliceHintReady || sliceHintDismissed) return;
+    const t = setTimeout(() => setSliceHintDismissed(true), 12000);
+    return () => clearTimeout(t);
+  }, [sliceHintReady, sliceHintDismissed]);
+
+  useEffect(() => {
+    if (controlsHintDismissed) {
+      setControlsHintReady(false);
+      return;
+    }
+    if (controlsExpanded) {
+      setControlsHintReady(false);
+      return;
+    }
+    const t = setTimeout(() => setControlsHintReady(true), 1400);
+    return () => clearTimeout(t);
+  }, [controlsExpanded, controlsHintDismissed]);
+
+  useEffect(() => {
+    if (!controlsHintReady || controlsHintDismissed) return;
+    const t = setTimeout(() => setControlsHintDismissed(true), 12000);
+    return () => clearTimeout(t);
+  }, [controlsHintReady, controlsHintDismissed]);
+
   const togglePanelExpanded = (axis) => {
+    setSliceHintDismissed(true);
     setPanelExpanded((prev) => ({ ...prev, [axis]: !prev[axis] }));
   };
 
@@ -355,7 +412,12 @@ export default function MainViewer() {
     }, 50);
   };
 
-  const toggleControlsAccordion = () => setControlsExpanded((v) => !v);
+  const toggleControlsAccordion = () => {
+    setControlsExpanded((prev) => {
+      if (!prev) setControlsHintDismissed(true);
+      return !prev;
+    });
+  };
 
   const onControlsHeaderKeyDown = (e) => {
     if (e.key === "Enter" || e.key === " ") {
@@ -425,6 +487,14 @@ export default function MainViewer() {
         @keyframes chatPulse {
           0%, 80%, 100% { transform: scale(0.7); opacity: 0.5; }
           40% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes sliceHintIn {
+          from { opacity: 0; transform: translate(-50%, 14px); }
+          to { opacity: 1; transform: translate(-50%, 0); }
+        }
+        @keyframes controlsHintDropIn {
+          from { opacity: 0; transform: translate(-50%, -10px); }
+          to { opacity: 1; transform: translate(-50%, 0); }
         }
         /* ── tablet vertical / móvil grande ─────────────────── */
         @media (max-width: 768px) {
@@ -518,7 +588,7 @@ export default function MainViewer() {
             display: "flex",
             flexDirection: "column",
             minHeight: 0,
-            overflow: "hidden",
+            overflow: "visible",
             background: "#0d0d0d",
           }}
         >
@@ -526,11 +596,12 @@ export default function MainViewer() {
             className="sidebar-chat-slot"
             style={{
               flex: 1,
-              minHeight: 160,
+              minHeight: 0,
               minWidth: 0,
               padding: "12px 12px 8px",
               display: "flex",
               flexDirection: "column",
+              overflow: "hidden",
             }}
           >
             <ChatPanel
@@ -546,7 +617,7 @@ export default function MainViewer() {
             />
           </div>
 
-          <div style={{ flexShrink: 0, borderTop: "1px solid #1f6feb44", background: "#0d1117" }}>
+          <div style={{ flexShrink: 0, borderTop: "1px solid #1f6feb44", background: "#0d1117", position: "relative", zIndex: 3 }}>
             <div
               role="button"
               tabIndex={0}
@@ -569,6 +640,74 @@ export default function MainViewer() {
               <span style={{ fontSize: 12, fontWeight: 700, color: "#4fc3f7", textTransform: "uppercase", letterSpacing: "0.08em" }}>⚙ Controles</span>
               <span aria-hidden style={{ color: "#4fc3f7", fontSize: 11 }}>{controlsExpanded ? "▼" : "◀"}</span>
             </div>
+
+            {controlsHintReady && !controlsHintDismissed && !controlsExpanded && (
+              <div
+                role="status"
+                aria-live="polite"
+                style={{
+                  position: "absolute",
+                  left: "50%",
+                  top: "100%",
+                  marginTop: 6,
+                  zIndex: 30,
+                  maxWidth: "calc(100% - 24px)",
+                  width: "max-content",
+                  padding: "10px 36px 10px 12px",
+                  background: "linear-gradient(155deg, #1f3a54 0%, #161b22 100%)",
+                  border: "1px solid #58a6ff88",
+                  borderRadius: 10,
+                  boxShadow: "0 14px 32px rgba(0,0,0,0.5), 0 0 0 1px #21262d",
+                  animation: "controlsHintDropIn 0.45s ease-out forwards",
+                  pointerEvents: "auto",
+                }}
+              >
+                <div
+                  aria-hidden
+                  style={{
+                    position: "absolute",
+                    left: "50%",
+                    top: -8,
+                    marginLeft: -7,
+                    width: 14,
+                    height: 14,
+                    background: "#1f3a54",
+                    borderLeft: "1px solid #58a6ff55",
+                    borderTop: "1px solid #58a6ff55",
+                    transform: "rotate(45deg)",
+                  }}
+                />
+                <button
+                  type="button"
+                  aria-label="Cerrar aviso"
+                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); setControlsHintDismissed(true); }}
+                  style={{
+                    position: "absolute",
+                    top: 6,
+                    right: 8,
+                    width: 24,
+                    height: 24,
+                    borderRadius: 6,
+                    border: "1px solid #30363d",
+                    background: "#21262d",
+                    color: "#8b949e",
+                    cursor: "pointer",
+                    fontSize: 16,
+                    lineHeight: 1,
+                    padding: 0,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  ×
+                </button>
+                <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.48, color: "#e6edf3", position: "relative", zIndex: 1 }}>
+                  <strong style={{ color: "#58a6ff" }}>Tocá «Controles»</strong>
+                  {' '}para desplegar clase, modalidad, ruido, RF y el selector de volumen.
+                </p>
+              </div>
+            )}
             <div
               style={{
                 overflow: "hidden",
@@ -644,35 +783,111 @@ export default function MainViewer() {
           </div>
 
           <div
-            className="bottom-panels"
             style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 10,
-              padding: "10px 14px",
-              borderTop: "1px solid #2a2a2a",
+              position: "relative",
               flexShrink: 0,
-              boxSizing: "border-box",
               width: "100%",
-              minHeight: 0,
+              zIndex: 1,
             }}
           >
-            {selectedId ? (
-              AXIS_CONFIG.map(({ axis, label, color }) => (
-                <BottomAxisHeader
-                  key={axis}
-                  label={label}
-                  color={color}
-                  expanded={panelExpanded[axis]}
-                  index={indices[axis]}
-                  onToggle={() => togglePanelExpanded(axis)}
+            {selectedId && sliceHintReady && !sliceHintDismissed && (
+              <div
+                role="status"
+                aria-live="polite"
+                style={{
+                  position: "absolute",
+                  left: "50%",
+                  bottom: "100%",
+                  marginBottom: 6,
+                  zIndex: 24,
+                  maxWidth: "min(428px, calc(100vw - 40px))",
+                  width: "max-content",
+                  padding: "10px 32px 10px 12px",
+                  background: "linear-gradient(155deg, #1f3a54 0%, #161b22 100%)",
+                  border: "1px solid #58a6ff88",
+                  borderRadius: 10,
+                  boxShadow: "0 10px 32px rgba(0,0,0,0.45), 0 0 0 1px #21262d",
+                  animation: "sliceHintIn 0.45s ease-out forwards",
+                  pointerEvents: "auto",
+                }}
+              >
+                <div
+                  aria-hidden
+                  style={{
+                    position: "absolute",
+                    left: "50%",
+                    bottom: -8,
+                    marginLeft: -8,
+                    width: 14,
+                    height: 14,
+                    background: "#161b22",
+                    borderRight: "1px solid #58a6ff55",
+                    borderBottom: "1px solid #58a6ff55",
+                    transform: "rotate(45deg)",
+                  }}
                 />
-              ))
-            ) : (
-              <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", color: "#555" }}>
-                Los cortes 2D aparecerán aquí
+                <button
+                  type="button"
+                  aria-label="Cerrar aviso"
+                  onClick={() => setSliceHintDismissed(true)}
+                  style={{
+                    position: "absolute",
+                    top: 6,
+                    right: 8,
+                    width: 24,
+                    height: 24,
+                    borderRadius: 6,
+                    border: "1px solid #30363d",
+                    background: "#21262d",
+                    color: "#8b949e",
+                    cursor: "pointer",
+                    fontSize: 16,
+                    lineHeight: 1,
+                    padding: 0,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  ×
+                </button>
+                <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5, color: "#e6edf3", position: "relative", zIndex: 1 }}>
+                  <strong style={{ color: "#58a6ff" }}>¿Ves axial, sagital o coronal abajo?</strong>
+                  {' '}Hacé clic en cualquiera para desplegar el corte grande sobre el modelo&nbsp;3D.
+                </p>
               </div>
             )}
+            <div
+              className="bottom-panels"
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 10,
+                padding: "10px 14px",
+                borderTop: "1px solid #2a2a2a",
+                flexShrink: 0,
+                boxSizing: "border-box",
+                width: "100%",
+                minHeight: 0,
+              }}
+            >
+              {selectedId ? (
+                AXIS_CONFIG.map(({ axis, label, color }) => (
+                  <BottomAxisHeader
+                    key={axis}
+                    label={label}
+                    color={color}
+                    expanded={panelExpanded[axis]}
+                    index={indices[axis]}
+                    onToggle={() => togglePanelExpanded(axis)}
+                  />
+                ))
+              ) : (
+                <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", color: "#555" }}>
+                  Los cortes 2D aparecerán aquí
+                </div>
+              )}
+            </div>
           </div>
 
         </div>{/* content-col */}
