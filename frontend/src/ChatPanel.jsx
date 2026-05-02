@@ -118,27 +118,29 @@ export default function ChatPanel({
           <span style={{ fontSize: 18 }}>🤖</span>
           <span style={{ fontSize: 13, fontWeight: 700, color: "#e6edf3" }}>Asistente MRI</span>
         </div>
-        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          <button
-            onClick={onReset}
-            title="Nueva conversación"
-            aria-label="Nueva conversación"
-            style={{
-              background: "none", border: "none", color: "#8b949e",
-              cursor: "pointer", fontSize: 14, padding: "2px 6px",
-              borderRadius: 4, lineHeight: 1,
-            }}
-          >↺</button>
-          <button
-            onClick={handleCloseClick}
-            aria-label={embedded ? "Minimizar asistente" : "Cerrar asistente"}
-            style={{
-              background: "none", border: "none", color: "#8b949e",
-              cursor: "pointer", fontSize: 18, padding: "0 4px",
-              lineHeight: 1,
-            }}
-          >×</button>
-        </div>
+        {!embedded && (
+          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            <button
+              onClick={onReset}
+              title="Nueva conversación"
+              aria-label="Nueva conversación"
+              style={{
+                background: "none", border: "none", color: "#8b949e",
+                cursor: "pointer", fontSize: 14, padding: "2px 6px",
+                borderRadius: 4, lineHeight: 1,
+              }}
+            >↺</button>
+            <button
+              onClick={handleCloseClick}
+              aria-label="Cerrar asistente"
+              style={{
+                background: "none", border: "none", color: "#8b949e",
+                cursor: "pointer", fontSize: 18, padding: "0 4px",
+                lineHeight: 1,
+              }}
+            >×</button>
+          </div>
+        )}
       </div>
 
       {/* Messages */}
