@@ -369,6 +369,8 @@ def call_qa_llm(messages: list[dict], volume_id: str, resolved_params: dict) -> 
 
     try:
         resp = requests.post(HF_MODEL_URL, headers=headers, json=payload, timeout=HF_TIMEOUT)
+        if not resp.ok:
+            print(f"[QA LLM ERROR] status={resp.status_code} body={resp.text[:500]}", flush=True)
         resp.raise_for_status()
         answer = resp.json()["choices"][0]["message"]["content"].strip()
     except (requests.RequestException, KeyError, IndexError) as e:
