@@ -101,8 +101,9 @@ function BottomSlicePanel({ volumeId, axis, label, color, index, texIndex, onSli
       setDisplaySrc(targetSrc);
       setLoading(false);
     };
+    img.onerror = () => { setLoading(false); };
     img.src = targetSrc;
-    return () => { img.onload = null; };
+    return () => { img.onload = null; img.onerror = null; };
   }, [targetSrc]);
 
   return (
