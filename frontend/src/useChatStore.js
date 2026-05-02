@@ -38,12 +38,6 @@ export function useChatStore({ setActiveClass, setModality, setNoise, setRf, set
 
   const _applyResponse = useCallback((data) => {
     consecutiveErrors.current = 0;
-    setMessages((prev) => [
-      ...prev,
-      { role: "assistant", content: data.message },
-    ]);
-    setCurrentOptions(data.options || []);
-    setResolvedParams({ ...EMPTY_PARAMS, ...(data.resolved_params || {}) });
 
     if (data.volume_id) {
       const p = data.resolved_params;
@@ -54,6 +48,9 @@ export function useChatStore({ setActiveClass, setModality, setNoise, setRf, set
       setSelectedId(data.volume_id);
       setWizardComplete(true);
       setHasPendingQuestion(false);
+      setMessages((prev) => [...prev, { role: "assistant", content: data.message }]);
+      setCurrentOptions([]);
+      setResolvedParams({ ...EMPTY_PARAMS, ...(data.resolved_params || {}) });
       setTimeout(() => {
         setMessages((prev) => [
           ...prev,
@@ -65,11 +62,21 @@ export function useChatStore({ setActiveClass, setModality, setNoise, setRf, set
         ]);
       }, 800);
     } else if (data.restart_wizard) {
+      setMessages((prev) => [...prev, { role: "assistant", content: data.message }]);
+      setCurrentOptions([]);
+      setResolvedParams({ ...EMPTY_PARAMS, ...(data.resolved_params || {}) });
       restartWizardRef.current?.();
     } else {
+      const msgOptions = wizardComplete ? ["Ver otro volumen"] : (data.options || []);
+      setMessages((prev) => [
+        ...prev,
+        { role: "assistant", content: data.message, options: msgOptions.length > 0 ? msgOptions : undefined },
+      ]);
+      setCurrentOptions(wizardComplete ? [] : (data.options || []));
+      setResolvedParams({ ...EMPTY_PARAMS, ...(data.resolved_params || {}) });
       setHasPendingQuestion(true);
     }
-  }, [setActiveClass, setModality, setNoise, setRf, setSelectedId]);
+  }, [wizardComplete, setActiveClass, setModality, setNoise, setRf, setSelectedId]);
 
   const _callBackend = useCallback(async (newMessages, currentParams) => {
     if (inflightRef.current) return;

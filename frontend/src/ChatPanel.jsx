@@ -152,7 +152,8 @@ export default function ChatPanel({
         {messages.map((msg, i) => (
           <div key={i} style={{
             display: "flex",
-            justifyContent: msg.role === "user" ? "flex-end" : "flex-start",
+            flexDirection: "column",
+            alignItems: msg.role === "user" ? "flex-end" : "flex-start",
           }}>
             <div style={{
               maxWidth: "82%",
@@ -165,6 +166,34 @@ export default function ChatPanel({
             }}>
               {msg.content}
             </div>
+            {msg.options && msg.options.length > 0 && (
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 6 }}>
+                {msg.options.map((opt, j) => (
+                  <button
+                    key={j}
+                    onClick={() => onSelectOption(opt)}
+                    style={{
+                      background: "#1a3a4a", border: "1px solid #4fc3f7",
+                      color: "#4fc3f7", borderRadius: 20,
+                      padding: "5px 14px", fontSize: 12,
+                      cursor: "pointer", transition: "all .15s",
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.background = "#1f6feb";
+                      e.currentTarget.style.borderColor = "#1f6feb";
+                      e.currentTarget.style.color = "#fff";
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.background = "#1a3a4a";
+                      e.currentTarget.style.borderColor = "#4fc3f7";
+                      e.currentTarget.style.color = "#4fc3f7";
+                    }}
+                  >
+                    {opt}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         ))}
 
