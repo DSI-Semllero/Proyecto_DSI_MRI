@@ -333,9 +333,9 @@ def test_integration_qa_typo_en_pregunta(client):
     assert data["restart_wizard"] is False
 
 
-def test_integration_qa_mensaje_ambiguo_corto_no_dispara_restart(client):
-    """Mensajes ambiguos y cortos ('otro', 'cambiar') solos NO deben disparar restart."""
-    for msg in ["otro", "cambiar", "no sé", "?"]:
+def test_integration_qa_palabras_sueltas_sin_contexto_no_disparan_restart(client):
+    """Palabras sueltas sin contexto de cambio ('no sé', '?') NO disparan restart."""
+    for msg in ["no sé", "?"]:
         resp = client.post("/api/chat", json={
             "messages": [{"role": "user", "content": msg}],
             "resolved_params": {"class": "ms", "modality": "T2", "noise": "3", "rf": "20"},
@@ -343,4 +343,17 @@ def test_integration_qa_mensaje_ambiguo_corto_no_dispara_restart(client):
         })
         assert resp.status_code == 200, f"Falló con mensaje: '{msg}'"
         data = resp.get_json()
-        assert data["restart_wizard"] is False, f"restart_wizard=True con mensaje ambiguo: '{msg}'"
+        assert data["restart_wizard"] is False, f"restart_wizard=True inesperado con: '{msg}'"
+
+
+def test_integration_qa_otro_y_cambiar_disparan_restart(client):
+    """'otro' y 'cambiar' solos en contexto MRI sí disparan restart (intención implícita válida)."""
+    for msg in ["otro", "cambiar"]:
+        resp = client.post("/api/chat", json={
+            "messages": [{"role": "user", "content": msg}],
+            "resolved_params": {"class": "ms", "modality": "T2", "noise": "3", "rf": "20"},
+            "volume_id": "ms_t2_pn3_rf20",
+        })
+        assert resp.status_code == 200, f"Falló con mensaje: '{msg}'"
+        data = resp.get_json()
+        assert data["restart_wizard"] is True, f"restart_wizard=False inesperado con: '{msg}'"
