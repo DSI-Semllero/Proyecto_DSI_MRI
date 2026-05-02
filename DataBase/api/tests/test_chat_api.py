@@ -37,6 +37,7 @@ def test_chat_calls_llm_and_returns_structured_response(client, monkeypatch):
         "volume_id": None,
         "approximated": False,
         "approximation_note": None,
+        "restart_wizard": False,
     }
     monkeypatch.setattr("routes.chat.call_llm", lambda msgs, params: fake_response)
     resp = client.post(
@@ -59,6 +60,51 @@ def test_chat_incomplete_resolved_params_returns_400(client, monkeypatch):
         "resolved_params": {"class": "normal"},  # missing modality, noise, rf
     })
     assert resp.status_code == 400
+
+def test_chat_wizard_mode_always_has_restart_wizard_false(client, monkeypatch):
+    """El campo restart_wizard siempre está presente y es False en modo wizard."""
+    monkeypatch.setattr("routes.chat.HF_API_KEY", "fake-key")
+    monkeypatch.setattr("routes.chat.call_llm", lambda messages, resolved_params: {
+        "message": "¿Qué tipo de cerebro quieres explorar?",
+        "options": ["Normal", "Esclerosis Múltiple"],
+        "resolved_params": {"class": None, "modality": None, "noise": None, "rf": None},
+        "volume_id": None,
+        "approximated": False,
+        "approximation_note": None,
+        "restart_wizard": False,
+    })
+    resp = client.post("/api/chat", json={
+        "messages": [],
+        "resolved_params": {"class": None, "modality": None, "noise": None, "rf": None},
+    })
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert "restart_wizard" in data
+    assert data["restart_wizard"] is False
+
+
+def test_chat_qa_mode_restart_wizard_true_when_marker_detected(client, monkeypatch):
+    """En modo QA, restart_wizard=True cuando el servicio lo retorna."""
+    monkeypatch.setattr("routes.chat.HF_API_KEY", "fake-key")
+    monkeypatch.setattr("routes.chat.call_qa_llm", lambda messages, volume_id, resolved_params: {
+        "message": "Claro, vamos a elegir otro volumen.",
+        "options": [],
+        "resolved_params": {"class": "ms", "modality": "T2", "noise": "3", "rf": "20"},
+        "volume_id": "ms_t2_pn3_rf20",
+        "approximated": False,
+        "approximation_note": None,
+        "restart_wizard": True,
+    })
+    resp = client.post("/api/chat", json={
+        "messages": [{"role": "user", "content": "quiero ver otro volumen"}],
+        "resolved_params": {"class": "ms", "modality": "T2", "noise": "3", "rf": "20"},
+        "volume_id": "ms_t2_pn3_rf20",
+    })
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert "restart_wizard" in data
+    assert data["restart_wizard"] is True
+
 
 def test_chat_llm_runtime_error_returns_503(client, monkeypatch):
     monkeypatch.setattr("routes.chat.HF_API_KEY", "hf_fake_key")

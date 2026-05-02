@@ -65,3 +65,54 @@ def test_build_volume_id():
 def test_build_volume_id_ms():
     params = {"class": "ms", "modality": "PD", "noise": "9", "rf": "40"}
     assert build_volume_id(params) == "ms_pd_pn9_rf40"
+
+
+def test_call_qa_llm_restart_wizard_false_when_no_marker(monkeypatch):
+    """call_qa_llm retorna restart_wizard=False cuando el LLM no incluye [RESTART_WIZARD]."""
+    monkeypatch.setattr("services.chat_service.HF_API_KEY", "fake-key")
+    monkeypatch.setattr("services.chat_service.requests.post", lambda *a, **kw: type("R", (), {
+        "raise_for_status": lambda self: None,
+        "json": lambda self: {"choices": [{"message": {"content": "El ruido gaussiano simula artefactos."}}]},
+    })())
+    from services.chat_service import call_qa_llm
+    result = call_qa_llm(
+        [{"role": "user", "content": "¿qué es el ruido?"}],
+        "ms_t2_pn3_rf20",
+        {"class": "ms", "modality": "T2", "noise": "3", "rf": "20"},
+    )
+    assert result["restart_wizard"] is False
+    assert "[RESTART_WIZARD]" not in result["message"]
+
+
+def test_call_qa_llm_restart_wizard_true_when_marker_at_end(monkeypatch):
+    """call_qa_llm retorna restart_wizard=True y elimina el marcador cuando el LLM lo incluye."""
+    monkeypatch.setattr("services.chat_service.HF_API_KEY", "fake-key")
+    monkeypatch.setattr("services.chat_service.requests.post", lambda *a, **kw: type("R", (), {
+        "raise_for_status": lambda self: None,
+        "json": lambda self: {"choices": [{"message": {"content": "Claro, vamos a elegir otro volumen. [RESTART_WIZARD]"}}]},
+    })())
+    from services.chat_service import call_qa_llm
+    result = call_qa_llm(
+        [{"role": "user", "content": "quiero ver otro volumen"}],
+        "ms_t2_pn3_rf20",
+        {"class": "ms", "modality": "T2", "noise": "3", "rf": "20"},
+    )
+    assert result["restart_wizard"] is True
+    assert "[RESTART_WIZARD]" not in result["message"]
+    assert result["message"] == "Claro, vamos a elegir otro volumen."
+
+
+def test_call_qa_llm_marker_not_in_middle_triggers_restart(monkeypatch):
+    """Si el marcador está en el medio (no al final), restart_wizard es False (endswith)."""
+    monkeypatch.setattr("services.chat_service.HF_API_KEY", "fake-key")
+    monkeypatch.setattr("services.chat_service.requests.post", lambda *a, **kw: type("R", (), {
+        "raise_for_status": lambda self: None,
+        "json": lambda self: {"choices": [{"message": {"content": "[RESTART_WIZARD] algo más de texto"}}]},
+    })())
+    from services.chat_service import call_qa_llm
+    result = call_qa_llm(
+        [{"role": "user", "content": "test"}],
+        "normal_t1_pn0_rf0",
+        {"class": "normal", "modality": "T1", "noise": "0", "rf": "0"},
+    )
+    assert result["restart_wizard"] is False
