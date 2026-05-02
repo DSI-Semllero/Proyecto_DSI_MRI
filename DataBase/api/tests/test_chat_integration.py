@@ -268,6 +268,24 @@ def test_integration_qa_historial_largo_coherente(client):
     assert "[RESTART_WIZARD]" not in data["message"]
 
 
+def test_integration_qa_historial_muy_largo_no_falla(client):
+    """Con 20 mensajes en el historial el backend no retorna 400 — solo envía los últimos 6."""
+    messages = []
+    for i in range(10):
+        messages.append({"role": "user", "content": f"¿qué es el parámetro {i}?"})
+        messages.append({"role": "assistant", "content": f"El parámetro {i} es una característica del volumen MRI."})
+    messages.append({"role": "user", "content": "¿qué nivel de ruido tiene esta imagen?"})
+    resp = client.post("/api/chat", json={
+        "messages": messages,
+        "resolved_params": {"class": "ms", "modality": "T2", "noise": "3", "rf": "20"},
+        "volume_id": "ms_t2_pn3_rf20",
+    })
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert isinstance(data["message"], str) and len(data["message"]) > 0
+    assert data["restart_wizard"] is False
+
+
 # ---------------------------------------------------------------------------
 # Usuarios que escriben corto, con errores o de forma ambigua
 # ---------------------------------------------------------------------------

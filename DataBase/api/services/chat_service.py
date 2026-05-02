@@ -358,7 +358,7 @@ def call_qa_llm(messages: list[dict], volume_id: str, resolved_params: dict) -> 
         rf=p.get("rf", "?"),
     )
 
-    api_messages = [{"role": "system", "content": system}] + list(messages)
+    api_messages = [{"role": "system", "content": system}] + list(messages[-6:])
     headers = {"Authorization": f"Bearer {HF_API_KEY}", "Content-Type": "application/json"}
     payload = {
         "model": HF_MODEL_QA,
