@@ -460,7 +460,7 @@ export default function MainViewer() {
           {/* ── Controles (arriba, flex mayor para evitar scroll) ── */}
           <div
             style={{
-              flex: "0 0 58%",
+              flex: "0 0 48%",
               minHeight: 0,
               display: "flex",
               flexDirection: "column",

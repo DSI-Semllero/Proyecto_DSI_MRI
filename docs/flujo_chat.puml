@@ -1,0 +1,137 @@
+@startuml flujo_chat_mri
+title Flujo completo del Asistente MRI — BrainWeb
+
+skinparam state {
+  BackgroundColor #1e2a38
+  BorderColor     #4fc3f7
+  FontColor       #e6edf3
+  FontSize        13
+  ArrowColor      #4fc3f7
+  ArrowFontColor  #aac8e0
+  ArrowFontSize   11
+}
+skinparam backgroundColor #0d1117
+skinparam defaultFontName  Courier
+skinparam noteBackgroundColor #21262d
+skinparam noteBorderColor     #4fc3f7
+skinparam noteFontColor       #e6edf3
+skinparam noteFontSize        11
+
+' ══════════════════════════════════════
+'  ESTADOS
+' ══════════════════════════════════════
+
+[*] --> ROUTING : open() / reset() / goToRouting()
+
+state ROUTING {
+  ROUTING : ¿Qué quieres hacer?
+  ROUTING : • Buscar imagen
+  ROUTING : • Pregunta Suelta
+  ROUTING : • Pregunta sobre imagen cargada ①
+}
+
+state WIZARD {
+  WIZARD : Modo guiado de 4 parámetros
+  WIZARD : (clase · modalidad · ruido · RF)
+  WIZARD : LLM: Llama-3.1-8B-Instruct
+}
+
+state WIZARD_ASIDE <<choice>>
+note right of WIZARD_ASIDE
+  ¿Es la entrada una pregunta
+  descriptiva sobre MRI?
+  → _is_descriptive_message()
+end note
+
+state GENERAL_QA {
+  GENERAL_QA : Pregunta libre sobre MRI / BrainWeb
+  GENERAL_QA : LLM: Llama-3.3-70B-Instruct
+  GENERAL_QA : Si hay volumen cargado, lo describe ①
+  GENERAL_QA : Cada respuesta incluye pill\n"Volver al inicio"
+}
+
+state VOLUME_QA {
+  VOLUME_QA : QA sobre el volumen activo
+  VOLUME_QA : LLM: Llama-3.3-70B-Instruct
+  VOLUME_QA : volume_id enviado como parámetro
+}
+
+state VOLUME_LOADED {
+  VOLUME_LOADED : Visor actualizado con el volumen
+  VOLUME_LOADED : wizardComplete = true
+  VOLUME_LOADED : Pill: "Ver otro volumen"
+}
+
+' ══════════════════════════════════════
+'  TRANSICIONES DESDE ROUTING
+' ══════════════════════════════════════
+
+ROUTING --> WIZARD        : "Buscar imagen"
+ROUTING --> GENERAL_QA   : "Pregunta Suelta"
+ROUTING --> VOLUME_QA    : "Pregunta sobre imagen\ncargada" ①\n[wizardComplete=true]
+
+' ══════════════════════════════════════
+'  FLUJO WIZARD
+' ══════════════════════════════════════
+
+WIZARD --> WIZARD_ASIDE  : texto libre del usuario
+
+WIZARD_ASIDE --> WIZARD  : [NO] → siguiente pregunta\ndel wizard (aside_message\nopcional en respuesta)
+WIZARD_ASIDE --> WIZARD  : [SÍ] → responde aside +\nvuelve al wizard
+
+WIZARD --> VOLUME_LOADED : data.volume_id recibido\n(4 parámetros resueltos)
+
+WIZARD --> ROUTING       : data.restart_wizard = true
+
+' ══════════════════════════════════════
+'  FLUJO VOLUME_LOADED → VOLUME_QA
+' ══════════════════════════════════════
+
+VOLUME_LOADED --> VOLUME_QA  : texto libre del usuario
+VOLUME_LOADED --> ROUTING    : pill "Ver otro volumen"
+
+VOLUME_QA --> VOLUME_QA  : respuesta normal\n(pill "Ver otro volumen" implícita)
+VOLUME_QA --> ROUTING    : data.restart_wizard = true\n(usuario pide otro volumen)
+VOLUME_QA --> ROUTING    : pill "Ver otro volumen"
+
+' ══════════════════════════════════════
+'  FLUJO GENERAL_QA
+' ══════════════════════════════════════
+
+GENERAL_QA --> GENERAL_QA  : respuesta normal\n+ pill "Volver al inicio"
+GENERAL_QA --> ROUTING     : pill "Volver al inicio"
+GENERAL_QA --> ROUTING     : data.restart_wizard = true\n(usuario pide buscar imagen)
+
+' ══════════════════════════════════════
+'  ERRORES (cualquier modo)
+' ══════════════════════════════════════
+
+note bottom of WIZARD
+  Errores consecutivos ≥ 7
+  → mensaje de no disponibilidad
+  (el estado NO cambia)
+end note
+
+note bottom of GENERAL_QA
+  RuntimeError del LLM
+  → HTTP 503 → mensaje de error
+  en el chat (el modo no cambia)
+end note
+
+' ══════════════════════════════════════
+'  NOTAS GLOBALES
+' ══════════════════════════════════════
+
+note as N1
+  ① "Pregunta sobre imagen cargada"
+     solo aparece si selectedId ≠ null
+     (hay un volumen activo en el visor)
+end note
+
+note as N2
+  inflightRef = true durante fetch
+  → selectOption / sendMessage bloqueados
+  hasta recibir respuesta del backend
+end note
+
+@enduml
