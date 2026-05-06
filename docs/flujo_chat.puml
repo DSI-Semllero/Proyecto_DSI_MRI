@@ -54,7 +54,7 @@ end note
 
 state GENERAL_QA {
   GENERAL_QA : Pregunta libre sobre MRI / BrainWeb
-  GENERAL_QA : LLM: Llama-3.3-70B-Instruct (x2 si intent)
+  GENERAL_QA : LLM: Llama-3.3-70B-Instruct
   GENERAL_QA : Describe volumen cargado si existe ①
   GENERAL_QA : Cada respuesta incluye pill "Volver al inicio"
 }
@@ -109,8 +109,8 @@ GENERAL_QA --> INTENT_CHECK : texto libre del usuario\n(LLM call 1 — extracci�
 INTENT_CHECK --> RESOLVE_VOLUME : [intent_view = true]
 INTENT_CHECK --> GENERAL_QA     : [intent_view = false]\nrespuesta conversacional\n+ pill "Volver al inicio"
 
-RESOLVE_VOLUME --> VOLUME_LOADED : volume_id resuelto ②\n(LLM call 2 confirma y describe)
-RESOLVE_VOLUME --> GENERAL_QA    : [parámetros insuficientes]\npide datos faltantes\n(no usa [RESTART_WIZARD])
+RESOLVE_VOLUME --> VOLUME_LOADED : volume_id resuelto ②\n(mensaje determinístico, sin LLM)
+RESOLVE_VOLUME --> GENERAL_QA    : [parámetros insuficientes]\nLLM pide datos faltantes\n(no usa [RESTART_WIZARD])
 
 GENERAL_QA --> ROUTING     : pill "Volver al inicio"
 GENERAL_QA --> ROUTING     : data.restart_wizard = true\n(fallback: usuario pide\nbuscar imagen sin intent claro)
@@ -137,11 +137,11 @@ note bottom of WIZARD
 end note
 
 note bottom of GENERAL_QA
-  RuntimeError del LLM (call 2)
-  → HTTP 503 → mensaje de error
-  (el estado no cambia)
   Fallo en call 1 → silencioso,
-  continúa sin intent_view
+  continúa como intent=false
+  RuntimeError en call conversacional
+  → HTTP 503 (solo si intent=false
+  o parámetros insuficientes)
 end note
 
 ' ══════════════════════════════════════
