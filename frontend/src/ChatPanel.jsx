@@ -242,9 +242,9 @@ export default function ChatPanel({
           aria-label="Enviar mensaje"
           style={{
             background: "#1f6feb", border: "none", color: "#fff",
-            borderRadius: "50%", width: 34, height: 34,
+            borderRadius: "50%", width: 44, height: 44,
             cursor: isLoading ? "not-allowed" : "pointer",
-            fontSize: 16, display: "flex", alignItems: "center", justifyContent: "center",
+            fontSize: 20, display: "flex", alignItems: "center", justifyContent: "center",
             opacity: isLoading ? 0.5 : 1, flexShrink: 0,
           }}
         >→</button>
