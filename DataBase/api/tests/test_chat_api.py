@@ -118,3 +118,138 @@ def test_chat_llm_runtime_error_returns_503(client, monkeypatch):
     assert resp.status_code == 503
     data = resp.get_json()
     assert "error" in data
+
+
+# ---------------------------------------------------------------------------
+# Modo general_qa (mode="general_qa", sin volume_id)
+# ---------------------------------------------------------------------------
+
+def test_chat_general_qa_mode_routes_to_general_qa_llm(client, monkeypatch):
+    """Con mode='general_qa', la ruta llama a call_general_qa_llm, no a call_llm."""
+    monkeypatch.setattr("routes.chat.HF_API_KEY", "fake-key")
+    called = {}
+    def fake_general_qa(messages):
+        called["fn"] = "general_qa"
+        return {
+            "message": "El T2 resalta el líquido cefalorraquídeo.",
+            "options": [],
+            "resolved_params": {"class": None, "modality": None, "noise": None, "rf": None},
+            "volume_id": None,
+            "approximated": False,
+            "approximation_note": None,
+            "restart_wizard": False,
+        }
+    def should_not_be_called(msgs, params):
+        called["fn"] = "wizard"
+        return {}
+    monkeypatch.setattr("routes.chat.call_llm", should_not_be_called)
+    monkeypatch.setattr("routes.chat.call_general_qa_llm", fake_general_qa)
+    resp = client.post("/api/chat", json={
+        "messages": [{"role": "user", "content": "¿qué es T2?"}],
+        "resolved_params": {"class": None, "modality": None, "noise": None, "rf": None},
+        "mode": "general_qa",
+    })
+    assert resp.status_code == 200
+    assert called.get("fn") == "general_qa"
+
+
+def test_chat_general_qa_response_structure(client, monkeypatch):
+    """La respuesta en modo general_qa tiene los campos esperados."""
+    monkeypatch.setattr("routes.chat.HF_API_KEY", "fake-key")
+    monkeypatch.setattr("routes.chat.call_general_qa_llm", lambda msgs: {
+        "message": "El T2 resalta el líquido cefalorraquídeo.",
+        "options": [],
+        "resolved_params": {"class": None, "modality": None, "noise": None, "rf": None},
+        "volume_id": None,
+        "approximated": False,
+        "approximation_note": None,
+        "restart_wizard": False,
+    })
+    resp = client.post("/api/chat", json={
+        "messages": [{"role": "user", "content": "¿qué es T2?"}],
+        "resolved_params": {"class": None, "modality": None, "noise": None, "rf": None},
+        "mode": "general_qa",
+    })
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["volume_id"] is None
+    assert data["restart_wizard"] is False
+    assert "restart_wizard" in data
+    assert isinstance(data["message"], str)
+
+
+def test_chat_general_qa_restart_wizard_true_propagates(client, monkeypatch):
+    """restart_wizard=True del servicio se propaga al cliente en modo general_qa."""
+    monkeypatch.setattr("routes.chat.HF_API_KEY", "fake-key")
+    monkeypatch.setattr("routes.chat.call_general_qa_llm", lambda msgs: {
+        "message": "Claro, vamos a buscar una imagen.",
+        "options": [],
+        "resolved_params": {"class": None, "modality": None, "noise": None, "rf": None},
+        "volume_id": None,
+        "approximated": False,
+        "approximation_note": None,
+        "restart_wizard": True,
+    })
+    resp = client.post("/api/chat", json={
+        "messages": [{"role": "user", "content": "quiero buscar una imagen"}],
+        "resolved_params": {"class": None, "modality": None, "noise": None, "rf": None},
+        "mode": "general_qa",
+    })
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["restart_wizard"] is True
+
+
+def test_chat_general_qa_runtime_error_returns_503(client, monkeypatch):
+    """Un RuntimeError en call_general_qa_llm devuelve 503."""
+    monkeypatch.setattr("routes.chat.HF_API_KEY", "fake-key")
+    monkeypatch.setattr("routes.chat.call_general_qa_llm",
+                        lambda msgs: (_ for _ in ()).throw(RuntimeError("timeout")))
+    resp = client.post("/api/chat", json={
+        "messages": [{"role": "user", "content": "¿qué es T2?"}],
+        "resolved_params": {"class": None, "modality": None, "noise": None, "rf": None},
+        "mode": "general_qa",
+    })
+    assert resp.status_code == 503
+    assert "error" in resp.get_json()
+
+
+def test_chat_volume_id_takes_priority_over_mode(client, monkeypatch):
+    """Si se envían volume_id y mode a la vez, volume_id tiene prioridad (QA de volumen)."""
+    monkeypatch.setattr("routes.chat.HF_API_KEY", "fake-key")
+    called = {}
+    monkeypatch.setattr("routes.chat.call_qa_llm", lambda msgs, vid, params: (
+        called.update({"fn": "qa_llm"}) or {
+            "message": "respuesta", "options": [], "resolved_params": {},
+            "volume_id": "ms_t2_pn3_rf20", "approximated": False,
+            "approximation_note": None, "restart_wizard": False,
+        }
+    ))
+    monkeypatch.setattr("routes.chat.call_general_qa_llm", lambda msgs: (
+        called.update({"fn": "general_qa"}) or {}
+    ))
+    client.post("/api/chat", json={
+        "messages": [],
+        "resolved_params": {"class": "ms", "modality": "T2", "noise": "3", "rf": "20"},
+        "volume_id": "ms_t2_pn3_rf20",
+        "mode": "general_qa",
+    })
+    assert called.get("fn") == "qa_llm"
+
+
+def test_chat_mode_unknown_falls_back_to_wizard(client, monkeypatch):
+    """Un valor de mode desconocido cae en el flujo wizard (rama else)."""
+    monkeypatch.setattr("routes.chat.HF_API_KEY", "fake-key")
+    called = {}
+    monkeypatch.setattr("routes.chat.call_llm", lambda msgs, params: (
+        called.update({"fn": "wizard"}) or {
+            "message": "¿Qué tipo?", "options": [], "resolved_params": {},
+            "volume_id": None, "approximated": False, "approximation_note": None,
+        }
+    ))
+    client.post("/api/chat", json={
+        "messages": [],
+        "resolved_params": {"class": None, "modality": None, "noise": None, "rf": None},
+        "mode": "invented_mode",
+    })
+    assert called.get("fn") == "wizard"

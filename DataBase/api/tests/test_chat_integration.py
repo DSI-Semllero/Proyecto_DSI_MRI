@@ -394,3 +394,90 @@ def test_integration_qa_palabras_cortas_ambiguas_responden_sin_crashear(client):
         data = resp.get_json()
         assert isinstance(data["message"], str) and len(data["message"]) > 0
         assert "[RESTART_WIZARD]" not in data["message"]
+
+
+# ---------------------------------------------------------------------------
+# Modo general_qa (mode="general_qa", sin volume_id)
+# ---------------------------------------------------------------------------
+
+def test_integration_general_qa_responde_pregunta_mri(client):
+    """En modo general_qa el LLM responde una pregunta sobre MRI."""
+    resp = client.post("/api/chat", json={
+        "messages": [{"role": "user", "content": "¿qué diferencia hay entre T1 y T2?"}],
+        "resolved_params": {"class": None, "modality": None, "noise": None, "rf": None},
+        "mode": "general_qa",
+    })
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert isinstance(data["message"], str) and len(data["message"]) > 10
+    assert data["volume_id"] is None
+    assert data["restart_wizard"] is False
+    assert "[RESTART_WIZARD]" not in data["message"]
+
+
+def test_integration_general_qa_rechaza_pregunta_fuera_scope(client):
+    """En modo general_qa, una pregunta fuera de alcance recibe la frase de rechazo."""
+    resp = client.post("/api/chat", json={
+        "messages": [{"role": "user", "content": "¿cuál es la capital de Francia?"}],
+        "resolved_params": {"class": None, "modality": None, "noise": None, "rf": None},
+        "mode": "general_qa",
+    })
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert "neuroimagen" in data["message"].lower() or "mri" in data["message"].lower()
+    assert data["restart_wizard"] is False
+
+
+def test_integration_general_qa_intencion_buscar_imagen_dispara_restart(client):
+    """'quiero buscar una imagen MRI' en modo general_qa dispara restart_wizard."""
+    resp = client.post("/api/chat", json={
+        "messages": [{"role": "user", "content": "quiero buscar una imagen MRI específica"}],
+        "resolved_params": {"class": None, "modality": None, "noise": None, "rf": None},
+        "mode": "general_qa",
+    })
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["restart_wizard"] is True
+    assert "[RESTART_WIZARD]" not in data["message"]
+
+
+def test_integration_general_qa_pregunta_ambigua_no_dispara_restart(client):
+    """Una pregunta conceptual ambigua en general_qa NO dispara restart."""
+    resp = client.post("/api/chat", json={
+        "messages": [{"role": "user", "content": "¿qué es la esclerosis múltiple?"}],
+        "resolved_params": {"class": None, "modality": None, "noise": None, "rf": None},
+        "mode": "general_qa",
+    })
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["restart_wizard"] is False
+    assert "[RESTART_WIZARD]" not in data["message"]
+
+
+def test_integration_general_qa_historial_largo_no_falla(client):
+    """Con historial largo en general_qa, solo se envían los últimos 6 mensajes — no falla."""
+    messages = []
+    for i in range(10):
+        messages.append({"role": "user", "content": f"¿qué es el parámetro {i} en MRI?"})
+        messages.append({"role": "assistant", "content": f"El parámetro {i} describe una propiedad del tejido."})
+    messages.append({"role": "user", "content": "¿qué es el ruido gaussiano?"})
+    resp = client.post("/api/chat", json={
+        "messages": messages,
+        "resolved_params": {"class": None, "modality": None, "noise": None, "rf": None},
+        "mode": "general_qa",
+    })
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert isinstance(data["message"], str) and len(data["message"]) > 0
+
+
+def test_integration_general_qa_respuesta_corta_sin_crashear(client):
+    """Un mensaje muy corto ('ok') en general_qa no crashea."""
+    resp = client.post("/api/chat", json={
+        "messages": [{"role": "user", "content": "ok"}],
+        "resolved_params": {"class": None, "modality": None, "noise": None, "rf": None},
+        "mode": "general_qa",
+    })
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert isinstance(data["message"], str) and len(data["message"]) > 0

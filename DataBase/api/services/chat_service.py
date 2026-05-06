@@ -18,6 +18,8 @@ VALID_PARAMS = {
     "rf":       ["0", "20", "40"],
 }
 
+EMPTY_PARAMS = {"class": None, "modality": None, "noise": None, "rf": None}
+
 SYSTEM_PROMPT = """Eres un asistente que guía al usuario para elegir exactamente 4 parámetros de una imagen MRI cerebral.
 
 Estado actual de los 4 parámetros (null = aún no respondido):
@@ -92,6 +94,57 @@ _GENERIC_WORDS = {
     "imagen", "imágenes", "imagenes", "resonancia", "scan", "escáner", "escaner",
     "mri", "rmn", "corte", "volumen", "volúmenes", "volumenes",
 }
+
+# Todas las palabras sueltas que forman parte de sinónimos de parámetros
+_ALL_PARAM_WORDS: set[str] = set()
+for _m in _SYNONYM_MAP.values():
+    for _syns in _m.values():
+        for _s in _syns:
+            _ALL_PARAM_WORDS.update(_s.lower().split())
+
+WIZARD_ASIDE_PROMPT = """Eres un asistente especializado en resonancia magnética cerebral y en la plataforma BrainWeb MRI.
+El usuario está seleccionando parámetros para una imagen MRI y ha escrito un comentario o pregunta informativa.
+
+Parámetros ya conocidos del usuario: {resolved_params}
+
+Responde en máximo 2 oraciones, directamente, sin preámbulos ni listas.
+Si el comentario no tiene relación con MRI o neuroimagen, responde solo: "Solo puedo ayudarte con temas de imágenes MRI cerebral."
+"""
+
+
+def _is_descriptive_message(text: str) -> bool:
+    """Devuelve True si el mensaje parece una pregunta o descripción, no solo una selección directa de parámetro."""
+    t = text.strip().lower()
+    if "?" in t:
+        return True
+    words = [w.strip(".,!?;:\"'") for w in t.split()]
+    meaningful = [w for w in words if w not in _GENERIC_WORDS and w not in _ALL_PARAM_WORDS]
+    return len(meaningful) >= 3
+
+
+def _call_wizard_aside(question: str, resolved_params: dict) -> str | None:
+    """Responde brevemente una pregunta/comentario libre durante el wizard. Devuelve None si falla."""
+    known = {k: v for k, v in resolved_params.items() if v is not None}
+    system = WIZARD_ASIDE_PROMPT.format(
+        resolved_params=json.dumps(known, ensure_ascii=False) if known else "ninguno aún"
+    )
+    api_messages = [
+        {"role": "system", "content": system},
+        {"role": "user", "content": question},
+    ]
+    headers = {"Authorization": f"Bearer {HF_API_KEY}", "Content-Type": "application/json"}
+    payload = {
+        "model": HF_MODEL_QA,
+        "messages": api_messages,
+        "max_tokens": 100,
+        "temperature": 0.4,
+    }
+    try:
+        resp = requests.post(HF_MODEL_URL, headers=headers, json=payload, timeout=HF_TIMEOUT)
+        resp.raise_for_status()
+        return resp.json()["choices"][0]["message"]["content"].strip()
+    except Exception:
+        return None
 
 
 def _extract_params_from_history(messages: list[dict], current: dict) -> dict:
@@ -220,6 +273,13 @@ def call_llm(messages: list[dict], resolved_params: dict) -> dict:
 
     # Pre-resolver params desde el historial antes de construir el system prompt
     preresolved = _extract_params_from_history(messages, resolved_params)
+
+    # Detectar si el último mensaje del usuario es una pregunta/descripción libre
+    aside_answer = None
+    user_msgs = [m for m in messages if m.get("role") == "user"]
+    if user_msgs and _is_descriptive_message(user_msgs[-1].get("content", "")):
+        aside_answer = _call_wizard_aside(user_msgs[-1]["content"], preresolved)
+
     system = SYSTEM_PROMPT.format(resolved_params=json.dumps(preresolved, ensure_ascii=False))
 
     api_messages = [{"role": "system", "content": system}]
@@ -272,6 +332,7 @@ def call_llm(messages: list[dict], resolved_params: dict) -> dict:
     # Si todos los params están completos, forzar confirmación y cargar volumen
     all_param_keys = ["class", "modality", "noise", "rf"]
     if all(llm_params.get(p) for p in all_param_keys):
+        aside_answer = None  # no mostrar aside cuando se encuentra el volumen
         volume_id = build_volume_id(llm_params)
         parsed["volume_id"] = volume_id
         parsed["options"] = []
@@ -281,6 +342,7 @@ def call_llm(messages: list[dict], resolved_params: dict) -> dict:
             f"Ahora puedes preguntarme lo que quieras sobre esta imagen MRI."
         )
 
+    parsed["aside_message"] = aside_answer
     return parsed
 
 
@@ -390,6 +452,68 @@ def call_qa_llm(messages: list[dict], volume_id: str, resolved_params: dict) -> 
         "options": [],
         "resolved_params": resolved_params,
         "volume_id": volume_id,
+        "approximated": False,
+        "approximation_note": None,
+        "restart_wizard": restart_wizard,
+    }
+
+
+GENERAL_QA_SYSTEM_PROMPT = """Eres un asistente educativo especializado exclusivamente en \
+resonancia magnética cerebral (MRI) y en la plataforma BrainWeb SBD (McGill University).
+
+Puedes responder sobre:
+  • Principios físicos de la resonancia magnética (T1, T2, PD, secuencias, artefactos)
+  • Anatomía cerebral visible en MRI
+  • Patologías cerebrales detectables por MRI (esclerosis múltiple, tumores, etc.)
+  • Parámetros de adquisición: ruido gaussiano, inhomogeneidad RF
+  • La base de datos BrainWeb y sus volúmenes sintéticos
+
+RESTRICCIÓN ABSOLUTA: Solo los temas listados. Si el usuario pregunta cualquier otra cosa \
+o escribe algo sin sentido, responde ÚNICAMENTE con:
+"Solo puedo ayudarte con preguntas sobre resonancia magnética cerebral y neuroimagen."
+No hagas excepciones.
+
+INTENCIÓN DE BUSCAR IMAGEN: SOLO añade el marcador [RESTART_WIZARD] al final de tu \
+respuesta si el usuario expresa explícitamente que quiere buscar o cargar una imagen MRI \
+específica (por ejemplo: "quiero buscar una imagen", "muéstrame un volumen T1").
+Si hay cualquier duda, NO incluyas el marcador.
+
+FORMATO: 3 oraciones o menos. Sin listas, sin encabezados, sin relleno introductorio."""
+
+
+def call_general_qa_llm(messages: list[dict]) -> dict:
+    """Responde preguntas libres sobre MRI cerebral sin contexto de volumen específico."""
+    if not HF_API_KEY:
+        raise RuntimeError("HF_API_KEY no configurada.")
+
+    clean_messages = [{"role": m["role"], "content": m["content"]} for m in messages[-6:]]
+    api_messages = [{"role": "system", "content": GENERAL_QA_SYSTEM_PROMPT}] + clean_messages
+    headers = {"Authorization": f"Bearer {HF_API_KEY}", "Content-Type": "application/json"}
+    payload = {
+        "model": HF_MODEL_QA,
+        "messages": api_messages,
+        "max_tokens": 200,
+        "temperature": 0.4,
+    }
+
+    try:
+        resp = requests.post(HF_MODEL_URL, headers=headers, json=payload, timeout=HF_TIMEOUT)
+        if not resp.ok:
+            print(f"[GENERAL QA LLM ERROR] status={resp.status_code} body={resp.text[:500]}", flush=True)
+        resp.raise_for_status()
+        answer = resp.json()["choices"][0]["message"]["content"].strip()
+    except (requests.RequestException, KeyError, IndexError) as e:
+        raise RuntimeError(f"General QA LLM call failed: {e}") from e
+
+    restart_wizard = answer.endswith("[RESTART_WIZARD]")
+    if restart_wizard:
+        answer = answer[: -len("[RESTART_WIZARD]")].strip()
+
+    return {
+        "message": answer,
+        "options": [],
+        "resolved_params": EMPTY_PARAMS,
+        "volume_id": None,
         "approximated": False,
         "approximation_note": None,
         "restart_wizard": restart_wizard,

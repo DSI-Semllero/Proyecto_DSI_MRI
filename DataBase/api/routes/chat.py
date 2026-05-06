@@ -1,5 +1,5 @@
 from flask import Blueprint, jsonify, request
-from services.chat_service import call_llm, call_qa_llm, HF_API_KEY
+from services.chat_service import call_llm, call_qa_llm, call_general_qa_llm, HF_API_KEY
 
 chat_bp = Blueprint("chat", __name__)
 
@@ -39,10 +39,14 @@ def chat():
         return jsonify({"error": "'messages' debe ser una lista."}), 400
 
     volume_id = body.get("volume_id") or None
+    mode = body.get("mode") or None
 
     try:
         if volume_id:
             result = call_qa_llm(messages, volume_id, resolved_params)
+        elif mode == "general_qa":
+            result = call_general_qa_llm(messages)
+            result.setdefault("restart_wizard", False)
         else:
             result = call_llm(messages, resolved_params)
             result.setdefault("restart_wizard", False)
