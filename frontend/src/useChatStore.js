@@ -158,6 +158,8 @@ export function useChatStore({ setActiveClass, setModality, setNoise, setRf, set
     const mode = chatModeRef.current;
     const isWizardDone = wizardCompleteRef.current;
     const effectiveVolumeId = (mode === "volume_qa" && isWizardDone) ? selectedId : null;
+    // En general_qa, selectedId se pasa solo como contexto (no como destino de routing)
+    const contextVolumeId = mode === "general_qa" ? (selectedId || null) : effectiveVolumeId;
     const effectiveParams = effectiveVolumeId
       ? { class: activeClass || null, modality: modality || null, noise: noise || null, rf: rf || null }
       : currentParams;
@@ -165,7 +167,7 @@ export function useChatStore({ setActiveClass, setModality, setNoise, setRf, set
     const body = {
       messages: newMessages,
       resolved_params: effectiveParams,
-      ...(effectiveVolumeId && { volume_id: effectiveVolumeId }),
+      ...(contextVolumeId && { volume_id: contextVolumeId }),
       ...(mode === "general_qa" && { mode: "general_qa" }),
     };
 

@@ -457,10 +457,10 @@ export default function MainViewer() {
             background: "#0d0d0d",
           }}
         >
-          {/* ── Controles (arriba, flex: 1) ───────────────────── */}
+          {/* ── Controles (arriba, flex mayor para evitar scroll) ── */}
           <div
             style={{
-              flex: 1,
+              flex: "0 0 58%",
               minHeight: 0,
               display: "flex",
               flexDirection: "column",
@@ -521,12 +521,12 @@ export default function MainViewer() {
             </div>
           </div>
 
-          {/* ── Chat (abajo, flex: 1) ───────────────────────────── */}
+          {/* ── Chat (abajo, toma el resto) ─────────────────────── */}
           <div
             className="sidebar-chat-slot"
             style={{
               flex: 1,
-              minHeight: 0,
+              minHeight: 220,
               minWidth: 0,
               padding: "12px 12px 8px",
               display: "flex",
