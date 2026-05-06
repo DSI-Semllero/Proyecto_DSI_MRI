@@ -494,3 +494,89 @@ def test_general_qa_restart_wizard_still_works_when_no_intent(monkeypatch):
     assert result["restart_wizard"] is True
     assert "[RESTART_WIZARD]" not in result["message"]
     assert result["volume_id"] is None
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Tests: gaps identificados en auditoría de cobertura
+# ─────────────────────────────────────────────────────────────────────────────
+
+def test_call_qa_llm_runtime_error_on_network_failure(monkeypatch):
+    """call_qa_llm relanza RuntimeError cuando la red falla."""
+    import requests as _req
+    monkeypatch.setattr("services.chat_service.HF_API_KEY", "fake-key")
+    monkeypatch.setattr("services.chat_service.requests.post",
+                        lambda *a, **kw: (_ for _ in ()).throw(_req.exceptions.ConnectionError("timeout")))
+    from services.chat_service import call_qa_llm
+    with pytest.raises(RuntimeError):
+        call_qa_llm(
+            [{"role": "user", "content": "¿qué modalidad es?"}],
+            "ms_t2_pn3_rf20",
+            {"class": "ms", "modality": "T2", "noise": "3", "rf": "20"},
+        )
+
+
+def test_general_qa_volume_resolved_never_sets_restart_wizard(monkeypatch):
+    """G7: cuando se resuelve un volumen, restart_wizard es siempre False."""
+    import services.index_service as idx
+    monkeypatch.setattr(idx, "load_all_volumes", _fake_volumes)
+    monkeypatch.setattr("services.chat_service.HF_API_KEY", "fake-key")
+    # Incluso si el LLM conversacional emitiera [RESTART_WIZARD], debe ignorarse
+    intent_json = '{"intent_view": true, "params": {"class": "normal", "modality": "T1", "noise": "0", "rf": "0"}}'
+    fake_post, _ = _make_two_call_mock(intent_json, "ignored [RESTART_WIZARD]")
+    monkeypatch.setattr("services.chat_service.requests.post", fake_post)
+    from services.chat_service import call_general_qa_llm
+    result = call_general_qa_llm([{"role": "user", "content": "dame un cerebro normal"}])
+    assert result["volume_id"] == "normal_t1_pn0_rf0"
+    assert result["restart_wizard"] is False
+
+
+def test_general_qa_intent_true_but_no_candidate_returns_no_volume_id(monkeypatch):
+    """G3: intent=true pero catálogo vacío → volume_id=None, missing_keys no vacío."""
+    import services.index_service as idx
+    monkeypatch.setattr(idx, "load_all_volumes", lambda: [])  # catálogo vacío
+    monkeypatch.setattr("services.chat_service.HF_API_KEY", "fake-key")
+    intent_json = '{"intent_view": true, "params": {"class": "ms", "modality": "T2", "noise": null, "rf": null}}'
+    fake_post, _ = _make_two_call_mock(intent_json, "Necesito más información.")
+    monkeypatch.setattr("services.chat_service.requests.post", fake_post)
+    from services.chat_service import call_general_qa_llm
+    result = call_general_qa_llm([{"role": "user", "content": "quiero ver una imagen de MS"}])
+    assert result["volume_id"] is None
+    assert result["restart_wizard"] is False
+
+
+def test_intent_extraction_invalid_json_is_silent(monkeypatch):
+    """IE2: JSON malformado en la 1ª llamada → fallo silencioso (False, EMPTY_PARAMS)."""
+    monkeypatch.setattr("services.chat_service.HF_API_KEY", "fake-key")
+    call_count = [0]
+
+    class FakeResp:
+        ok = True; status_code = 200; text = "ok"
+        def raise_for_status(self): pass
+        def json(self):
+            call_count[0] += 1
+            if call_count[0] == 1:
+                return {"choices": [{"message": {"content": "esto no es json {"}}]}
+            return {"choices": [{"message": {"content": "Respuesta MRI."}}]}
+
+    monkeypatch.setattr("services.chat_service.requests.post", lambda *a, **kw: FakeResp())
+    from services.chat_service import call_general_qa_llm
+    result = call_general_qa_llm([{"role": "user", "content": "¿qué es T1?"}])
+    assert result["volume_id"] is None
+    assert result["restart_wizard"] is False
+
+
+def test_intent_extraction_invalid_param_values_are_nullified(monkeypatch):
+    """IE4: parámetros fuera de VALID_PARAMS en JSON de intención → nullificados."""
+    import services.index_service as idx
+    monkeypatch.setattr(idx, "load_all_volumes", _fake_volumes)
+    monkeypatch.setattr("services.chat_service.HF_API_KEY", "fake-key")
+    # LLM retorna clase inválida y modality válida
+    intent_json = '{"intent_view": true, "params": {"class": "tumor", "modality": "T1", "noise": null, "rf": null}}'
+    fake_post, _ = _make_two_call_mock(intent_json, "")
+    monkeypatch.setattr("services.chat_service.requests.post", fake_post)
+    from services.chat_service import call_general_qa_llm
+    result = call_general_qa_llm([{"role": "user", "content": "muéstrame un tumor cerebral"}])
+    # class="tumor" es inválido → se nulifíca → default "normal"
+    assert result["volume_id"] is not None
+    assert result["resolved_params"]["class"] == "normal"  # default aplicado
+    assert result["resolved_params"]["modality"] == "T1"   # válido, se preserva
