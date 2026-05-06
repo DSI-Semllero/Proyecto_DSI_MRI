@@ -425,15 +425,13 @@ def test_intent_extraction_failure_is_silent(monkeypatch):
 # ─────────────────────────────────────────────────────────────────────────────
 
 def test_general_qa_intent_resolves_volume(monkeypatch):
-    """Cuando el LLM detecta intención y el volumen existe, retorna volume_id."""
+    """Cuando el LLM detecta intención y el volumen existe, retorna volume_id y mensaje determinístico."""
     import services.index_service as idx
     monkeypatch.setattr(idx, "load_all_volumes", _fake_volumes)
     monkeypatch.setattr("services.chat_service.HF_API_KEY", "fake-key")
     intent_json = '{"intent_view": true, "params": {"class": "ms", "modality": "T2", "noise": null, "rf": null}}'
-    fake_post, _ = _make_two_call_mock(
-        intent_json,
-        "La imagen de Esclerosis Múltiple en T2 ya está cargada en el visor.",
-    )
+    # Solo 1 llamada LLM (extracción): cuando se resuelve volumen no hay 2ª llamada
+    fake_post, calls = _make_two_call_mock(intent_json, "")
     monkeypatch.setattr("services.chat_service.requests.post", fake_post)
     from services.chat_service import call_general_qa_llm
     result = call_general_qa_llm([{"role": "user", "content": "muéstrame una imagen de esclerosis en T2"}])
@@ -442,6 +440,8 @@ def test_general_qa_intent_resolves_volume(monkeypatch):
     assert result["resolved_params"]["class"] == "ms"
     assert result["resolved_params"]["modality"] == "T2"
     assert result["approximated"] is True  # defaults aplicados para noise/rf
+    assert len(calls) == 1  # solo 1 llamada LLM
+    assert "ms_t2_pn0_rf0" in result["message"]  # mensaje determinístico incluye el ID
 
 
 def test_general_qa_no_intent_returns_no_volume_id(monkeypatch):
@@ -458,17 +458,14 @@ def test_general_qa_no_intent_returns_no_volume_id(monkeypatch):
 
 
 def test_general_qa_superlative_most_sick_resolves_ms_high_noise(monkeypatch):
-    """'imagen más enferma' → class=ms, noise=9, rf=40 según criterio de superlativo."""
+    """'imagen más enferma' → class=ms, noise=9, rf=40. Mensaje determinístico sin 2ª llamada LLM."""
     import services.index_service as idx
     monkeypatch.setattr(idx, "load_all_volumes", lambda: [
         {"volume_id": "ms_t1_pn9_rf40", "class": "ms", "modality": "T1", "noise": "9", "rf": "40"},
     ])
     monkeypatch.setattr("services.chat_service.HF_API_KEY", "fake-key")
     intent_json = '{"intent_view": true, "params": {"class": "ms", "modality": null, "noise": "9", "rf": "40"}}'
-    fake_post, _ = _make_two_call_mock(
-        intent_json,
-        "La imagen con máxima patología de esclerosis ya está cargada.",
-    )
+    fake_post, calls = _make_two_call_mock(intent_json, "")
     monkeypatch.setattr("services.chat_service.requests.post", fake_post)
     from services.chat_service import call_general_qa_llm
     result = call_general_qa_llm(
@@ -479,6 +476,8 @@ def test_general_qa_superlative_most_sick_resolves_ms_high_noise(monkeypatch):
     assert result["resolved_params"]["noise"] == "9"
     assert result["resolved_params"]["rf"] == "40"
     assert result["restart_wizard"] is False
+    assert len(calls) == 1  # solo 1 llamada LLM
+    assert "ms_t1_pn9_rf40" in result["message"]
 
 
 def test_general_qa_restart_wizard_still_works_when_no_intent(monkeypatch):

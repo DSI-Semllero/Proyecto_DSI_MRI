@@ -667,16 +667,30 @@ def call_general_qa_llm(messages: list[dict], volume_id: str | None = None) -> d
             f"  (Imagen sintética de BrainWeb — no es de un paciente real.)\n"
         )
 
-    # ── 3. Instrucción adicional según resultado ──────────────────────────────
-    extra_instruction = ""
+    # ── 3. Si se resolvió un volumen: mensaje determinístico, sin LLM ────────
     if resolved_vid:
-        note_txt = f" ({approx_note})" if approx_note else ""
-        extra_instruction = (
-            f"\nACCIÓN: Se cargó el volumen {resolved_vid}{note_txt} en el visor. "
-            f"Confirma al usuario que la imagen ya está disponible y descríbela brevemente "
-            f"(qué contraste muestra, qué se puede observar). NO uses [RESTART_WIZARD]."
+        p = final_params
+        class_label    = _CLASS_LABELS.get(p.get("class", ""), p.get("class", "?"))
+        modality_label = _MODALITY_DESC.get(p.get("modality", ""), p.get("modality", "?"))
+        note_suffix = f" {approx_note}" if approx_note else ""
+        answer = (
+            f"Listo, se cargó la imagen {resolved_vid}.{note_suffix} "
+            f"Es un volumen de {class_label} en {modality_label}, "
+            f"con ruido gaussiano {p.get('noise', '?')}% e inhomogeneidad RF {p.get('rf', '?')}%."
         )
-    elif intent_view and missing_keys:
+        return {
+            "message": answer,
+            "options": [],
+            "resolved_params": final_params,
+            "volume_id": resolved_vid,
+            "approximated": was_approx,
+            "approximation_note": approx_note,
+            "restart_wizard": False,
+        }
+
+    # ── 4. Sin volumen resuelto: instrucción adicional + LLM conversacional ──
+    extra_instruction = ""
+    if intent_view and missing_keys:
         _missing_names = {
             "class":    "tipo de cerebro (normal o esclerosis múltiple)",
             "modality": "modalidad (T1, T2 o PD)",
@@ -693,7 +707,6 @@ def call_general_qa_llm(messages: list[dict], volume_id: str | None = None) -> d
         volume_context=volume_context + extra_instruction
     )
 
-    # ── 4. LLM conversacional ─────────────────────────────────────────────────
     clean_messages = [{"role": m["role"], "content": m["content"]} for m in messages[-6:]]
     api_messages = [{"role": "system", "content": system}] + clean_messages
     headers = {"Authorization": f"Bearer {HF_API_KEY}", "Content-Type": "application/json"}
@@ -713,19 +726,16 @@ def call_general_qa_llm(messages: list[dict], volume_id: str | None = None) -> d
     except (requests.RequestException, KeyError, IndexError) as e:
         raise RuntimeError(f"General QA LLM call failed: {e}") from e
 
-    # [RESTART_WIZARD] solo aplica si NO se resolvió un volumen
-    restart_wizard = False
-    if not resolved_vid:
-        restart_wizard = answer.endswith("[RESTART_WIZARD]")
-        if restart_wizard:
-            answer = answer[: -len("[RESTART_WIZARD]")].strip()
+    restart_wizard = answer.endswith("[RESTART_WIZARD]")
+    if restart_wizard:
+        answer = answer[: -len("[RESTART_WIZARD]")].strip()
 
     return {
         "message": answer,
         "options": [],
-        "resolved_params": final_params if resolved_vid else dict(EMPTY_PARAMS),
-        "volume_id": resolved_vid,
-        "approximated": was_approx,
-        "approximation_note": approx_note,
+        "resolved_params": dict(EMPTY_PARAMS),
+        "volume_id": None,
+        "approximated": False,
+        "approximation_note": None,
         "restart_wizard": restart_wizard,
     }
