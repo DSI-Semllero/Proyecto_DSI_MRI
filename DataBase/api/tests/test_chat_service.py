@@ -267,9 +267,231 @@ def test_call_general_qa_llm_runtime_error_on_bad_response(monkeypatch):
     """Una excepción de red en call_general_qa_llm se relanza como RuntimeError."""
     import requests as _requests
     monkeypatch.setattr("services.chat_service.HF_API_KEY", "fake-key")
-    def raise_connection_error(*a, **kw):
+    call_count = [0]
+    def raise_on_second(*a, **kw):
+        call_count[0] += 1
+        if call_count[0] == 1:
+            # primera llamada (extracción): fallo silencioso
+            raise _requests.exceptions.ConnectionError("timeout")
         raise _requests.exceptions.ConnectionError("timeout")
-    monkeypatch.setattr("services.chat_service.requests.post", raise_connection_error)
+    monkeypatch.setattr("services.chat_service.requests.post", raise_on_second)
     from services.chat_service import call_general_qa_llm
     with pytest.raises(RuntimeError):
         call_general_qa_llm([{"role": "user", "content": "test"}])
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Tests: _resolve_volume_from_intent
+# ─────────────────────────────────────────────────────────────────────────────
+
+def _fake_volumes():
+    return [
+        {"volume_id": "normal_t1_pn0_rf0",  "class": "normal", "modality": "T1", "noise": "0", "rf": "0"},
+        {"volume_id": "normal_t2_pn0_rf0",  "class": "normal", "modality": "T2", "noise": "0", "rf": "0"},
+        {"volume_id": "ms_t1_pn0_rf0",      "class": "ms",     "modality": "T1", "noise": "0", "rf": "0"},
+        {"volume_id": "ms_t2_pn0_rf0",      "class": "ms",     "modality": "T2", "noise": "0", "rf": "0"},
+        {"volume_id": "ms_t1_pn9_rf40",     "class": "ms",     "modality": "T1", "noise": "9", "rf": "40"},
+        {"volume_id": "ms_t2_pn3_rf20",     "class": "ms",     "modality": "T2", "noise": "3", "rf": "20"},
+    ]
+
+
+def test_resolve_volume_full_params_exact_match(monkeypatch):
+    """Con 4 parámetros completos y válidos, retorna el volume_id exacto."""
+    import services.index_service as idx
+    monkeypatch.setattr(idx, "load_all_volumes", _fake_volumes)
+    from services.chat_service import _resolve_volume_from_intent, EMPTY_PARAMS
+    vid, params, was_approx, note, missing = _resolve_volume_from_intent(
+        {"class": "ms", "modality": "T2", "noise": "3", "rf": "20"},
+        dict(EMPTY_PARAMS),
+    )
+    assert vid == "ms_t2_pn3_rf20"
+    assert missing == []
+
+
+def test_resolve_volume_applies_defaults_for_missing_noise_rf(monkeypatch):
+    """Noise y rf nulos → se aplican defaults, was_approx=True."""
+    import services.index_service as idx
+    monkeypatch.setattr(idx, "load_all_volumes", _fake_volumes)
+    from services.chat_service import _resolve_volume_from_intent, EMPTY_PARAMS
+    vid, params, was_approx, note, missing = _resolve_volume_from_intent(
+        {"class": "ms", "modality": "T1", "noise": None, "rf": None},
+        dict(EMPTY_PARAMS),
+    )
+    assert vid == "ms_t1_pn0_rf0"
+    assert was_approx is True
+    assert note is not None
+    assert missing == []
+
+
+def test_resolve_volume_all_defaults_when_no_params(monkeypatch):
+    """Sin ningún parámetro → se usan todos los defaults → normal_t1_pn0_rf0."""
+    import services.index_service as idx
+    monkeypatch.setattr(idx, "load_all_volumes", _fake_volumes)
+    from services.chat_service import _resolve_volume_from_intent, EMPTY_PARAMS
+    vid, params, was_approx, note, missing = _resolve_volume_from_intent(
+        dict(EMPTY_PARAMS), dict(EMPTY_PARAMS),
+    )
+    assert vid == "normal_t1_pn0_rf0"
+    assert was_approx is True
+    assert missing == []
+
+
+def test_resolve_volume_fallback_cascade_when_exact_not_found(monkeypatch):
+    """Si el volumen exacto no existe, el fallback encuentra el más cercano."""
+    import services.index_service as idx
+    # Catálogo sin ms_t2_pn7_rf20 pero con ms_t2_pn0_rf0
+    monkeypatch.setattr(idx, "load_all_volumes", lambda: [
+        {"volume_id": "ms_t2_pn0_rf0", "class": "ms", "modality": "T2", "noise": "0", "rf": "0"},
+    ])
+    from services.chat_service import _resolve_volume_from_intent, EMPTY_PARAMS
+    vid, params, was_approx, note, missing = _resolve_volume_from_intent(
+        {"class": "ms", "modality": "T2", "noise": "7", "rf": "20"},
+        dict(EMPTY_PARAMS),
+    )
+    assert vid == "ms_t2_pn0_rf0"
+    assert was_approx is True
+    assert missing == []
+
+
+def test_resolve_volume_history_params_merged_with_llm(monkeypatch):
+    """Los params del historial y del LLM se fusionan, el LLM tiene prioridad."""
+    import services.index_service as idx
+    monkeypatch.setattr(idx, "load_all_volumes", _fake_volumes)
+    from services.chat_service import _resolve_volume_from_intent
+    # historial dice class=normal, LLM dice class=ms → ms gana
+    vid, params, *_ = _resolve_volume_from_intent(
+        {"class": "ms", "modality": "T2", "noise": "0", "rf": "0"},
+        {"class": "normal", "modality": None, "noise": None, "rf": None},
+    )
+    assert vid == "ms_t2_pn0_rf0"
+    assert params["class"] == "ms"
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Tests: _call_intent_extraction_llm
+# ─────────────────────────────────────────────────────────────────────────────
+
+def _make_two_call_mock(intent_json: str, answer_text: str):
+    """Mock que retorna intent_json en la 1ª llamada y answer_text en la 2ª."""
+    calls = []
+
+    class FakeResp:
+        ok = True
+        status_code = 200
+        text = "ok"
+
+        def __init__(self, content):
+            self._content = content
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"choices": [{"message": {"content": self._content}}]}
+
+    def fake_post(*args, **kwargs):
+        calls.append(True)
+        return FakeResp(intent_json if len(calls) == 1 else answer_text)
+
+    return fake_post, calls
+
+
+def test_intent_extraction_failure_is_silent(monkeypatch):
+    """Si la 1ª llamada LLM falla, retorna (False, EMPTY_PARAMS) sin excepción."""
+    import requests as _req
+    monkeypatch.setattr("services.chat_service.HF_API_KEY", "fake-key")
+    call_count = [0]
+
+    class FakeOkResp:
+        ok = True; status_code = 200; text = "ok"
+        def raise_for_status(self): pass
+        def json(self): return {"choices": [{"message": {"content": "Respuesta MRI."}}]}
+
+    def conditional(*a, **kw):
+        call_count[0] += 1
+        if call_count[0] == 1:
+            raise _req.exceptions.ConnectionError("timeout")
+        return FakeOkResp()
+
+    monkeypatch.setattr("services.chat_service.requests.post", conditional)
+    from services.chat_service import call_general_qa_llm
+    result = call_general_qa_llm([{"role": "user", "content": "¿qué es T2?"}])
+    assert result["volume_id"] is None
+    assert result["restart_wizard"] is False
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Tests: call_general_qa_llm con resolución de volumen
+# ─────────────────────────────────────────────────────────────────────────────
+
+def test_general_qa_intent_resolves_volume(monkeypatch):
+    """Cuando el LLM detecta intención y el volumen existe, retorna volume_id."""
+    import services.index_service as idx
+    monkeypatch.setattr(idx, "load_all_volumes", _fake_volumes)
+    monkeypatch.setattr("services.chat_service.HF_API_KEY", "fake-key")
+    intent_json = '{"intent_view": true, "params": {"class": "ms", "modality": "T2", "noise": null, "rf": null}}'
+    fake_post, _ = _make_two_call_mock(
+        intent_json,
+        "La imagen de Esclerosis Múltiple en T2 ya está cargada en el visor.",
+    )
+    monkeypatch.setattr("services.chat_service.requests.post", fake_post)
+    from services.chat_service import call_general_qa_llm
+    result = call_general_qa_llm([{"role": "user", "content": "muéstrame una imagen de esclerosis en T2"}])
+    assert result["volume_id"] == "ms_t2_pn0_rf0"
+    assert result["restart_wizard"] is False
+    assert result["resolved_params"]["class"] == "ms"
+    assert result["resolved_params"]["modality"] == "T2"
+    assert result["approximated"] is True  # defaults aplicados para noise/rf
+
+
+def test_general_qa_no_intent_returns_no_volume_id(monkeypatch):
+    """Sin intención de ver imagen, volume_id es None y no hay regresión."""
+    monkeypatch.setattr("services.chat_service.HF_API_KEY", "fake-key")
+    intent_json = '{"intent_view": false, "params": {"class": null, "modality": null, "noise": null, "rf": null}}'
+    fake_post, _ = _make_two_call_mock(intent_json, "El T2 resalta el líquido cefalorraquídeo.")
+    monkeypatch.setattr("services.chat_service.requests.post", fake_post)
+    from services.chat_service import call_general_qa_llm
+    result = call_general_qa_llm([{"role": "user", "content": "¿qué es T2?"}])
+    assert result["volume_id"] is None
+    assert result["restart_wizard"] is False
+    assert isinstance(result["message"], str)
+
+
+def test_general_qa_superlative_most_sick_resolves_ms_high_noise(monkeypatch):
+    """'imagen más enferma' → class=ms, noise=9, rf=40 según criterio de superlativo."""
+    import services.index_service as idx
+    monkeypatch.setattr(idx, "load_all_volumes", lambda: [
+        {"volume_id": "ms_t1_pn9_rf40", "class": "ms", "modality": "T1", "noise": "9", "rf": "40"},
+    ])
+    monkeypatch.setattr("services.chat_service.HF_API_KEY", "fake-key")
+    intent_json = '{"intent_view": true, "params": {"class": "ms", "modality": null, "noise": "9", "rf": "40"}}'
+    fake_post, _ = _make_two_call_mock(
+        intent_json,
+        "La imagen con máxima patología de esclerosis ya está cargada.",
+    )
+    monkeypatch.setattr("services.chat_service.requests.post", fake_post)
+    from services.chat_service import call_general_qa_llm
+    result = call_general_qa_llm(
+        [{"role": "user", "content": "¿cuál es la imagen más enferma de esclerosis que tienes?"}]
+    )
+    assert result["volume_id"] == "ms_t1_pn9_rf40"
+    assert result["resolved_params"]["class"] == "ms"
+    assert result["resolved_params"]["noise"] == "9"
+    assert result["resolved_params"]["rf"] == "40"
+    assert result["restart_wizard"] is False
+
+
+def test_general_qa_restart_wizard_still_works_when_no_intent(monkeypatch):
+    """[RESTART_WIZARD] sigue funcionando cuando no hay intención de ver imagen."""
+    monkeypatch.setattr("services.chat_service.HF_API_KEY", "fake-key")
+    intent_json = '{"intent_view": false, "params": {"class": null, "modality": null, "noise": null, "rf": null}}'
+    fake_post, _ = _make_two_call_mock(
+        intent_json,
+        "Vamos a buscar una imagen para ti. [RESTART_WIZARD]",
+    )
+    monkeypatch.setattr("services.chat_service.requests.post", fake_post)
+    from services.chat_service import call_general_qa_llm
+    result = call_general_qa_llm([{"role": "user", "content": "quiero ver una imagen"}])
+    assert result["restart_wizard"] is True
+    assert "[RESTART_WIZARD]" not in result["message"]
+    assert result["volume_id"] is None

@@ -473,33 +473,227 @@ o escribe algo sin sentido, responde ÚNICAMENTE con:
 "Solo puedo ayudarte con preguntas sobre resonancia magnética cerebral y neuroimagen."
 No hagas excepciones.
 
-INTENCIÓN DE BUSCAR IMAGEN: SOLO añade el marcador [RESTART_WIZARD] al final de tu \
-respuesta si el usuario expresa explícitamente que quiere buscar o cargar una imagen MRI \
-específica (por ejemplo: "quiero buscar una imagen", "muéstrame un volumen T1").
-Si hay cualquier duda, NO incluyas el marcador.
+INTENCIÓN DE BUSCAR IMAGEN: Si en este system prompt hay una instrucción ACCIÓN o DATOS_FALTANTES, \
+sigue esa instrucción y NO uses [RESTART_WIZARD]. Solo añade [RESTART_WIZARD] al final si el usuario \
+expresa explícitamente que quiere buscar o cargar una imagen Y no hay instrucción previa que lo gestione.
 
 FORMATO: 3 oraciones o menos. Sin listas, sin encabezados, sin relleno introductorio."""
 
 
+# ── Defaults para resolución de volumen desde texto libre ──────────────────
+_DEFAULTS = {"class": "normal", "modality": "T1", "noise": "0", "rf": "0"}
+
+INTENT_EXTRACTION_PROMPT = """Eres un extractor de intención y parámetros para una plataforma de MRI cerebral.
+
+Analiza el historial de mensajes y determina:
+1. Si el usuario quiere VER/CARGAR/MOSTRAR/BUSCAR/EXPLORAR una imagen MRI concreta (intent_view = true/false).
+2. Qué parámetros se pueden inferir de TODO el historial.
+
+Parámetros posibles:
+- class: "normal" (sano, sin lesiones, healthy) | "ms" (esclerosis múltiple, EM, MS, enfermo, lesiones, patológico)
+- modality: "T1" | "T2" | "PD" (densidad de protones, proton density)
+- noise: "0"|"1"|"3"|"5"|"7"|"9"  (nivel de ruido gaussiano en %)
+- rf: "0"|"20"|"40"  (inhomogeneidad RF en %)
+
+CRITERIOS DE SUPERLATIVO (aplica cuando el usuario usa comparativos o superlativos):
+- "más enferma", "mayor patología", "peor caso", "más lesiones" → class="ms", noise="9", rf="40"
+- "más limpia", "mejor calidad", "sin artefactos", "más pura" → class="normal", noise="0", rf="0"
+- "más ruidosa", "mayor ruido" → noise="9"
+- "sin ruido", "menos ruido", "ruido mínimo" → noise="0"
+- "sin inhomogeneidad", "sin RF" → rf="0"
+
+intent_view=true SOLO si el usuario quiere VER una imagen (verbos: ver, mostrar, cargar, buscar, explorar, dame, muéstrame).
+Preguntas conceptuales ("¿cómo se ve?", "¿qué es?", "¿por qué?") → intent_view=false.
+
+Responde ÚNICAMENTE con este JSON exacto (sin texto fuera):
+{"intent_view": true, "params": {"class": null, "modality": null, "noise": null, "rf": null}}"""
+
+
+def _call_intent_extraction_llm(messages: list[dict]) -> tuple[bool, dict]:
+    """
+    Detecta intención de ver imagen y extrae parámetros del historial.
+    Retorna (intent_view, params). Fallo silencioso: (False, EMPTY_PARAMS).
+    """
+    clean = [{"role": m["role"], "content": m["content"]} for m in messages[-6:]]
+    api_msgs = [{"role": "system", "content": INTENT_EXTRACTION_PROMPT}] + clean
+    headers = {"Authorization": f"Bearer {HF_API_KEY}", "Content-Type": "application/json"}
+    payload = {
+        "model": HF_MODEL_QA,
+        "messages": api_msgs,
+        "max_tokens": 120,
+        "temperature": 0.1,
+    }
+    try:
+        resp = requests.post(HF_MODEL_URL, headers=headers, json=payload, timeout=HF_TIMEOUT)
+        resp.raise_for_status()
+        raw = resp.json()["choices"][0]["message"]["content"].strip()
+        parsed = _extract_json(raw)
+        intent_view = bool(parsed.get("intent_view", False))
+        params = parsed.get("params", {})
+        safe: dict = {}
+        for key in ("class", "modality", "noise", "rf"):
+            val = params.get(key)
+            safe[key] = val if val in VALID_PARAMS.get(key, []) else None
+        return intent_view, safe
+    except Exception:
+        return False, dict(EMPTY_PARAMS)
+
+
+def _resolve_volume_from_intent(
+    extracted_params: dict,
+    history_params: dict,
+) -> tuple[str | None, dict, bool, str | None, list]:
+    """
+    Resuelve el volumen más aproximado dado los parámetros extraídos.
+    Retorna (volume_id|None, final_params, was_approximated, note, missing_keys).
+    """
+    from services.index_service import load_all_volumes, filter_volumes
+
+    # Merge: historial < LLM actual
+    merged = dict(history_params)
+    for k, v in extracted_params.items():
+        if v is not None:
+            merged[k] = v
+
+    # Aproximar noise/rf fuera de rango
+    merged, was_approx, approx_note = approximate_params(merged)
+
+    # Aplicar defaults para parámetros aún nulos
+    defaults_applied: list[str] = []
+    final_params = dict(merged)
+    for key in ("class", "modality", "noise", "rf"):
+        if final_params.get(key) is None:
+            final_params[key] = _DEFAULTS[key]
+            defaults_applied.append(key)
+
+    _default_labels: dict = {
+        "class":    {"normal": "cerebro sano", "ms": "Esclerosis Múltiple"},
+        "modality": {"T1": "T1", "T2": "T2", "PD": "PD"},
+        "noise":    lambda v: f"ruido {v}%",
+        "rf":       lambda v: f"RF {v}%",
+    }
+
+    # Construir y buscar en el índice
+    candidate_id = build_volume_id(final_params)
+    all_volumes = load_all_volumes()
+    volume_ids = {v["volume_id"] for v in all_volumes}
+
+    def _build_note(extra_note: str | None = None) -> str | None:
+        parts: list[str] = []
+        if approx_note:
+            parts.append(approx_note)
+        if defaults_applied:
+            desc_parts: list[str] = []
+            for k in defaults_applied:
+                v = final_params[k]
+                label = _default_labels.get(k)
+                if callable(label):
+                    desc_parts.append(label(v))
+                elif isinstance(label, dict):
+                    desc_parts.append(label.get(v, v))
+                else:
+                    desc_parts.append(str(v))
+            parts.append(f"Se asumió {', '.join(desc_parts)} por defecto.")
+        if extra_note:
+            parts.append(extra_note)
+        return " ".join(parts) if parts else None
+
+    if candidate_id in volume_ids:
+        return candidate_id, final_params, (was_approx or bool(defaults_applied)), _build_note(), []
+
+    # Fallback en cascada: relajar noise y/o rf
+    for try_noise, try_rf in [
+        (final_params["noise"], final_params["rf"]),
+        ("0", final_params["rf"]),
+        (final_params["noise"], "0"),
+        ("0", "0"),
+    ]:
+        candidates = filter_volumes(
+            all_volumes,
+            class_filter=final_params["class"],
+            modality=final_params["modality"],
+            noise=try_noise,
+            rf=try_rf,
+        )
+        if candidates:
+            best = candidates[0]
+            best_params = {
+                "class": best["class"], "modality": best["modality"],
+                "noise": best["noise"], "rf": best["rf"],
+            }
+            note = _build_note(f"Volumen exacto no disponible; se cargó el más cercano: {best['volume_id']}.")
+            return best["volume_id"], best_params, True, note, []
+
+    # No hay candidato (no debería ocurrir con 108 volúmenes)
+    missing = [k for k, v in final_params.items() if v is None]
+    return None, merged, False, None, missing
+
+
 def call_general_qa_llm(messages: list[dict], volume_id: str | None = None) -> dict:
-    """Responde preguntas libres sobre MRI cerebral. Si se pasa volume_id, incluye su contexto."""
+    """
+    Responde preguntas libres sobre MRI cerebral.
+    Si el usuario expresa intención de ver una imagen, intenta resolver el volumen
+    más cercano disponible y lo retorna directamente sin pasar por el wizard.
+    """
     if not HF_API_KEY:
         raise RuntimeError("HF_API_KEY no configurada.")
 
+    # ── 1. Detectar intención y extraer parámetros ────────────────────────────
+    intent_view, llm_params = _call_intent_extraction_llm(messages)
+
+    resolved_vid: str | None = None
+    approx_note: str | None = None
+    was_approx = False
+    final_params = dict(EMPTY_PARAMS)
+    missing_keys: list = []
+
+    if intent_view:
+        history_params = _extract_params_from_history(messages, dict(EMPTY_PARAMS))
+        resolved_vid, final_params, was_approx, approx_note, missing_keys = \
+            _resolve_volume_from_intent(llm_params, history_params)
+
+    # ── 2. Construir contexto de volumen para el system prompt ────────────────
+    context_id = resolved_vid or volume_id
     volume_context = ""
-    if volume_id:
-        p = _params_from_volume_id(volume_id)
+    if context_id:
+        p = final_params if resolved_vid else _params_from_volume_id(context_id)
+        label = "resuelto" if resolved_vid else "actualmente cargado en el visor"
         volume_context = (
-            f"\nVolumen actualmente cargado en el visor:\n"
-            f"  - ID: {volume_id}\n"
+            f"\nVolumen {label}:\n"
+            f"  - ID: {context_id}\n"
             f"  - Clase: {_CLASS_LABELS.get(p.get('class', ''), p.get('class', '?'))}\n"
             f"  - Modalidad: {_MODALITY_DESC.get(p.get('modality', ''), p.get('modality', '?'))}\n"
             f"  - Ruido gaussiano: {p.get('noise', '?')}%  |  Inhomogeneidad RF: {p.get('rf', '?')}%\n"
             f"  (Imagen sintética de BrainWeb — no es de un paciente real.)\n"
-            f"Puedes describir esta imagen cuando el usuario pregunte por la imagen actual.\n"
         )
 
-    system = GENERAL_QA_SYSTEM_PROMPT.format(volume_context=volume_context)
+    # ── 3. Instrucción adicional según resultado ──────────────────────────────
+    extra_instruction = ""
+    if resolved_vid:
+        note_txt = f" ({approx_note})" if approx_note else ""
+        extra_instruction = (
+            f"\nACCIÓN: Se cargó el volumen {resolved_vid}{note_txt} en el visor. "
+            f"Confirma al usuario que la imagen ya está disponible y descríbela brevemente "
+            f"(qué contraste muestra, qué se puede observar). NO uses [RESTART_WIZARD]."
+        )
+    elif intent_view and missing_keys:
+        _missing_names = {
+            "class":    "tipo de cerebro (normal o esclerosis múltiple)",
+            "modality": "modalidad (T1, T2 o PD)",
+            "noise":    "nivel de ruido gaussiano",
+            "rf":       "inhomogeneidad RF",
+        }
+        missing_desc = ", ".join(_missing_names.get(k, k) for k in missing_keys)
+        extra_instruction = (
+            f"\nDATOS_FALTANTES: El usuario quiere ver una imagen pero falta: {missing_desc}. "
+            f"Pídele esa información de forma breve y directa. NO uses [RESTART_WIZARD]."
+        )
+
+    system = GENERAL_QA_SYSTEM_PROMPT.format(
+        volume_context=volume_context + extra_instruction
+    )
+
+    # ── 4. LLM conversacional ─────────────────────────────────────────────────
     clean_messages = [{"role": m["role"], "content": m["content"]} for m in messages[-6:]]
     api_messages = [{"role": "system", "content": system}] + clean_messages
     headers = {"Authorization": f"Bearer {HF_API_KEY}", "Content-Type": "application/json"}
@@ -519,16 +713,19 @@ def call_general_qa_llm(messages: list[dict], volume_id: str | None = None) -> d
     except (requests.RequestException, KeyError, IndexError) as e:
         raise RuntimeError(f"General QA LLM call failed: {e}") from e
 
-    restart_wizard = answer.endswith("[RESTART_WIZARD]")
-    if restart_wizard:
-        answer = answer[: -len("[RESTART_WIZARD]")].strip()
+    # [RESTART_WIZARD] solo aplica si NO se resolvió un volumen
+    restart_wizard = False
+    if not resolved_vid:
+        restart_wizard = answer.endswith("[RESTART_WIZARD]")
+        if restart_wizard:
+            answer = answer[: -len("[RESTART_WIZARD]")].strip()
 
     return {
         "message": answer,
         "options": [],
-        "resolved_params": EMPTY_PARAMS,
-        "volume_id": None,
-        "approximated": False,
-        "approximation_note": None,
+        "resolved_params": final_params if resolved_vid else dict(EMPTY_PARAMS),
+        "volume_id": resolved_vid,
+        "approximated": was_approx,
+        "approximation_note": approx_note,
         "restart_wizard": restart_wizard,
     }

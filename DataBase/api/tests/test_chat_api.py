@@ -272,3 +272,55 @@ def test_chat_mode_unknown_falls_back_to_wizard(client, monkeypatch):
         "mode": "invented_mode",
     })
     assert called.get("fn") == "wizard"
+
+
+# ---------------------------------------------------------------------------
+# Resolución de volumen desde general_qa
+# ---------------------------------------------------------------------------
+
+def test_chat_general_qa_returns_volume_id_when_resolved(client, monkeypatch):
+    """En modo general_qa, si el servicio resuelve un volumen, volume_id llega al cliente."""
+    monkeypatch.setattr("routes.chat.HF_API_KEY", "fake-key")
+    monkeypatch.setattr("routes.chat.call_general_qa_llm", lambda msgs, volume_id=None: {
+        "message": "La imagen de esclerosis en T2 ya está cargada en el visor.",
+        "options": [],
+        "resolved_params": {"class": "ms", "modality": "T2", "noise": "0", "rf": "0"},
+        "volume_id": "ms_t2_pn0_rf0",
+        "approximated": True,
+        "approximation_note": "Se asumió ruido 0% y RF 0% por defecto.",
+        "restart_wizard": False,
+    })
+    resp = client.post("/api/chat", json={
+        "messages": [{"role": "user", "content": "quiero ver una imagen de esclerosis en T2"}],
+        "resolved_params": {"class": None, "modality": None, "noise": None, "rf": None},
+        "mode": "general_qa",
+    })
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["volume_id"] == "ms_t2_pn0_rf0"
+    assert data["restart_wizard"] is False
+    assert data["approximated"] is True
+    assert data["approximation_note"] is not None
+    assert data["resolved_params"]["class"] == "ms"
+
+
+def test_chat_general_qa_no_restart_wizard_when_volume_resolved(client, monkeypatch):
+    """Cuando general_qa resuelve un volumen, restart_wizard siempre es False."""
+    monkeypatch.setattr("routes.chat.HF_API_KEY", "fake-key")
+    monkeypatch.setattr("routes.chat.call_general_qa_llm", lambda msgs, volume_id=None: {
+        "message": "Imagen cargada.",
+        "options": [],
+        "resolved_params": {"class": "normal", "modality": "T1", "noise": "0", "rf": "0"},
+        "volume_id": "normal_t1_pn0_rf0",
+        "approximated": False,
+        "approximation_note": None,
+        "restart_wizard": False,
+    })
+    resp = client.post("/api/chat", json={
+        "messages": [{"role": "user", "content": "muéstrame un cerebro normal en T1"}],
+        "resolved_params": {"class": None, "modality": None, "noise": None, "rf": None},
+        "mode": "general_qa",
+    })
+    data = resp.get_json()
+    assert data["restart_wizard"] is False
+    assert data["volume_id"] == "normal_t1_pn0_rf0"

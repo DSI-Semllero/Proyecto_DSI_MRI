@@ -481,3 +481,53 @@ def test_integration_general_qa_respuesta_corta_sin_crashear(client):
     assert resp.status_code == 200
     data = resp.get_json()
     assert isinstance(data["message"], str) and len(data["message"]) > 0
+
+
+# ---------------------------------------------------------------------------
+# Resolución de volumen desde general_qa (llamadas reales al LLM)
+# ---------------------------------------------------------------------------
+
+def test_integration_general_qa_resuelve_ms_t2(client):
+    """'muéstrame una imagen de esclerosis en T2' → volume_id con prefijo ms_t2_."""
+    resp = client.post("/api/chat", json={
+        "messages": [{"role": "user", "content": "muéstrame una imagen de esclerosis múltiple en T2"}],
+        "resolved_params": {"class": None, "modality": None, "noise": None, "rf": None},
+        "mode": "general_qa",
+    })
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["volume_id"] is not None, "Debería resolver un volumen ms_t2_*"
+    assert data["volume_id"].startswith("ms_t2_")
+    assert data["restart_wizard"] is False
+    assert data["resolved_params"]["class"] == "ms"
+    assert data["resolved_params"]["modality"] == "T2"
+
+
+def test_integration_general_qa_imagen_mas_enferma(client):
+    """'¿cuál es la imagen más enferma de esclerosis?' → resuelve volumen de clase ms."""
+    resp = client.post("/api/chat", json={
+        "messages": [{"role": "user",
+                      "content": "¿cuál es la imagen más enferma de esclerosis que tienes?"}],
+        "resolved_params": {"class": None, "modality": None, "noise": None, "rf": None},
+        "mode": "general_qa",
+    })
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["volume_id"] is not None, "Debería resolver un volumen ms_*"
+    assert data["volume_id"].startswith("ms_")
+    assert data["restart_wizard"] is False
+    assert data["resolved_params"]["class"] == "ms"
+
+
+def test_integration_general_qa_pregunta_conceptual_no_resuelve(client):
+    """Una pregunta conceptual no retorna volume_id."""
+    resp = client.post("/api/chat", json={
+        "messages": [{"role": "user", "content": "¿cómo se ve la esclerosis múltiple en una imagen T2?"}],
+        "resolved_params": {"class": None, "modality": None, "noise": None, "rf": None},
+        "mode": "general_qa",
+    })
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["volume_id"] is None
+    assert data["restart_wizard"] is False
+    assert isinstance(data["message"], str) and len(data["message"]) > 0
