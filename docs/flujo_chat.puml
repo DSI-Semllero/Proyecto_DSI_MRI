@@ -43,11 +43,28 @@ note right of WIZARD_ASIDE
   → _is_descriptive_message()
 end note
 
+state INTENT_CHECK <<choice>>
+note right of INTENT_CHECK
+  LLM call 1 (70B, temp 0.1):
+  ¿intent_view = true?
+  Extrae class/modality/noise/rf
+  del texto (superlativos incluidos)
+  Fallo silencioso → intent=false
+end note
+
 state GENERAL_QA {
   GENERAL_QA : Pregunta libre sobre MRI / BrainWeb
-  GENERAL_QA : LLM: Llama-3.3-70B-Instruct
-  GENERAL_QA : Si hay volumen cargado, lo describe ①
-  GENERAL_QA : Cada respuesta incluye pill\n"Volver al inicio"
+  GENERAL_QA : LLM: Llama-3.3-70B-Instruct (x2 si intent)
+  GENERAL_QA : Describe volumen cargado si existe ①
+  GENERAL_QA : Cada respuesta incluye pill "Volver al inicio"
+}
+
+state RESOLVE_VOLUME {
+  RESOLVE_VOLUME : _resolve_volume_from_intent()
+  RESOLVE_VOLUME : merge historial + LLM
+  RESOLVE_VOLUME : approximate_params()
+  RESOLVE_VOLUME : defaults: normal/T1/noise=0/rf=0
+  RESOLVE_VOLUME : fallback en cascada si no existe exacto
 }
 
 state VOLUME_QA {
@@ -84,6 +101,21 @@ WIZARD --> VOLUME_LOADED : data.volume_id recibido\n(4 parámetros resueltos)
 WIZARD --> ROUTING       : data.restart_wizard = true
 
 ' ══════════════════════════════════════
+'  FLUJO GENERAL_QA (nuevo: resolución directa)
+' ══════════════════════════════════════
+
+GENERAL_QA --> INTENT_CHECK : texto libre del usuario\n(LLM call 1 — extracción)
+
+INTENT_CHECK --> RESOLVE_VOLUME : [intent_view = true]
+INTENT_CHECK --> GENERAL_QA     : [intent_view = false]\nrespuesta conversacional\n+ pill "Volver al inicio"
+
+RESOLVE_VOLUME --> VOLUME_LOADED : volume_id resuelto ②\n(LLM call 2 confirma y describe)
+RESOLVE_VOLUME --> GENERAL_QA    : [parámetros insuficientes]\npide datos faltantes\n(no usa [RESTART_WIZARD])
+
+GENERAL_QA --> ROUTING     : pill "Volver al inicio"
+GENERAL_QA --> ROUTING     : data.restart_wizard = true\n(fallback: usuario pide\nbuscar imagen sin intent claro)
+
+' ══════════════════════════════════════
 '  FLUJO VOLUME_LOADED → VOLUME_QA
 ' ══════════════════════════════════════
 
@@ -95,15 +127,7 @@ VOLUME_QA --> ROUTING    : data.restart_wizard = true\n(usuario pide otro volume
 VOLUME_QA --> ROUTING    : pill "Ver otro volumen"
 
 ' ══════════════════════════════════════
-'  FLUJO GENERAL_QA
-' ══════════════════════════════════════
-
-GENERAL_QA --> GENERAL_QA  : respuesta normal\n+ pill "Volver al inicio"
-GENERAL_QA --> ROUTING     : pill "Volver al inicio"
-GENERAL_QA --> ROUTING     : data.restart_wizard = true\n(usuario pide buscar imagen)
-
-' ══════════════════════════════════════
-'  ERRORES (cualquier modo)
+'  ERRORES
 ' ══════════════════════════════════════
 
 note bottom of WIZARD
@@ -113,9 +137,11 @@ note bottom of WIZARD
 end note
 
 note bottom of GENERAL_QA
-  RuntimeError del LLM
+  RuntimeError del LLM (call 2)
   → HTTP 503 → mensaje de error
-  en el chat (el modo no cambia)
+  (el estado no cambia)
+  Fallo en call 1 → silencioso,
+  continúa sin intent_view
 end note
 
 ' ══════════════════════════════════════
@@ -129,6 +155,13 @@ note as N1
 end note
 
 note as N2
+  ② Superlativos reconocidos por el LLM:
+     "más enferma" → class=ms, noise=9, rf=40
+     "más limpia"  → class=normal, noise=0, rf=0
+     "más ruidosa" → noise=9
+end note
+
+note as N3
   inflightRef = true durante fetch
   → selectOption / sendMessage bloqueados
   hasta recibir respuesta del backend
