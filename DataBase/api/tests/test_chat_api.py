@@ -128,7 +128,7 @@ def test_chat_general_qa_mode_routes_to_general_qa_llm(client, monkeypatch):
     """Con mode='general_qa', la ruta llama a call_general_qa_llm, no a call_llm."""
     monkeypatch.setattr("routes.chat.HF_API_KEY", "fake-key")
     called = {}
-    def fake_general_qa(messages):
+    def fake_general_qa(messages, volume_id=None):
         called["fn"] = "general_qa"
         return {
             "message": "El T2 resalta el líquido cefalorraquídeo.",
@@ -153,10 +153,13 @@ def test_chat_general_qa_mode_routes_to_general_qa_llm(client, monkeypatch):
     assert called.get("fn") == "general_qa"
 
 
+
+
+
 def test_chat_general_qa_response_structure(client, monkeypatch):
     """La respuesta en modo general_qa tiene los campos esperados."""
     monkeypatch.setattr("routes.chat.HF_API_KEY", "fake-key")
-    monkeypatch.setattr("routes.chat.call_general_qa_llm", lambda msgs: {
+    monkeypatch.setattr("routes.chat.call_general_qa_llm", lambda msgs, volume_id=None: {
         "message": "El T2 resalta el líquido cefalorraquídeo.",
         "options": [],
         "resolved_params": {"class": None, "modality": None, "noise": None, "rf": None},
@@ -181,7 +184,7 @@ def test_chat_general_qa_response_structure(client, monkeypatch):
 def test_chat_general_qa_restart_wizard_true_propagates(client, monkeypatch):
     """restart_wizard=True del servicio se propaga al cliente en modo general_qa."""
     monkeypatch.setattr("routes.chat.HF_API_KEY", "fake-key")
-    monkeypatch.setattr("routes.chat.call_general_qa_llm", lambda msgs: {
+    monkeypatch.setattr("routes.chat.call_general_qa_llm", lambda msgs, volume_id=None: {
         "message": "Claro, vamos a buscar una imagen.",
         "options": [],
         "resolved_params": {"class": None, "modality": None, "noise": None, "rf": None},
@@ -204,7 +207,7 @@ def test_chat_general_qa_runtime_error_returns_503(client, monkeypatch):
     """Un RuntimeError en call_general_qa_llm devuelve 503."""
     monkeypatch.setattr("routes.chat.HF_API_KEY", "fake-key")
     monkeypatch.setattr("routes.chat.call_general_qa_llm",
-                        lambda msgs: (_ for _ in ()).throw(RuntimeError("timeout")))
+                        lambda msgs, volume_id=None: (_ for _ in ()).throw(RuntimeError("timeout")))
     resp = client.post("/api/chat", json={
         "messages": [{"role": "user", "content": "¿qué es T2?"}],
         "resolved_params": {"class": None, "modality": None, "noise": None, "rf": None},
@@ -214,25 +217,41 @@ def test_chat_general_qa_runtime_error_returns_503(client, monkeypatch):
     assert "error" in resp.get_json()
 
 
-def test_chat_volume_id_takes_priority_over_mode(client, monkeypatch):
-    """Si se envían volume_id y mode a la vez, volume_id tiene prioridad (QA de volumen)."""
+def test_chat_general_qa_mode_takes_priority_over_volume_id(client, monkeypatch):
+    """mode='general_qa' tiene prioridad sobre volume_id: usa general_qa con volume_id como contexto."""
     monkeypatch.setattr("routes.chat.HF_API_KEY", "fake-key")
     called = {}
-    monkeypatch.setattr("routes.chat.call_qa_llm", lambda msgs, vid, params: (
-        called.update({"fn": "qa_llm"}) or {
-            "message": "respuesta", "options": [], "resolved_params": {},
-            "volume_id": "ms_t2_pn3_rf20", "approximated": False,
-            "approximation_note": None, "restart_wizard": False,
-        }
-    ))
-    monkeypatch.setattr("routes.chat.call_general_qa_llm", lambda msgs: (
-        called.update({"fn": "general_qa"}) or {}
-    ))
+    def fake_general_qa(messages, volume_id=None):
+        called.update({"fn": "general_qa", "vid": volume_id})
+        return {"message": "resp", "options": [], "resolved_params": {}, "volume_id": None,
+                "approximated": False, "approximation_note": None, "restart_wizard": False}
+    monkeypatch.setattr("routes.chat.call_general_qa_llm", fake_general_qa)
+    monkeypatch.setattr("routes.chat.call_qa_llm", lambda *a, **kw: called.update({"fn": "qa_llm"}) or {})
     client.post("/api/chat", json={
         "messages": [],
         "resolved_params": {"class": "ms", "modality": "T2", "noise": "3", "rf": "20"},
         "volume_id": "ms_t2_pn3_rf20",
         "mode": "general_qa",
+    })
+    assert called.get("fn") == "general_qa"
+    assert called.get("vid") == "ms_t2_pn3_rf20"  # volume_id llega como contexto
+
+
+def test_chat_volume_id_without_mode_routes_to_qa_llm(client, monkeypatch):
+    """Sin mode, volume_id sigue enrutando a call_qa_llm como antes."""
+    monkeypatch.setattr("routes.chat.HF_API_KEY", "fake-key")
+    called = {}
+    monkeypatch.setattr("routes.chat.call_qa_llm", lambda msgs, vid, params: (
+        called.update({"fn": "qa_llm"}) or {
+            "message": "resp", "options": [], "resolved_params": {},
+            "volume_id": "ms_t2_pn3_rf20", "approximated": False,
+            "approximation_note": None, "restart_wizard": False,
+        }
+    ))
+    client.post("/api/chat", json={
+        "messages": [],
+        "resolved_params": {"class": "ms", "modality": "T2", "noise": "3", "rf": "20"},
+        "volume_id": "ms_t2_pn3_rf20",
     })
     assert called.get("fn") == "qa_llm"
 

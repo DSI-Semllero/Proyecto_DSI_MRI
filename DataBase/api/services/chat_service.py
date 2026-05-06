@@ -460,7 +460,7 @@ def call_qa_llm(messages: list[dict], volume_id: str, resolved_params: dict) -> 
 
 GENERAL_QA_SYSTEM_PROMPT = """Eres un asistente educativo especializado exclusivamente en \
 resonancia magnética cerebral (MRI) y en la plataforma BrainWeb SBD (McGill University).
-
+{volume_context}
 Puedes responder sobre:
   • Principios físicos de la resonancia magnética (T1, T2, PD, secuencias, artefactos)
   • Anatomía cerebral visible en MRI
@@ -481,13 +481,27 @@ Si hay cualquier duda, NO incluyas el marcador.
 FORMATO: 3 oraciones o menos. Sin listas, sin encabezados, sin relleno introductorio."""
 
 
-def call_general_qa_llm(messages: list[dict]) -> dict:
-    """Responde preguntas libres sobre MRI cerebral sin contexto de volumen específico."""
+def call_general_qa_llm(messages: list[dict], volume_id: str | None = None) -> dict:
+    """Responde preguntas libres sobre MRI cerebral. Si se pasa volume_id, incluye su contexto."""
     if not HF_API_KEY:
         raise RuntimeError("HF_API_KEY no configurada.")
 
+    volume_context = ""
+    if volume_id:
+        p = _params_from_volume_id(volume_id)
+        volume_context = (
+            f"\nVolumen actualmente cargado en el visor:\n"
+            f"  - ID: {volume_id}\n"
+            f"  - Clase: {_CLASS_LABELS.get(p.get('class', ''), p.get('class', '?'))}\n"
+            f"  - Modalidad: {_MODALITY_DESC.get(p.get('modality', ''), p.get('modality', '?'))}\n"
+            f"  - Ruido gaussiano: {p.get('noise', '?')}%  |  Inhomogeneidad RF: {p.get('rf', '?')}%\n"
+            f"  (Imagen sintética de BrainWeb — no es de un paciente real.)\n"
+            f"Puedes describir esta imagen cuando el usuario pregunte por la imagen actual.\n"
+        )
+
+    system = GENERAL_QA_SYSTEM_PROMPT.format(volume_context=volume_context)
     clean_messages = [{"role": m["role"], "content": m["content"]} for m in messages[-6:]]
-    api_messages = [{"role": "system", "content": GENERAL_QA_SYSTEM_PROMPT}] + clean_messages
+    api_messages = [{"role": "system", "content": system}] + clean_messages
     headers = {"Authorization": f"Bearer {HF_API_KEY}", "Content-Type": "application/json"}
     payload = {
         "model": HF_MODEL_QA,

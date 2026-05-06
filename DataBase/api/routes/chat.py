@@ -42,11 +42,12 @@ def chat():
     mode = body.get("mode") or None
 
     try:
-        if volume_id:
-            result = call_qa_llm(messages, volume_id, resolved_params)
-        elif mode == "general_qa":
-            result = call_general_qa_llm(messages)
+        if mode == "general_qa":
+            # volume_id se usa solo como contexto, no como destino de routing
+            result = call_general_qa_llm(messages, volume_id=volume_id)
             result.setdefault("restart_wizard", False)
+        elif volume_id:
+            result = call_qa_llm(messages, volume_id, resolved_params)
         else:
             result = call_llm(messages, resolved_params)
             result.setdefault("restart_wizard", False)
