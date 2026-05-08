@@ -188,10 +188,33 @@ def test_gunicorn_config_timeout():
 
 # ── entrypoint.sh ───────────────────────────────────────────────────────────
 
+def _is_ntfs(path: Path) -> bool:
+    """Devuelve True si el archivo vive en un sistema de archivos NTFS."""
+    try:
+        result = subprocess.run(
+            ["findmnt", "--noheadings", "--output", "FSTYPE", "--target", str(path)],
+            capture_output=True, text=True,
+        )
+        fstype = result.stdout.strip().lower()
+        # ntfs3 = driver nativo del kernel; fuseblk = ntfs-3g via FUSE
+        return fstype in ("ntfs3", "fuseblk") or "ntfs" in fstype
+    except FileNotFoundError:
+        return False
+
+
 def test_entrypoint_exists_and_executable():
-    """entrypoint.sh existe y tiene permisos de ejecución."""
+    """entrypoint.sh existe y tiene permisos de ejecución.
+
+    - Linux (ext4/btrfs/etc.): verifica el bit de ejecución real con os.access.
+    - Linux con NTFS montado (desarrollo en Windows): NTFS no soporta bits Unix,
+      así que el test se marca xfail automáticamente — no falla el CI real.
+    - Windows nativo: os.access siempre devuelve True para archivos existentes,
+      así que la aserción pasa sin necesidad de ajuste.
+    """
     entrypoint = Path(__file__).resolve().parent.parent.parent.parent / "entrypoint.sh"
     assert entrypoint.exists(), "entrypoint.sh no encontrado"
+    if _is_ntfs(entrypoint):
+        pytest.xfail("Sistema de archivos NTFS no soporta bits de ejecución Unix")
     assert os.access(entrypoint, os.X_OK), "entrypoint.sh no tiene permisos de ejecución"
 
 
