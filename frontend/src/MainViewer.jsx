@@ -222,6 +222,7 @@ export default function MainViewer() {
   const [indices, setIndices]         = useState({ axial: 90, sagital: 90, coronal: 90 });
   const [texIndices, setTexIndices]   = useState({ axial: 90, sagital: 90, coronal: 90 });
   const [controlsExpanded, setControlsExpanded] = useState(true);
+  const [chatModalOpen, setChatModalOpen]       = useState(false);
   const debounceRef                   = useRef({});
   const preloadCancelRef              = useRef(null);
   const chatBootstrappedRef           = useRef(false);
@@ -321,20 +322,23 @@ export default function MainViewer() {
 
   const filterSections = (
     <>
-      <section className="filter-section">
-        <h3 style={S.title}>Clase</h3>
-        <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>
-          {["normal", "ms"].map((c) => (
-            <FilterPill key={c} label={c === "normal" ? "🟢 Normal" : "🔴 MS"} active={activeClass === c} onClick={() => setActiveClass(c)} />
-          ))}
-        </div>
-      </section>
-      <section className="filter-section">
-        <h3 style={S.title}>Modalidad</h3>
-        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "center" }}>
-          {MODALITIES.map((m) => <FilterPill key={m} label={m} active={modality === m} onClick={() => setModality(m)} />)}
-        </div>
-      </section>
+      {/* Clase + Modalidad en dos columnas */}
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
+        <section className="filter-section">
+          <h3 style={S.title}>Clase</h3>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "center" }}>
+            {["normal", "ms"].map((c) => (
+              <FilterPill key={c} label={c === "normal" ? "🟢 Normal" : "🔴 MS"} active={activeClass === c} onClick={() => setActiveClass(c)} />
+            ))}
+          </div>
+        </section>
+        <section className="filter-section">
+          <h3 style={S.title}>Modalidad</h3>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "center" }}>
+            {MODALITIES.map((m) => <FilterPill key={m} label={m} active={modality === m} onClick={() => setModality(m)} />)}
+          </div>
+        </section>
+      </div>
       <section className="filter-section">
         <h3 style={S.title}>Ruido (%)</h3>
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "center" }}>
@@ -460,7 +464,7 @@ export default function MainViewer() {
           {/* ── Controles (arriba, flex mayor para evitar scroll) ── */}
           <div
             style={{
-              flex: "0 0 48%",
+              flex: "0 0 auto",
               minHeight: 0,
               display: "flex",
               flexDirection: "column",
@@ -545,6 +549,7 @@ export default function MainViewer() {
               onSelectOption={chat.selectOption}
               onReset={chat.reset}
               onClose={chat.close}
+              onExpand={() => setChatModalOpen(true)}
             />
           </div>
         </aside>
@@ -617,6 +622,58 @@ export default function MainViewer() {
 
         </div>{/* content-col */}
       </div>{/* top-row */}
+
+      {chatModalOpen && (
+        <>
+          <div
+            onClick={() => setChatModalOpen(false)}
+            style={{
+              position: "fixed", inset: 0, zIndex: 2000,
+              background: "rgba(0,0,0,0.6)", backdropFilter: "blur(3px)",
+            }}
+          />
+          <div
+            className="chat-modal-container"
+            style={{
+              position: "fixed",
+              top: "50%", left: "50%",
+              transform: "translate(-50%, -50%)",
+              zIndex: 2001,
+              width: "min(660px, 90vw)",
+              height: "min(80vh, 700px)",
+              background: "#161b22",
+              border: "1px solid #30363d",
+              borderRadius: 14,
+              boxShadow: "0 24px 64px rgba(0,0,0,0.7)",
+              display: "flex", flexDirection: "column", overflow: "hidden",
+            }}
+          >
+            <ChatPanel
+              variant="modal"
+              isOpen
+              messages={chat.messages}
+              currentOptions={chat.currentOptions}
+              isLoading={chat.isLoading}
+              onSendMessage={chat.sendMessage}
+              onSelectOption={chat.selectOption}
+              onReset={chat.reset}
+              onClose={() => setChatModalOpen(false)}
+            />
+          </div>
+          <style>{`
+            @media (max-width: 767px) {
+              .chat-modal-container {
+                width: 100vw !important;
+                height: 100svh !important;
+                border-radius: 0 !important;
+                top: 0 !important;
+                left: 0 !important;
+                transform: none !important;
+              }
+            }
+          `}</style>
+        </>
+      )}
 
       <Footer />
     </div>

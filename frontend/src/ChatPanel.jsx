@@ -10,17 +10,19 @@ export default function ChatPanel({
   onSelectOption,
   onReset,
   onClose,
+  onExpand,
 }) {
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
   const embedded = variant === "embedded";
+  const isModal = variant === "modal";
   const [embeddedMinimized, setEmbeddedMinimized] = useState(false);
 
   useEffect(() => {
     if (!embeddedMinimized && (embedded || isOpen)) messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, embedded, embeddedMinimized, isOpen]);
 
-  if (!embedded && !isOpen) return null;
+  if (!embedded && !isModal && !isOpen) return null;
 
   const handleCloseClick = () => {
     if (embedded) setEmbeddedMinimized(true);
@@ -58,7 +60,7 @@ export default function ChatPanel({
     );
   }
 
-  const rootStyle = embedded
+  const rootStyle = (embedded || isModal)
     ? {
         flex: 1,
         minHeight: 0,
@@ -118,29 +120,52 @@ export default function ChatPanel({
           <span style={{ fontSize: 18 }}>🤖</span>
           <span style={{ fontSize: 13, fontWeight: 700, color: "#e6edf3" }}>Asistente MRI</span>
         </div>
-        {!embedded && (
-          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+        <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+          {embedded && onExpand && (
             <button
-              onClick={onReset}
-              title="Nueva conversación"
-              aria-label="Nueva conversación"
+              onClick={onExpand}
+              title="Abrir chat en ventana grande"
+              aria-label="Abrir chat en ventana grande"
               style={{
-                background: "none", border: "none", color: "#8b949e",
-                cursor: "pointer", fontSize: 14, padding: "2px 6px",
-                borderRadius: 4, lineHeight: 1,
+                background: "transparent", border: "none", color: "#8b949e",
+                cursor: "pointer", padding: 4, borderRadius: 5,
+                display: "flex", alignItems: "center",
               }}
-            >↺</button>
-            <button
-              onClick={handleCloseClick}
-              aria-label="Cerrar asistente"
-              style={{
-                background: "none", border: "none", color: "#8b949e",
-                cursor: "pointer", fontSize: 18, padding: "0 4px",
-                lineHeight: 1,
-              }}
-            >×</button>
-          </div>
-        )}
+              onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(139,148,158,0.15)"; }}
+              onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <polyline points="15 3 21 3 21 9"/>
+                <polyline points="9 21 3 21 3 15"/>
+                <line x1="21" y1="3" x2="14" y2="10"/>
+                <line x1="3" y1="21" x2="10" y2="14"/>
+              </svg>
+            </button>
+          )}
+          {(!embedded || isModal) && (
+            <>
+              <button
+                onClick={onReset}
+                title="Nueva conversación"
+                aria-label="Nueva conversación"
+                style={{
+                  background: "none", border: "none", color: "#8b949e",
+                  cursor: "pointer", fontSize: 14, padding: "2px 6px",
+                  borderRadius: 4, lineHeight: 1,
+                }}
+              >↺</button>
+              <button
+                onClick={handleCloseClick}
+                aria-label="Cerrar asistente"
+                style={{
+                  background: "none", border: "none", color: "#8b949e",
+                  cursor: "pointer", fontSize: 18, padding: "0 4px",
+                  lineHeight: 1,
+                }}
+              >×</button>
+            </>
+          )}
+        </div>
       </div>
 
       {/* Messages */}
