@@ -67,9 +67,54 @@ function OrthoPlane({ url, rotation, position, labelText, labelColor, labelOffse
   );
 }
 
+function WebGLUnsupportedBanner() {
+  return (
+    <div style={{
+      display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+      height: "100%", background: "#0d1117", padding: "24px", textAlign: "center", gap: 16,
+    }}>
+      <span style={{ fontSize: 40 }}>⚠️</span>
+      <p style={{ color: "#e6edf3", fontSize: 15, fontWeight: 700, margin: 0 }}>
+        Tu navegador no soporta WebGL
+      </p>
+      <p style={{ color: "#8b949e", fontSize: 13, margin: 0, maxWidth: 340, lineHeight: 1.6 }}>
+        El visor 3D de resonancias magnéticas requiere WebGL para funcionar.
+        Por favor abre esta página en <strong style={{ color: "#e6edf3" }}>Google Chrome</strong> o{" "}
+        <strong style={{ color: "#e6edf3" }}>Microsoft Edge</strong> para una experiencia completa.
+      </p>
+      <a
+        href="https://www.google.com/chrome/"
+        target="_blank"
+        rel="noopener noreferrer"
+        style={{
+          marginTop: 4, padding: "8px 20px", borderRadius: 20,
+          background: "#1f6feb", color: "#fff", fontSize: 13,
+          fontWeight: 600, textDecoration: "none", border: "none",
+        }}
+      >
+        Descargar Google Chrome
+      </a>
+    </div>
+  );
+}
+
 function MRICanvas({ volumeId, indices, texIndices }) {
   const p = (idx) => (idx - 90) / 90;
   const url = (axis) => `${API}/volumes/${volumeId}/slice?axis=${axis}&index=${texIndices[axis]}`;
+
+  const webglSupported = useMemo(() => {
+    try {
+      const canvas = document.createElement("canvas");
+      return !!(
+        window.WebGLRenderingContext &&
+        (canvas.getContext("webgl") || canvas.getContext("experimental-webgl"))
+      );
+    } catch {
+      return false;
+    }
+  }, []);
+
+  if (!webglSupported) return <WebGLUnsupportedBanner />;
 
   return (
     <Canvas camera={{ position: [3, 3, 3], fov: 50 }} style={{ width: "100%", height: "100%", background: "#000" }}>
