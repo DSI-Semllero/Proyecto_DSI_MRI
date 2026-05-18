@@ -486,5 +486,55 @@ def paginate(items, page, page_size):
       }, true);
     })();
   </script>
+  <style>
+    .nprogress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      width: 0%;
+      z-index: 9999;
+      background: linear-gradient(90deg, #38bdf8 0%, #a78bfa 50%, #2dd4bf 100%);
+      background-size: 200% 100%;
+      border-radius: 0 2px 2px 0;
+      box-shadow: 0 0 8px rgba(56,189,248,0.6);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      pointer-events: none;
+      animation: nprogress-shimmer 1.4s linear infinite;
+    }
+    @keyframes nprogress-shimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .nprogress-bar.active {
+      opacity: 1;
+      animation: nprogress-grow 2.2s cubic-bezier(0.1, 0.6, 0.3, 1) forwards,
+                 nprogress-shimmer 1.4s linear infinite;
+    }
+    @keyframes nprogress-grow {
+      0%   { width: 0%; }
+      20%  { width: 35%; }
+      50%  { width: 62%; }
+      80%  { width: 80%; }
+      100% { width: 92%; }
+    }
+  </style>
+  <div id="nprogress-bar" class="nprogress-bar" role="progressbar" aria-label="Cargando página"></div>
+  <script>
+    (function () {
+      var bar = document.getElementById("nprogress-bar");
+      document.querySelectorAll("a[href]").forEach(function (a) {
+        var href = a.getAttribute("href");
+        if (!href || href.startsWith("#") || href.startsWith("javascript") || a.target === "_blank") return;
+        a.addEventListener("click", function (e) {
+          if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+          bar.classList.add("active");
+        });
+      });
+      window.addEventListener("pageshow", function (e) {
+        if (e.persisted) bar.classList.remove("active");
+      });
+    })();
+  </script>
 </body>
 </html>
