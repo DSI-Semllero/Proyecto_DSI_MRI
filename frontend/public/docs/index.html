@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Documentación · BrainWeb MRI</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Noto Sans", system-ui, sans-serif;
+      background: #0c1017;
+      color: #d8dee9;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 32px 24px 56px; }
+    .back {
+      display: inline-block;
+      margin-bottom: 24px;
+      font-size: 0.85rem;
+      color: #38bdf8;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .back:hover { text-decoration: underline; }
+    .hero { margin-bottom: 32px; }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: #f1f5f9;
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      margin: 0 0 10px;
+      color: #94a3b8;
+      font-size: 0.95rem;
+    }
+    .stats {
+      font-size: 0.78rem;
+      color: #64748b;
+      letter-spacing: 0.02em;
+    }
+    .stats span { color: #38bdf8; }
+
+    /* --- GRID --- */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    /* --- CARD BASE --- */
+    a.card-grid,
+    div.card-grid {
+      position: relative;
+      border-radius: 16px;
+      background: #141b26;
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+      text-decoration: none;
+      color: inherit;
+      display: block;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      overflow: hidden;
+    }
+    a.card-grid:hover {
+      transform: translateY(-3px);
+      border-color: rgba(56, 189, 248, 0.4);
+      box-shadow: 0 14px 44px rgba(0, 0, 0, 0.5);
+    }
+    a.card-grid:focus-visible {
+      outline: 2px solid #38bdf8;
+      outline-offset: 3px;
+      border-radius: 16px;
+    }
+
+    /* --- PREVIEW AREA --- */
+    .card-preview {
+      height: 82px;
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px 16px 0 0;
+    }
+    .card-preview .card-icon {
+      position: absolute;
+      bottom: 10px;
+      left: 16px;
+      font-size: 1.6rem;
+      line-height: 1;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+    }
+
+    /* Preview art per topic (pure CSS gradients) */
+    .preview-llm {
+      background:
+        radial-gradient(ellipse 80px 60px at 20% 60%, rgba(56, 189, 248, 0.22) 0%, transparent 70%),
+        radial-gradient(ellipse 60px 50px at 75% 40%, rgba(45, 212, 191, 0.18) 0%, transparent 70%),
+        radial-gradient(ellipse 40px 30px at 50% 80%, rgba(56, 189, 248, 0.12) 0%, transparent 60%),
+        linear-gradient(135deg, #05080c 0%, #0d2137 60%, #0a3d4a 100%);
+    }
+    .preview-nifti {
+      background:
+        radial-gradient(circle 48px at 55% 50%, rgba(251, 146, 60, 0.22) 0%, transparent 70%),
+        radial-gradient(circle 30px at 55% 50%, rgba(251, 146, 60, 0.15) 0%, transparent 60%),
+        radial-gradient(circle 14px at 55% 50%, rgba(251, 146, 60, 0.3) 0%, transparent 50%),
+        repeating-linear-gradient(0deg, transparent, transparent 15px, rgba(251,146,60,0.06) 15px, rgba(251,146,60,0.06) 16px),
+        repeating-linear-gradient(90deg, transparent, transparent 15px, rgba(251,146,60,0.06) 15px, rgba(251,146,60,0.06) 16px),
+        linear-gradient(135deg, #0c0a05 0%, #2a1800 60%, #3d2800 100%);
+    }
+    .preview-modalities {
+      background:
+        linear-gradient(90deg,
+          rgba(167, 139, 250, 0.32) 0%,  rgba(167, 139, 250, 0.08) 30%,
+          rgba(52, 211, 153, 0.28) 33%,  rgba(52, 211, 153, 0.08) 63%,
+          rgba(96, 165, 250, 0.28) 66%,  rgba(96, 165, 250, 0.08) 100%),
+        linear-gradient(135deg, #09050f 0%, #1e1040 60%, #2d1060 100%);
+    }
+    .preview-api {
+      background:
+        repeating-linear-gradient(
+          180deg,
+          transparent 0px, transparent 9px,
+          rgba(74, 222, 128, 0.12) 9px, rgba(74, 222, 128, 0.12) 11px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          transparent 0px, transparent 40px,
+          rgba(74, 222, 128, 0.06) 40px, rgba(74, 222, 128, 0.06) 80px
+        ),
+        linear-gradient(135deg, #050f08 0%, #0a2918 55%, #0d3820 100%);
+    }
+    .preview-jsonl {
+      background:
+        radial-gradient(circle 3px at 20% 30%, rgba(251,191,36,0.5) 0%, transparent 100%),
+        radial-gradient(circle 3px at 40% 55%, rgba(251,191,36,0.45) 0%, transparent 100%),
+        radial-gradient(circle 3px at 60% 30%, rgba(251,191,36,0.5) 0%, transparent 100%),
+        radial-gradient(circle 3px at 80% 60%, rgba(251,191,36,0.4) 0%, transparent 100%),
+        radial-gradient(circle 3px at 30% 75%, rgba(251,191,36,0.35) 0%, transparent 100%),
+        radial-gradient(circle 3px at 70% 75%, rgba(251,191,36,0.45) 0%, transparent 100%),
+        radial-gradient(circle 3px at 50% 50%, rgba(251,191,36,0.3) 0%, transparent 100%),
+        radial-gradient(circle 20px at 50% 50%, rgba(251,191,36,0.08) 0%, transparent 100%),
+        linear-gradient(135deg, #0d0c05 0%, #231c00 55%, #332a00 100%);
+    }
+
+    /* --- CATEGORY CHIP --- */
+    .card-category {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 0.67rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+    }
+    .cat-ia    { background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.3); }
+    .cat-neuro { background: rgba(167,139,250,0.18); color: #c4b5fd; border: 1px solid rgba(167,139,250,0.3); }
+    .cat-back  { background: rgba(74,222,128,0.18); color: #86efac; border: 1px solid rgba(74,222,128,0.3); }
+    .cat-pipe  { background: rgba(251,191,36,0.18); color: #fde68a; border: 1px solid rgba(251,191,36,0.3); }
+
+    /* --- CARD BODY --- */
+    .card-body { padding: 14px 16px 18px; }
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      margin: 0 0 6px;
+      line-height: 1.35;
+    }
+    .card-desc {
+      font-size: 0.82rem;
+      color: #94a3b8;
+      margin: 0;
+      line-height: 1.55;
+    }
+
+    /* --- SOON STATE --- */
+    div.card-grid.soon {
+      opacity: 0.42;
+      cursor: default;
+    }
+    div.card-grid.soon .card-preview::after {
+      content: "Próximamente";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      background: rgba(12, 16, 23, 0.55);
+    }
+
+    footer {
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(148, 163, 184, 0.1);
+      font-size: 0.75rem;
+      color: #64748b;
+      text-align: center;
+    }
+
+    @media (max-width: 480px) {
+      .wrap { padding: 20px 16px 40px; }
+      h1 { font-size: 1.35rem; }
+    }
+    @media print {
+      .grid { display: block; }
+      .card-grid { break-inside: avoid; margin-bottom: 14px; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="/">← Volver a la plataforma</a>
+    <div class="hero">
+      <h1>Centro de documentación</h1>
+      <p class="sub">Fichas técnicas, referencias API y material del Semillero DSI — Plataforma BrainWeb MRI.</p>
+      <p class="stats"><span>5</span> fichas · <span>5</span> disponibles</p>
+    </div>
+
+    <div class="grid">
+
+      <!-- LLMs -->
+      <a class="card-grid" href="/docs/fichas/ficha-llms.html" aria-label="Abrir ficha: Modelos LLM">
+        <div class="card-preview preview-llm">
+          <span class="card-category cat-ia">IA / NLP</span>
+          <span class="card-icon">🦙</span>
+        </div>
+        <div class="card-body">
+          <p class="card-title">Modelos LLM (Llama 3.1 8B / 3.3 70B)</p>
+          <p class="card-desc">Asistente en lenguaje natural, Hugging Face, etiquetas y uso en el dashboard.</p>
+        </div>
+      </a>
+
+      <!-- NIfTI -->
+      <a class="card-grid" href="/docs/fichas/ficha-nifti.html" aria-label="Abrir ficha: Formato NIfTI">
+        <div class="card-preview preview-nifti">
+          <span class="card-category cat-neuro">Neuroimagen</span>
+          <span class="card-icon">🧩</span>
+        </div>
+        <div class="card-body">
+          <p class="card-title">Formato NIfTI (.nii.gz)</p>
+          <p class="card-desc">Estructura del archivo, cabecera, transformada afín, espacio RAS y uso con nibabel.</p>
+        </div>
+      </a>
+
+      <!-- MRI Modalities -->
+      <a class="card-grid" href="/docs/fichas/ficha-mri-modalities.html" aria-label="Abrir ficha: Modalidades MRI">
+        <div class="card-preview preview-modalities">
+          <span class="card-category cat-neuro">Neuroimagen</span>
+          <span class="card-icon">🧠</span>
+        </div>
+        <div class="card-body">
+          <p class="card-title">Modalidades MRI (T1 / T2 / PD)</p>
+          <p class="card-desc">Tiempos de relajación, contraste por tejido, parámetros BrainWeb SBD y uso clínico.</p>
+        </div>
+      </a>
+
+      <!-- REST API -->
+      <a class="card-grid" href="/docs/fichas/ficha-rest-api.html" aria-label="Abrir ficha: API REST">
+        <div class="card-preview preview-api">
+          <span class="card-category cat-back">Backend</span>
+          <span class="card-icon">⚡</span>
+        </div>
+        <div class="card-body">
+          <p class="card-title">API REST — BrainWeb MRI</p>
+          <p class="card-desc">Todos los endpoints, parámetros, convención de volume_id, respuestas JSON y errores.</p>
+        </div>
+      </a>
+
+      <!-- JSONL Index -->
+      <a class="card-grid" href="/docs/fichas/ficha-jsonl-index.html" aria-label="Abrir ficha: Índice JSONL">
+        <div class="card-preview preview-jsonl">
+          <span class="card-category cat-pipe">Pipeline</span>
+          <span class="card-icon">🗂️</span>
+        </div>
+        <div class="card-body">
+          <p class="card-title">Índice JSONL — BrainWeb SBD</p>
+          <p class="card-desc">Schema del índice, portabilidad de rutas, script de reconstrucción y lógica de filtrado.</p>
+        </div>
+      </a>
+
+    </div>
+
+    <footer>
+      Universidad Simón Bolívar · Semillero DSI · BrainWeb SBD
+    </footer>
+  </div>
+</body>
+</html>

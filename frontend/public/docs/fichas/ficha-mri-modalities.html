@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ficha técnica · Modalidades MRI (T1 / T2 / PD)</title>
+  <style>
+    @page { size: A4; margin: 14mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Noto Sans", "DejaVu Sans", system-ui, sans-serif;
+      color: #d8dee9;
+      background: #0c1017;
+      min-height: 100vh;
+      line-height: 1.45;
+      font-size: 11.5pt;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 28px 24px 40px; }
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+      padding: 22px 18px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #09050f 0%, #1e1040 40%, #2d1060 75%, #1a0c50 100%);
+      color: #f1f5f9;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(167, 139, 250, 0.2);
+    }
+    header h1 { margin: 0 0 8px; font-size: 1.55rem; font-weight: 800; letter-spacing: -0.02em; }
+    header p  { margin: 0; opacity: 0.92; font-size: 0.95rem; }
+    .badge {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.55);
+      font-size: 0.82rem;
+      border: 1px solid rgba(167,139,250,0.3);
+      color: #c4b5fd;
+    }
+    .back {
+      display: inline-block;
+      margin-bottom: 20px;
+      font-size: 0.85rem;
+      color: #38bdf8;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .back:hover { text-decoration: underline; }
+    .card {
+      margin-bottom: 22px;
+      padding: 22px 22px 20px;
+      border-radius: 16px;
+      background: #141b26;
+      border: 1px solid rgba(148,163,184,0.12);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+      page-break-inside: avoid;
+    }
+    .card h2 { margin: 0 0 14px; font-size: 1.1rem; font-weight: 700; color: #f1f5f9; }
+    .chip {
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; padding: 4px 10px; border-radius: 8px;
+      vertical-align: middle; display: inline-block; margin-right: 6px; margin-bottom: 4px;
+    }
+    .chip-t1   { background: #2d1060; color: #c4b5fd; }
+    .chip-t2   { background: #0f2a1a; color: #86efac; }
+    .chip-pd   { background: #0f1e3d; color: #93c5fd; }
+    .chip-bw   { background: #2a1800; color: #fdba74; }
+
+    .tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 12px 0 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      min-width: 480px;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(148,163,184,0.12);
+      vertical-align: top;
+    }
+    th { background: #1c2633; color: #94a3b8; font-weight: 700; }
+    tr:last-child td, tr:last-child th { border-bottom: none; }
+    td.bright  { color: #f1f5f9; font-weight: 600; }
+    td.mid     { color: #94a3b8; }
+    td.dark    { color: #475569; }
+    td.hyper   { color: #86efac; }
+    td.hypo    { color: #f87171; }
+
+    code {
+      background: #0f172a; color: #7dd3fc; padding: 0.12em 0.45em;
+      border-radius: 5px; font-size: 0.92em; border: 1px solid rgba(56,189,248,0.2);
+    }
+
+    /* use-case boxes */
+    .use-case { margin-top: 14px; padding: 14px 16px; border-radius: 12px; border-left: 4px solid; }
+    .use-t1   { background: rgba(167,139,250,0.1); border-left-color: #a78bfa; color: #ede9fe; }
+    .use-t2   { background: rgba(74,222,128,0.1);  border-left-color: #4ade80; color: #bbf7d0; }
+    .use-pd   { background: rgba(96,165,250,0.1);  border-left-color: #60a5fa; color: #dbeafe; }
+    .use-case strong { display: block; margin-bottom: 6px; color: #f8fafc; }
+
+    /* contrast bands visual */
+    .contrast-bands {
+      display: flex;
+      gap: 8px;
+      margin: 16px 0 8px;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .band {
+      flex: 1;
+      padding: 12px 8px;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border-radius: 8px;
+    }
+    .band-t1 { background: linear-gradient(180deg, #3b0764 0%, #1e1040 100%); color: #c4b5fd; border: 1px solid rgba(167,139,250,0.3); }
+    .band-t2 { background: linear-gradient(180deg, #052e16 0%, #0f2a1a 100%); color: #86efac; border: 1px solid rgba(74,222,128,0.3); }
+    .band-pd { background: linear-gradient(180deg, #0c1a3d 0%, #0f1e3d 100%); color: #93c5fd; border: 1px solid rgba(96,165,250,0.3); }
+    .band-label { font-size: 1.1rem; display: block; margin-bottom: 4px; }
+    .band-sub   { font-size: 0.68rem; font-weight: 400; color: inherit; opacity: 0.75; display: block; margin-top: 4px; }
+
+    /* tags */
+    .tags { margin-top: 14px; padding-top: 4px; line-height: 1.2; }
+    .tag-hit {
+      position: relative; display: inline-block;
+      margin: 0 8px 10px 0; vertical-align: bottom; outline: none;
+    }
+    .tag-hit .tag {
+      cursor: help; display: inline-block; font-size: 0.72rem; padding: 4px 9px;
+      border-radius: 7px; background: #1e293b; color: #a8b8cc; font-weight: 600;
+      white-space: nowrap; border: 1px solid rgba(148,163,184,0.15); user-select: none;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .tag-hit:hover .tag, .tag-hit:focus .tag, .tag-hit.tag-hit--open .tag {
+      background: #273549; border-color: rgba(167,139,250,0.45); color: #e2e8f0;
+    }
+    .tag-cloud {
+      position: absolute; z-index: 100; left: 50%; bottom: calc(100% + 12px);
+      transform: translateX(-50%); width: min(300px, calc(100vw - 48px));
+      padding: 12px 14px 13px;
+      background: linear-gradient(165deg, #1a2332 0%, #0f172a 100%);
+      border: 1px solid rgba(167,139,250,0.4); border-radius: 14px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.25), 0 18px 40px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.06);
+      font-size: 0.76rem; font-weight: 500; line-height: 1.5; color: #cbd5e1;
+      text-align: left; white-space: normal; pointer-events: none;
+      opacity: 0; visibility: hidden;
+      transition: opacity 0.18s ease, visibility 0.18s ease;
+    }
+    .tag-cloud::after {
+      content: ""; position: absolute; top: 100%; left: 50%; margin-left: -9px;
+      border: 9px solid transparent; border-top-color: #0f172a;
+      filter: drop-shadow(0 2px 2px rgba(0,0,0,0.35));
+    }
+    .tag-hit:hover .tag-cloud, .tag-hit:focus .tag-cloud, .tag-hit.tag-hit--open .tag-cloud {
+      opacity: 1; visibility: visible;
+    }
+    .tag-cloud > strong:first-of-type {
+      display: block; margin-bottom: 6px; color: #c4b5fd; font-size: 0.8rem; font-weight: 700;
+    }
+    .tag-cloud strong { color: #ddd6fe; font-weight: 700; }
+    .tag-cloud .tag-cloud-use {
+      display: block; margin-top: 8px; padding-top: 8px;
+      border-top: 1px solid rgba(148,163,184,0.2); color: #c4b5fd; font-size: 0.72rem;
+    }
+    .tag-cloud .tag-cloud-use::before {
+      content: "▸ En BrainWeb SBD: "; font-weight: 700; color: #94a3b8;
+    }
+    .tag-hit:focus-visible { border-radius: 9px; outline: 2px solid #a78bfa; outline-offset: 2px; }
+
+    footer { margin-top: 26px; text-align: center; font-size: 0.78rem; color: #64748b; }
+    strong { color: #f8fafc; }
+    @media print {
+      body { background: #0c1017; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .wrap { max-width: 100%; padding: 0; }
+      header { box-shadow: none; }
+      .card { box-shadow: none; border: 1px solid #334155; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="/docs/index.html">← Volver al centro de documentación</a>
+    <header>
+      <h1>🧠 Ficha técnica · Modalidades MRI (T1 / T2 / PD)</h1>
+      <p>Tiempos de relajación, contraste por tejido, parámetros BrainWeb y uso clínico</p>
+      <span class="badge">🧬 Neuroimagen · BrainWeb SBD · relajación · contraste</span>
+    </header>
+
+    <!-- SECCIÓN 1: TIEMPOS DE RELAJACIÓN -->
+    <div class="card">
+      <h2>
+        <span>⏱️ Tiempos de relajación por tejido cerebral</span>
+        <span class="chip chip-t1">T1</span>
+        <span class="chip chip-t2">T2</span>
+        <span class="chip chip-pd">PD</span>
+      </h2>
+      <p style="font-size:0.88rem;color:#94a3b8;margin:0 0 12px;">
+        La señal MRI depende del tiempo de relajación longitudinal (<strong>T1</strong>) y transversal (<strong>T2</strong>)
+        de cada tejido, y de la densidad de protones de hidrógeno (<strong>DP / PD</strong>).
+        Al variar los parámetros de adquisición (TR, TE) se enfatiza uno u otro contraste.
+      </p>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tejido</th>
+              <th>T1 aprox. (ms)</th>
+              <th>T2 aprox. (ms)</th>
+              <th>Densidad protónica</th>
+              <th>Apariencia en T1</th>
+              <th>Apariencia en T2</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Sustancia blanca (WM)</strong></td>
+              <td>780 ms</td><td>90 ms</td><td>Alta</td>
+              <td class="bright">Brillante</td>
+              <td class="mid">Gris medio</td>
+            </tr>
+            <tr>
+              <td><strong>Sustancia gris (GM)</strong></td>
+              <td>920 ms</td><td>100 ms</td><td>Alta</td>
+              <td class="mid">Gris medio</td>
+              <td class="mid">Gris claro</td>
+            </tr>
+            <tr>
+              <td><strong>LCR (CSF)</strong></td>
+              <td>4000 ms</td><td>2000 ms</td><td>Muy alta</td>
+              <td class="dark">Oscuro</td>
+              <td class="bright">Muy brillante</td>
+            </tr>
+            <tr>
+              <td><strong>Lesiones EM (MS)</strong></td>
+              <td>1100 ms</td><td>150 ms</td><td>Media-alta</td>
+              <td class="hypo">Hipointenso</td>
+              <td class="hyper">Hiperintenso</td>
+            </tr>
+            <tr>
+              <td><strong>Grasa / médula ósea</strong></td>
+              <td>260 ms</td><td>80 ms</td><td>Media</td>
+              <td class="bright">Muy brillante</td>
+              <td class="mid">Gris claro</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 2: CONTRASTE POR MODALIDAD -->
+    <div class="card">
+      <h2>
+        <span>🎨 Contraste por modalidad</span>
+      </h2>
+      <div class="contrast-bands">
+        <div class="band band-t1">
+          <span class="band-label">T1</span>
+          WM brillante<br/>GM gris<br/>CSF oscuro
+          <span class="band-sub">TR corto · TE corto</span>
+        </div>
+        <div class="band band-t2">
+          <span class="band-label">T2</span>
+          CSF brillante<br/>Lesiones ↑<br/>WM gris
+          <span class="band-sub">TR largo · TE largo</span>
+        </div>
+        <div class="band band-pd">
+          <span class="band-label">PD</span>
+          Contraste medio<br/>Estructuras finas<br/>Menos ruido
+          <span class="band-sub">TR largo · TE corto</span>
+        </div>
+      </div>
+
+      <div class="use-case use-t1">
+        <strong>T1 · Morfología anatómica</strong>
+        WM brillante, GM gris medio, CSF oscuro. Excelente para delimitación de estructuras cerebrales,
+        volumetría de corteza y detección de atrofia. Las placas de EM aparecen hipointensas (<em>agujeros negros</em>).
+      </div>
+      <div class="use-case use-t2" style="margin-top:10px;">
+        <strong>T2 · Detección de lesiones y edema</strong>
+        CSF muy brillante, lesiones desmielinizantes hiperintensas. Clave para diagnóstico de
+        esclerosis múltiple (placas periventriculares), edema y procesos inflamatorios.
+      </div>
+      <div class="use-case use-pd" style="margin-top:10px;">
+        <strong>PD · Densidad protónica — contraste intermedio</strong>
+        Señal proporcional a la concentración de protones. Contraste entre WM y GM menos marcado
+        que T1/T2, pero útil para lesiones con bajo contraste T1, estructuras óseas y articulares.
+      </div>
+    </div>
+
+    <!-- SECCIÓN 3: PARÁMETROS BRAINWEB SBD -->
+    <div class="card">
+      <h2>
+        <span>⚙️ Parámetros BrainWeb SBD</span>
+        <span class="chip chip-bw">BrainWeb</span>
+      </h2>
+      <p style="font-size:0.88rem;color:#94a3b8;margin:0 0 12px;">
+        BrainWeb genera volúmenes sintéticos con combinaciones controladas de modalidad, clase, ruido y
+        no-uniformidad de campo RF (inhomogeneidad de intensidad).
+      </p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Parámetro</th><th>Valores disponibles</th><th>Descripción</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Clase (<code>class</code>)</strong></td>
+              <td><code>normal</code> · <code>ms</code></td>
+              <td>Sujeto ICBM normal vs. sujeto con esclerosis múltiple (lesiones activas en WM).</td>
+            </tr>
+            <tr>
+              <td><strong>Modalidad (<code>modality</code>)</strong></td>
+              <td><code>T1</code> · <code>T2</code> · <code>PD</code></td>
+              <td>Ponderación de la secuencia MRI simulada.</td>
+            </tr>
+            <tr>
+              <td><strong>Ruido (<code>noise</code>)</strong></td>
+              <td><code>0 / 1 / 3 / 5 / 7 / 9</code> %</td>
+              <td>Ruido Gaussiano aditivo sobre la señal. 0 = sin ruido, 9 = máximo ruido.</td>
+            </tr>
+            <tr>
+              <td><strong>RF (<code>rf</code>)</strong></td>
+              <td><code>0 / 20 / 40</code> %</td>
+              <td>Inhomogeneidad del campo RF (no-uniformidad de intensidad). 0 = campo uniforme.</td>
+            </tr>
+            <tr>
+              <td><strong>Total combinaciones</strong></td>
+              <td><strong>108 volúmenes</strong></td>
+              <td>3 modalidades × 2 clases × 6 niveles ruido × 3 niveles RF = 108.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size:0.84rem;color:#94a3b8;margin:14px 0 0;">
+        Convención de ID: <code>{clase}_{modalidad_min}_pn{ruido}_rf{rf}</code>
+        &nbsp;— ejemplo: <code>ms_t2_pn3_rf20</code>
+      </p>
+    </div>
+
+    <!-- SECCIÓN 4: USO CLÍNICO -->
+    <div class="card">
+      <h2>🏥 Uso clínico de las modalidades</h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Modalidad</th><th>Aplicación clínica principal</th><th>Limitación</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><span class="chip chip-t1" style="margin:0">T1</span></td>
+              <td>Anatomía estructural, volumetría, estadificación de atrofia cortical, seguimiento de lesiones crónicas.</td>
+              <td>Lesiones agudas y edema poco visibles.</td>
+            </tr>
+            <tr>
+              <td><span class="chip chip-t2" style="margin:0">T2</span></td>
+              <td>Detección de placas de EM, gliomas, infarto isquémico, edema vasogénico.</td>
+              <td>CSF muy brillante puede enmascarar lesiones periventriculares pequeñas.</td>
+            </tr>
+            <tr>
+              <td><span class="chip chip-pd" style="margin:0">PD</span></td>
+              <td>Diferenciación de lesiones cerca del LCR, patología de fosa posterior, cartílagos.</td>
+              <td>Menor sensibilidad al edema que T2. Menos usado en protocolos modernos.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 5: TAGS -->
+    <div class="card">
+      <h2>🏷️ Conceptos clave</h2>
+      <div class="tags">
+        <span class="tag-hit" tabindex="0">
+          <span class="tag">T1</span>
+          <span class="tag-cloud" role="tooltip">
+            <strong>T1 · relajación longitudinal</strong>
+            Tiempo en que el vector de magnetización longitudinal recupera el <strong>63%</strong> de su valor de equilibrio
+            tras el pulso de radiofrecuencia. Tejidos con T1 corto (grasa, WM) aparecen brillantes.
+            <span class="tag-cloud-use">En BrainWeb, los volúmenes T1 muestran WM hiperintenso. Son los más usados para visualización anatómica en el visor.</span>
+          </span>
+        </span>
+        <span class="tag-hit" tabindex="0">
+          <span class="tag">T2</span>
+          <span class="tag-cloud" role="tooltip">
+            <strong>T2 · relajación transversal</strong>
+            Tiempo en que la magnetización transversal decae al <strong>37%</strong> de su valor máximo. Tejidos con T2 largo (CSF, lesiones) son brillantes en imágenes T2.
+            <span class="tag-cloud-use">Los volúmenes T2 de clase <code>ms</code> muestran las lesiones de esclerosis múltiple como manchas hiperintensas en WM periventricular.</span>
+          </span>
+        </span>
+        <span class="tag-hit" tabindex="0">
+          <span class="tag">PD</span>
+          <span class="tag-cloud" role="tooltip">
+            <strong>PD · densidad protónica</strong>
+            Imagen ponderada en <strong>densidad de protones</strong>: refleja la concentración de átomos de hidrógeno (principalmente agua) en el tejido. TR largo + TE corto minimizan efectos T1 y T2.
+            <span class="tag-cloud-use">BrainWeb incluye PD para los 108 volúmenes. Menos usado en el dashboard pero disponible para comparación de contraste.</span>
+          </span>
+        </span>
+        <span class="tag-hit" tabindex="0">
+          <span class="tag">esclerosis múltiple</span>
+          <span class="tag-cloud" role="tooltip">
+            <strong>Esclerosis múltiple (EM / MS)</strong>
+            Enfermedad autoinmune desmielinizante del SNC. Produce placas focales de destrucción de mielina
+            en la sustancia blanca (periventriculares, yuxtacorticales, infratentoriales).
+            <span class="tag-cloud-use">BrainWeb incluye una clase <code>ms</code> que simula lesiones EM activas. Permite evaluar algoritmos de segmentación y detección de lesiones.</span>
+          </span>
+        </span>
+        <span class="tag-hit" tabindex="0">
+          <span class="tag">BrainWeb</span>
+          <span class="tag-cloud" role="tooltip">
+            <strong>BrainWeb SBD</strong>
+            Simulated Brain Database del Montreal Neurological Institute. Genera volúmenes 3D sintéticos con
+            parámetros de adquisición controlados (ruido, RF, modalidad) sobre un phantom de cerebro realista.
+            <span class="tag-cloud-use">Fuente de todos los 108 volúmenes del proyecto. Los archivos se descargan en formato MINC (.mnc.gz) y se convierten a NIfTI bajo demanda.</span>
+          </span>
+        </span>
+        <span class="tag-hit" tabindex="0">
+          <span class="tag">relajación</span>
+          <span class="tag-cloud" role="tooltip">
+            <strong>Relajación MRI</strong>
+            Proceso por el que los protones excitados vuelven a su estado de equilibrio tras el pulso RF.
+            <strong>T1</strong> (longitudinal / spin-lattice) y <strong>T2</strong> (transversal / spin-spin) son las dos constantes que determinan el contraste de la imagen.
+            <span class="tag-cloud-use">Los contrastes T1/T2/PD de BrainWeb se basan en valores de relajación de tejido cerebral humano publicados en literatura de física médica.</span>
+          </span>
+        </span>
+        <span class="tag-hit" tabindex="0">
+          <span class="tag">contraste</span>
+          <span class="tag-cloud" role="tooltip">
+            <strong>Contraste en MRI</strong>
+            Diferencia de intensidad de señal entre dos tejidos adyacentes. Determinado por los tiempos T1/T2
+            y los parámetros de secuencia (TR = tiempo de repetición, TE = tiempo de eco).
+            <span class="tag-cloud-use">Los endpoints <code>/slice</code> y el visor 3D normalizan la señal al rango [0,255] para visualización. El contraste relativo entre tejidos se conserva.</span>
+          </span>
+        </span>
+      </div>
+    </div>
+
+    <footer>
+      Documento generado para el Semillero DSI — Plataforma BrainWeb MRI<br/>
+      Modalidades MRI · BrainWeb SBD · Universidad Simón Bolívar
+    </footer>
+  </div>
+  <script>
+    (function () {
+      var hits = document.querySelectorAll(".tag-hit");
+      var coarse = window.matchMedia("(hover: none), (pointer: coarse)").matches;
+      hits.forEach(function (hit) {
+        hit.addEventListener("click", function (e) {
+          if (!coarse) return;
+          e.preventDefault();
+          hit.classList.toggle("tag-hit--open");
+          hits.forEach(function (h) { if (h !== hit) h.classList.remove("tag-hit--open"); });
+        });
+      });
+      document.addEventListener("click", function (e) {
+        if (!e.target.closest(".tag-hit")) {
+          hits.forEach(function (h) { h.classList.remove("tag-hit--open"); });
+        }
+      }, true);
+    })();
+  </script>
+</body>
+</html>

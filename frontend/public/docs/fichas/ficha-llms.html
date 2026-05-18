@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ficha técnica · Llama 3.1 8B &amp; Llama 3.3 70B</title>
+  <style>
+    @page { size: A4; margin: 14mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Noto Sans", "DejaVu Sans", system-ui, sans-serif;
+      color: #d8dee9;
+      background: #0c1017;
+      min-height: 100vh;
+      line-height: 1.45;
+      font-size: 11.5pt;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 28px 24px 40px; }
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+      padding: 22px 18px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #05080c 0%, #0d2137 35%, #0a3d4a 70%, #0d2840 100%);
+      color: #f1f5f9;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(56, 189, 248, 0.15);
+    }
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    header p {
+      margin: 0;
+      opacity: 0.92;
+      font-size: 0.95rem;
+    }
+    .badge {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.55);
+      font-size: 0.82rem;
+      border: 1px solid rgba(94, 234, 212, 0.25);
+      color: #99f6e4;
+    }
+    .card {
+      margin-bottom: 22px;
+      padding: 22px 22px 20px;
+      border-radius: 16px;
+      background: #141b26;
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+      page-break-inside: avoid;
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.22rem;
+      line-height: 1.5;
+    }
+    .card h2 > * {
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 10px;
+      margin-bottom: 6px;
+    }
+    .chip {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 8px;
+      vertical-align: middle;
+    }
+    .chip-hf { background: #3d2914; color: #fdba74; }
+    .chip-meta { background: #172554; color: #93c5fd; }
+    a.hf-link {
+      display: inline-block;
+      margin: 6px 0 14px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: transform 0.15s;
+    }
+    a.hf-link:hover { transform: translateY(-1px); }
+    .link-31 {
+      background: linear-gradient(90deg, #0d5c52, #0f766e);
+      color: #ecfeff !important;
+      box-shadow: 0 6px 24px rgba(15, 118, 110, 0.35);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+    }
+    .link-33 {
+      background: linear-gradient(90deg, #4c1d6d, #6b21a8);
+      color: #faf5ff !important;
+      box-shadow: 0 6px 24px rgba(107, 33, 168, 0.35);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin: 12px 0 0;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      vertical-align: top;
+    }
+    th { background: #1c2633; color: #94a3b8; font-weight: 700; width: 34%; }
+    tr:last-child td, tr:last-child th { border-bottom: none; }
+    .tags {
+      margin-top: 14px;
+      padding-top: 4px;
+      line-height: 1.2;
+    }
+    .tag-hit {
+      position: relative;
+      display: inline-block;
+      margin: 0 8px 10px 0;
+      vertical-align: bottom;
+      outline: none;
+    }
+    .tag-hit .tag {
+      cursor: help;
+      display: inline-block;
+      margin: 0;
+      font-size: 0.72rem;
+      padding: 4px 9px;
+      border-radius: 7px;
+      background: #1e293b;
+      color: #a8b8cc;
+      font-weight: 600;
+      white-space: nowrap;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      user-select: none;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .tag-hit:hover .tag,
+    .tag-hit:focus .tag,
+    .tag-hit.tag-hit--open .tag {
+      background: #273549;
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #e2e8f0;
+    }
+    .tag-cloud {
+      position: absolute;
+      z-index: 100;
+      left: 50%;
+      bottom: calc(100% + 12px);
+      transform: translateX(-50%);
+      width: min(300px, calc(100vw - 48px));
+      padding: 12px 14px 13px;
+      background: linear-gradient(165deg, #1a2332 0%, #0f172a 100%);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 14px;
+      box-shadow:
+        0 4px 6px rgba(0, 0, 0, 0.25),
+        0 18px 40px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      font-size: 0.76rem;
+      font-weight: 500;
+      line-height: 1.5;
+      color: #cbd5e1;
+      text-align: left;
+      white-space: normal;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.18s ease, visibility 0.18s ease;
+    }
+    .tag-cloud::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      margin-left: -9px;
+      border: 9px solid transparent;
+      border-top-color: #0f172a;
+      filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+    }
+    .tag-hit:hover .tag-cloud,
+    .tag-hit:focus .tag-cloud,
+    .tag-hit.tag-hit--open .tag-cloud {
+      opacity: 1;
+      visibility: visible;
+    }
+    .tag-cloud > strong:first-of-type {
+      display: block;
+      margin-bottom: 6px;
+      color: #7dd3fc;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .tag-cloud strong {
+      color: #bae6fd;
+      font-weight: 700;
+    }
+    .tag-cloud .tag-cloud-use {
+      display: block;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+      color: #a5f3fc;
+      font-size: 0.72rem;
+    }
+    .tag-cloud .tag-cloud-use::before {
+      content: "▸ En el Dashboard MRI / HF: ";
+      font-weight: 700;
+      color: #94a3b8;
+    }
+    .tag-hit:focus-visible {
+      border-radius: 9px;
+      outline: 2px solid #38bdf8;
+      outline-offset: 2px;
+    }
+    .use-case {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border-left: 4px solid;
+    }
+    .use-31 { background: rgba(13, 148, 136, 0.12); border-left-color: #2dd4bf; color: #ccfbf1; }
+    .use-33 { background: rgba(147, 51, 234, 0.12); border-left-color: #c084fc; color: #f3e8ff; }
+    .use-case strong { display: block; margin-bottom: 6px; }
+    footer {
+      margin-top: 26px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: #64748b;
+    }
+    .glossary h3 { margin: 18px 0 10px; font-size: 1rem; color: #cbd5e1; }
+    .glossary ul { margin: 0; padding-left: 1.2em; }
+    .glossary li { margin-bottom: 6px; }
+    code {
+      background: #0f172a;
+      color: #7dd3fc;
+      padding: 0.12em 0.45em;
+      border-radius: 5px;
+      font-size: 0.92em;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+    .card h2 { color: #f1f5f9; }
+    strong { color: #f8fafc; }
+    a.hf-link:focus-visible {
+      outline: 2px solid #38bdf8;
+      outline-offset: 2px;
+    }
+    @media print {
+      body { background: #0c1017; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .wrap { max-width: 100%; padding: 0; }
+      header { box-shadow: none; }
+      .card { box-shadow: none; border: 1px solid #334155; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>📋 Ficha técnica · Modelos LLM (BrainWeb / asistente)</h1>
+      <p>Metadatos Hugging Face, uso en plataforma y enlaces oficiales</p>
+      <span class="badge">🤗 Hugging Face · Meta Llama · NLP / generación de texto</span>
+    </header>
+
+    <div class="card">
+      <h2>
+        <span>🦙 Llama 3.1 8B Instruct</span>
+        <span class="chip chip-hf">HF</span>
+        <span class="chip chip-meta">Meta</span>
+      </h2>
+      <a class="hf-link link-31" href="https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct">
+        🔗 Abrir en Hugging Face — meta-llama/Llama-3.1-8B-Instruct
+      </a>
+      <table>
+        <tr><th>Parámetros</th><td>~8 mil millones (8B) · BF16 · checkpoints en <code>safetensors</code></td></tr>
+        <tr><th>Licencia</th><td>Llama 3.1 Community License (<code>license:llama3.1</code>) · modelo <strong>gated</strong> (aceptar términos en HF)</td></tr>
+        <tr><th>Tarea HF</th><td><strong>Text Generation</strong> (NLP) · modelo causal autoregresivo</td></tr>
+        <tr><th>Base</th><td>Afinado desde <code>Llama-3.1-8B</code> (SFT + RLHF)</td></tr>
+        <tr><th>Contexto</th><td>Hasta 128k tokens (según model card)</td></tr>
+        <tr><th>Idiomas (card)</th><td>EN, DE, FR, IT, PT, HI, ES, TH</td></tr>
+      </table>
+      <div class="tags">
+        <span class="tag-hit" tabindex="0">
+          <span class="tag">transformers</span>
+          <span class="tag-cloud" role="tooltip">
+            <strong>transformers</strong>
+            Etiqueta de la librería <strong>Hugging Face Transformers</strong>: cargar el tokenizer y el modelo con clases como <code>AutoModelForCausalLM</code> y pipelines estándar de la comunidad.
+            <span class="tag-cloud-use">Indica que el checkpoint de Meta sigue las convenciones de Transformers; en BrainWeb el backend puede consumir el mismo modelo vía API de inferencia sin formato propietario.</span>
+          </span>
+        </span>
+        <span class="tag-hit" tabindex="0">
+          <span class="tag">pytorch</span>
+          <span class="tag-cloud" role="tooltip">
+            <strong>pytorch</strong>
+            Los pesos y la referencia de implementación están pensados para el ecosistema <strong>PyTorch</strong> (tensores, CUDA, entrenamiento e inferencia habituales en investigación e industria).
+            <span class="tag-cloud-use">Tu stack Python (Flask + cliente HTTP) encaja con el mundo PyTorch/HF; no implica que ejecutes el modelo localmente, pero sí la compatibilidad del archivo publicado.</span>
+          </span>
+        </span>
+        <span class="tag-hit" tabindex="0">
+          <span class="tag">conversational</span>
+          <span class="tag-cloud" role="tooltip">
+            <strong>conversational</strong>
+            Señala uso previsto en <strong>diálogo</strong>: plantilla de chat con mensajes (roles usuario / asistente), no solo completar una sola frase.
+            <span class="tag-cloud-use">Es la categoría que mejor encaja con el asistente del Dashboard MRI (wizard de selección y Q&amp;A con historial).</span>
+          </span>
+        </span>
+        <span class="tag-hit" tabindex="0">
+          <span class="tag">safetensors</span>
+          <span class="tag-cloud" role="tooltip">
+            <strong>safetensors</strong>
+            Formato de almacenamiento de pesos <strong>sin pickle</strong>: lectura más segura y rápida que formatos antiguos basados en serialización de Python.
+            <span class="tag-cloud-use">Los shards del modelo en HF usan este formato; al descargar o montar servicio reduces riesgo de ejecutar código arbitrario al cargar tensores.</span>
+          </span>
+        </span>
+        <span class="tag-hit" tabindex="0">
+          <span class="tag">text-generation-inference</span>
+          <span class="tag-cloud" role="tooltip">
+            <strong>text-generation-inference · TGI</strong>
+            Pila de servidor de Hugging Face para <strong>LLMs en producción</strong> (colas, batching, streaming, optimizaciones de decodificación).
+            <span class="tag-cloud-use">La etiqueta indica que el repositorio es compatible con TGI si despliegas tu propio endpoint de alto rendimiento, además de Inference API o Endpoints.</span>
+          </span>
+        </span>
+        <span class="tag-hit" tabindex="0">
+          <span class="tag">endpoints_compatible</span>
+          <span class="tag-cloud" role="tooltip">
+            <strong>endpoints_compatible</strong>
+            El modelo puede alojarse en <strong>Hugging Face Inference Endpoints</strong> (URLs gestionadas, escalado, sin administrar VM a mano).
+            <span class="tag-cloud-use">Útil para fijar un despliegue estable en la nube HF; el Dashboard MRI puede apuntar a ese endpoint o a la Inference API según tu configuración.</span>
+          </span>
+        </span>
+        <span class="tag-hit" tabindex="0">
+          <span class="tag">eval-results</span>
+          <span class="tag-cloud" role="tooltip">
+            <strong>eval-results</strong>
+            La tarjeta del modelo enlaza <strong>resultados cuantitativos</strong> en benchmarks públicos (p. ej. razonamiento, conocimiento).
+            <span class="tag-cloud-use">En Llama 3.1 8B la ficha incluye métricas comparables con otros LLM; no altera el comportamiento del chat en tu app, solo documenta calidad estimada en tareas estándar.</span>
+          </span>
+        </span>
+      </div>
+      <div class="use-case use-31">
+        <strong>✨ Rol en el Dashboard MRI · «Selección por lenguaje natural»</strong>
+        Wizard / chat guiado: el usuario expresa en texto libre qué volumen quiere; el modelo ayuda a inferir
+        clase, modalidad, ruido y RF hasta resolver <code>volume_id</code>. Modelo más ligero → menor coste y latencia
+        en el flujo interactivo.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>🦙 Llama 3.3 70B Instruct</span>
+        <span class="chip chip-hf">HF</span>
+        <span class="chip chip-meta">Meta</span>
+      </h2>
+      <a class="hf-link link-33" href="https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct">
+        🔗 Abrir en Hugging Face — meta-llama/Llama-3.3-70B-Instruct
+      </a>
+      <table>
+        <tr><th>Parámetros</th><td>~70 mil millones (70B) · BF16 · <code>safetensors</code> fragmentado</td></tr>
+        <tr><th>Licencia</th><td>Llama 3.3 Community License (<code>license:llama3.3</code>) · modelo <strong>gated</strong></td></tr>
+        <tr><th>Tarea HF</th><td><strong>Text Generation</strong> (NLP) · diálogo multilingüe</td></tr>
+        <tr><th>Base</th><td>Afinado desde <code>Llama-3.1-70B</code> (familia 3.3, lanzamiento dic. 2024)</td></tr>
+        <tr><th>Contexto</th><td>Hasta 128k tokens</td></tr>
+        <tr><th>Idiomas (card)</th><td>EN, DE, FR, IT, PT, HI, ES, TH</td></tr>
+      </table>
+      <div class="tags">
+        <span class="tag-hit" tabindex="0">
+          <span class="tag">transformers</span>
+          <span class="tag-cloud" role="tooltip">
+            <strong>transformers</strong>
+            Etiqueta de la librería <strong>Hugging Face Transformers</strong>: cargar el tokenizer y el modelo con clases como <code>AutoModelForCausalLM</code> y pipelines estándar de la comunidad.
+            <span class="tag-cloud-use">El checkpoint 70B sigue el mismo estándar; el asistente del Dashboard puede usar este modelo vía inferencia remota con la misma convención de HF.</span>
+          </span>
+        </span>
+        <span class="tag-hit" tabindex="0">
+          <span class="tag">pytorch</span>
+          <span class="tag-cloud" role="tooltip">
+            <strong>pytorch</strong>
+            Los pesos y la referencia de implementación están pensados para el ecosistema <strong>PyTorch</strong> (tensores, CUDA, entrenamiento e inferencia habituales en investigación e industria).
+            <span class="tag-cloud-use">Coherente con tu backend Python; el modelo 70B es más exigente en VRAM si alguna vez lo sirves en tu propia GPU.</span>
+          </span>
+        </span>
+        <span class="tag-hit" tabindex="0">
+          <span class="tag">conversational</span>
+          <span class="tag-cloud" role="tooltip">
+            <strong>conversational</strong>
+            Modelo alineado para <strong>diálogo</strong> multimensaje (plantilla de chat, roles usuario/asistente).
+            <span class="tag-cloud-use">Encaja con Q&amp;A contextual sobre el volumen activo: el prompt incluye historial y metadatos del volumen cargado en el visor.</span>
+          </span>
+        </span>
+        <span class="tag-hit" tabindex="0">
+          <span class="tag">safetensors</span>
+          <span class="tag-cloud" role="tooltip">
+            <strong>safetensors</strong>
+            Formato de pesos <strong>sin pickle</strong>, orientado a seguridad y carga eficiente de tensores.
+            <span class="tag-cloud-use">Los muchos shards del 70B se sirven en safetensors; mismo patrón seguro que en el modelo 8B.</span>
+          </span>
+        </span>
+        <span class="tag-hit" tabindex="0">
+          <span class="tag">text-generation-inference</span>
+          <span class="tag-cloud" role="tooltip">
+            <strong>text-generation-inference · TGI</strong>
+            Servidor HF para desplegar LLMs con optimizaciones de producción (streaming, batching).
+            <span class="tag-cloud-use">El 70B suele desplegarse en TGI o proveedores compatibles cuando se necesita latencia controlada y alto caudal de tokens.</span>
+          </span>
+        </span>
+        <span class="tag-hit" tabindex="0">
+          <span class="tag">endpoints_compatible</span>
+          <span class="tag-cloud" role="tooltip">
+            <strong>endpoints_compatible</strong>
+            Compatible con <strong>Inference Endpoints</strong> de Hugging Face (hosting gestionado del modelo).
+            <span class="tag-cloud-use">Alternativa práctica a montar TGI propio para el modelo grande; útil si centralizas el Q&amp;A exigente en un endpoint dedicado.</span>
+          </span>
+        </span>
+      </div>
+      <div class="use-case use-33">
+        <strong>💬 Rol en el Dashboard MRI · «Q&amp;A contextual sobre volumen activo»</strong>
+        Preguntas y respuestas con el <strong>contexto del volumen MRI cargado</strong> (metadatos inyectados en el prompt).
+        Mayor capacidad que 8B → explicaciones más ricas sobre neuroimagen, parámetros del índice y comparaciones,
+        a costa de más tiempo / coste por token.
+      </div>
+    </div>
+
+    <div class="card glossary">
+      <h3>🏷️ Qué significan algunas etiquetas Hugging Face (ambos modelos)</h3>
+      <ul>
+        <li><strong>text-generation</strong> — Tarea de pipeline: generar texto de forma autoregresiva (base del chat).</li>
+        <li><strong>transformers</strong> — Compatible con la librería Hugging Face Transformers.</li>
+        <li><strong>safetensors</strong> — Formato seguro de pesos (carga sin ejecutar código arbitrario del pickle).</li>
+        <li><strong>conversational</strong> — Pensado para diálogo con plantilla de chat (roles user/assistant).</li>
+        <li><strong>pytorch</strong> — Ecosistema de ejecución habitual del checkpoint.</li>
+        <li><strong>text-generation-inference / Inference Endpoints</strong> — Despliegue en stack TGI o Endpoints de HF.</li>
+        <li><strong>region:us</strong> — Región de alojamiento del repositorio en HF.</li>
+      </ul>
+    </div>
+
+    <footer>
+      Documento generado para el Semillero DSI · Enlaces clicables al abrir este HTML en el navegador<br />
+      🤗 Llama · Meta · Plataforma BrainWeb MRI
+    </footer>
+  </div>
+  <script>
+    (function () {
+      var hits = document.querySelectorAll(".tag-hit");
+      var coarse = window.matchMedia("(hover: none), (pointer: coarse)").matches;
+      hits.forEach(function (hit) {
+        hit.addEventListener("click", function (e) {
+          if (!coarse) return;
+          e.preventDefault();
+          var open = hit.classList.toggle("tag-hit--open");
+          hits.forEach(function (h) {
+            if (h !== hit) h.classList.remove("tag-hit--open");
+          });
+        });
+      });
+      document.addEventListener("click", function (e) {
+        if (!e.target.closest(".tag-hit")) {
+          hits.forEach(function (h) { h.classList.remove("tag-hit--open"); });
+        }
+      }, true);
+    })();
+  </script>
+</body>
+</html>

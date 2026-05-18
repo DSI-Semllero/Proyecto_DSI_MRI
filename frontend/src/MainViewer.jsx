@@ -479,13 +479,29 @@ export default function MainViewer() {
       {/* ── Cabecera institucional ─────────────────────────────────────────── */}
       <div className="site-header" style={{ background: "#ffffff", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 24px", boxShadow: "0 1px 4px rgba(0,0,0,0.2)", flexShrink: 0, zIndex: 10 }}>
         <img src={unisimonLogo} alt="Universidad Simón Bolívar" style={{ height: 36, objectFit: "contain" }} />
-        <div className="header-title" style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <span style={{ fontSize: 13, fontWeight: 700, color: "#161b22", letterSpacing: "-0.01em" }}>
-            🧠 Plataforma Interactiva de BrainWeb
-          </span>
-          <span style={{ fontSize: 11, fontWeight: 600, padding: "3px 9px", borderRadius: 20, border: "1px solid #1f6feb", color: "#1f6feb", background: "#1f6feb18" }}>
-            BrainWeb SBD
-          </span>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <div className="header-title" style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", justifyContent: "flex-end" }}>
+            <span style={{ fontSize: 13, fontWeight: 700, color: "#161b22", letterSpacing: "-0.01em" }}>
+              🧠 Plataforma Interactiva de BrainWeb
+            </span>
+            <span style={{ fontSize: 11, fontWeight: 600, padding: "3px 9px", borderRadius: 20, border: "1px solid #1f6feb", color: "#1f6feb", background: "#1f6feb18" }}>
+              BrainWeb SBD
+            </span>
+          </div>
+          <a
+            href="/docs/index.html"
+            style={{
+              fontSize: 12, fontWeight: 700, color: "#7c3aed", textDecoration: "none",
+              whiteSpace: "nowrap", padding: "5px 13px", borderRadius: 20,
+              border: "1px solid #7c3aed55", background: "#7c3aed14",
+              display: "inline-flex", alignItems: "center", gap: 5,
+              transition: "background 0.15s, border-color 0.15s",
+            }}
+            onMouseEnter={(e) => { e.currentTarget.style.background = "#7c3aed26"; e.currentTarget.style.borderColor = "#7c3aed99"; }}
+            onMouseLeave={(e) => { e.currentTarget.style.background = "#7c3aed14"; e.currentTarget.style.borderColor = "#7c3aed55"; }}
+          >
+            📚 Docs
+          </a>
         </div>
       </div>
 

@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ficha técnica · Formato NIfTI (.nii.gz)</title>
+  <style>
+    @page { size: A4; margin: 14mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Noto Sans", "DejaVu Sans", system-ui, sans-serif;
+      color: #d8dee9;
+      background: #0c1017;
+      min-height: 100vh;
+      line-height: 1.45;
+      font-size: 11.5pt;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 28px 24px 40px; }
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+      padding: 22px 18px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #0c0a05 0%, #2a1800 40%, #3d2800 75%, #2a1500 100%);
+      color: #f1f5f9;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(251, 146, 60, 0.18);
+    }
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    header p { margin: 0; opacity: 0.92; font-size: 0.95rem; }
+    .badge {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.55);
+      font-size: 0.82rem;
+      border: 1px solid rgba(251, 146, 60, 0.3);
+      color: #fed7aa;
+    }
+    .back {
+      display: inline-block;
+      margin-bottom: 20px;
+      font-size: 0.85rem;
+      color: #38bdf8;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .back:hover { text-decoration: underline; }
+    .card {
+      margin-bottom: 22px;
+      padding: 22px 22px 20px;
+      border-radius: 16px;
+      background: #141b26;
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+      page-break-inside: avoid;
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+    .chip {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 8px;
+      vertical-align: middle;
+      display: inline-block;
+      margin-right: 6px;
+      margin-bottom: 4px;
+    }
+    .chip-nifti  { background: #3d1c08; color: #fdba74; }
+    .chip-nibabel { background: #0f2a1a; color: #86efac; }
+    .chip-ras    { background: #1e1040; color: #c4b5fd; }
+
+    /* overflow wrapper for wide tables on mobile */
+    .tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 12px 0 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      min-width: 520px;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      vertical-align: top;
+    }
+    th { background: #1c2633; color: #94a3b8; font-weight: 700; width: 34%; }
+    tr:last-child td, tr:last-child th { border-bottom: none; }
+
+    code {
+      background: #0f172a;
+      color: #7dd3fc;
+      padding: 0.12em 0.45em;
+      border-radius: 5px;
+      font-size: 0.92em;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+    pre {
+      background: #0f172a;
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      border-radius: 10px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      color: #e2e8f0;
+      margin: 14px 0 0;
+    }
+    pre code { background: none; border: none; padding: 0; font-size: inherit; color: inherit; }
+
+    /* RAS diagram (pure CSS) */
+    .ras-diagram {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin: 16px 0 8px;
+      flex-wrap: wrap;
+    }
+    .ras-box {
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-family: monospace;
+      text-align: center;
+      line-height: 1.5;
+    }
+    .ras-vox { background: #1a2233; border: 1px solid rgba(56,189,248,0.3); color: #7dd3fc; }
+    .ras-world { background: #251830; border: 1px solid rgba(167,139,250,0.35); color: #c4b5fd; }
+    .ras-arrow { color: #64748b; font-size: 1.3rem; }
+    .ras-label {
+      display: inline-block;
+      background: #1c2633;
+      border: 1px solid rgba(251,146,60,0.3);
+      color: #fdba74;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    /* use-case boxes */
+    .use-case {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border-left: 4px solid;
+    }
+    .use-orange { background: rgba(251,146,60,0.1); border-left-color: #fb923c; color: #fed7aa; }
+    .use-green  { background: rgba(74,222,128,0.1); border-left-color: #4ade80; color: #bbf7d0; }
+    .use-case strong { display: block; margin-bottom: 6px; color: #f8fafc; }
+
+    /* interactive tooltip tags */
+    .tags { margin-top: 14px; padding-top: 4px; line-height: 1.2; }
+    .tag-hit {
+      position: relative;
+      display: inline-block;
+      margin: 0 8px 10px 0;
+      vertical-align: bottom;
+      outline: none;
+    }
+    .tag-hit .tag {
+      cursor: help;
+      display: inline-block;
+      font-size: 0.72rem;
+      padding: 4px 9px;
+      border-radius: 7px;
+      background: #1e293b;
+      color: #a8b8cc;
+      font-weight: 600;
+      white-space: nowrap;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      user-select: none;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .tag-hit:hover .tag,
+    .tag-hit:focus .tag,
+    .tag-hit.tag-hit--open .tag {
+      background: #273549;
+      border-color: rgba(251, 146, 60, 0.45);
+      color: #e2e8f0;
+    }
+    .tag-cloud {
+      position: absolute;
+      z-index: 100;
+      left: 50%;
+      bottom: calc(100% + 12px);
+      transform: translateX(-50%);
+      width: min(300px, calc(100vw - 48px));
+      padding: 12px 14px 13px;
+      background: linear-gradient(165deg, #1a2332 0%, #0f172a 100%);
+      border: 1px solid rgba(251, 146, 60, 0.4);
+      border-radius: 14px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.25), 0 18px 40px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.06);
+      font-size: 0.76rem;
+      font-weight: 500;
+      line-height: 1.5;
+      color: #cbd5e1;
+      text-align: left;
+      white-space: normal;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.18s ease, visibility 0.18s ease;
+    }
+    .tag-cloud::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      margin-left: -9px;
+      border: 9px solid transparent;
+      border-top-color: #0f172a;
+      filter: drop-shadow(0 2px 2px rgba(0,0,0,0.35));
+    }
+    .tag-hit:hover .tag-cloud,
+    .tag-hit:focus .tag-cloud,
+    .tag-hit.tag-hit--open .tag-cloud { opacity: 1; visibility: visible; }
+    .tag-cloud > strong:first-of-type {
+      display: block;
+      margin-bottom: 6px;
+      color: #fdba74;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .tag-cloud strong { color: #fed7aa; font-weight: 700; }
+    .tag-cloud .tag-cloud-use {
+      display: block;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(148,163,184,0.2);
+      color: #fdba74;
+      font-size: 0.72rem;
+    }
+    .tag-cloud .tag-cloud-use::before {
+      content: "▸ En el proyecto BrainWeb: ";
+      font-weight: 700;
+      color: #94a3b8;
+    }
+    .tag-hit:focus-visible {
+      border-radius: 9px;
+      outline: 2px solid #fb923c;
+      outline-offset: 2px;
+    }
+
+    footer {
+      margin-top: 26px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: #64748b;
+    }
+    strong { color: #f8fafc; }
+    @media print {
+      body { background: #0c1017; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .wrap { max-width: 100%; padding: 0; }
+      header { box-shadow: none; }
+      .card { box-shadow: none; border: 1px solid #334155; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="/docs/index.html">← Volver al centro de documentación</a>
+    <header>
+      <h1>🧩 Ficha técnica · Formato NIfTI (.nii.gz)</h1>
+      <p>Estructura del archivo, transformada afín, espacio RAS y uso con nibabel</p>
+      <span class="badge">🧠 Neuroimagen · nibabel · voxel space · BrainWeb SBD</span>
+    </header>
+
+    <!-- SECCIÓN 1: ESTRUCTURA NIfTI-1 -->
+    <div class="card">
+      <h2>
+        <span>📋 Estructura del archivo NIfTI-1</span>
+        <span class="chip chip-nifti">NIfTI-1</span>
+      </h2>
+      <p style="font-size:0.88rem;color:#94a3b8;margin:0 0 12px;">
+        NIfTI-1 es el estándar de facto para neuroimagen. Un archivo <code>.nii.gz</code> es
+        un cabecera de <strong>348 bytes fijos</strong> seguida de los datos volumétricos, todo comprimido con gzip.
+        BrainWeb genera NIfTI-1 en la conversión desde MINC.
+      </p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Campo</th><th>Tipo / Tamaño</th><th>Descripción</th></tr></thead>
+          <tbody>
+            <tr><td><code>sizeof_hdr</code></td><td>int32 · 4 B</td><td>Siempre <strong>348</strong> (marca NIfTI-1). NIfTI-2 usa 540.</td></tr>
+            <tr><td><code>dim[0..7]</code></td><td>int16[8] · 16 B</td><td><code>dim[0]</code> = número de dimensiones (3 para volumen). <code>dim[1..3]</code> = tamaños X, Y, Z en vóxeles.</td></tr>
+            <tr><td><code>datatype</code></td><td>int16 · 2 B</td><td>Tipo de dato de los vóxeles (16 = FLOAT32 en BrainWeb; 512 = UINT16).</td></tr>
+            <tr><td><code>pixdim[1..3]</code></td><td>float32[4] · 16 B</td><td>Tamaño del vóxel en mm por eje. BrainWeb 1 mm: todos son <strong>1.0</strong>.</td></tr>
+            <tr><td><code>vox_offset</code></td><td>float32 · 4 B</td><td>Offset en bytes al inicio de los datos (≥ 352 para NIfTI-1).</td></tr>
+            <tr><td><code>sform_code</code></td><td>int16 · 2 B</td><td>Método de coordenadas reales (1 = scanner, 4 = MNI). Preferir sobre <code>qform</code>.</td></tr>
+            <tr><td><code>srow_x/y/z</code></td><td>float32[4] · 12 B c/u</td><td>Filas de la transformada afín 4×4 que mapea índices de vóxel a mm en espacio real.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 2: ESPACIO DE VÓXELES vs RAS -->
+    <div class="card">
+      <h2>
+        <span>🗺️ Espacio de vóxeles vs espacio RAS</span>
+        <span class="chip chip-ras">RAS</span>
+      </h2>
+      <div class="ras-diagram">
+        <div class="ras-box ras-vox">
+          índice i, j, k<br/>
+          <span style="font-size:0.72rem;color:#64748b;">(0…180, 0…216, 0…180)</span>
+        </div>
+        <div class="ras-arrow">→</div>
+        <div class="ras-label">affine 4×4</div>
+        <div class="ras-arrow">→</div>
+        <div class="ras-box ras-world">
+          mm x, y, z<br/>
+          <span style="font-size:0.72rem;color:#94a3b8;">(espacio RAS / MNI)</span>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Eje RAS</th><th>Dirección anatómica</th><th>Espacio de referencia</th></tr></thead>
+          <tbody>
+            <tr><td><strong>R</strong> (Right)</td><td>Derecha del sujeto → positivo</td><td rowspan="3" style="vertical-align:middle;color:#94a3b8;">Espacio MNI 152 (1 mm isótropo, 181×217×181 vóxeles)</td></tr>
+            <tr><td><strong>A</strong> (Anterior)</td><td>Frente del sujeto → positivo</td></tr>
+            <tr><td><strong>S</strong> (Superior)</td><td>Arriba (cráneo) → positivo</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="use-case use-orange" style="margin-top:16px;">
+        <strong>BrainWeb SBD — resolución isótropa 1 mm</strong>
+        Todos los volúmenes BrainWeb son <strong>181 × 217 × 181</strong> vóxeles con
+        <code>pixdim = [1.0, 1.0, 1.0]</code> mm. El origen del espacio está en el punto de comisura anterior (MNI).
+      </div>
+    </div>
+
+    <!-- SECCIÓN 3: TRANSFORMADA AFÍN -->
+    <div class="card">
+      <h2>
+        <span>📐 Transformada afín</span>
+        <span class="chip chip-nibabel">nibabel</span>
+      </h2>
+      <p style="font-size:0.88rem;color:#94a3b8;margin:0 0 10px;">
+        La afín 4×4 combina rotación/reflexión de orientación <strong>R</strong> y traslación <strong>T</strong>:
+      </p>
+      <pre><code>⎡ vox_sz·r00  vox_sz·r01  vox_sz·r02  tx ⎤
+⎢ vox_sz·r10  vox_sz·r11  vox_sz·r12  ty ⎥
+⎢ vox_sz·r20  vox_sz·r21  vox_sz·r22  tz ⎥
+⎣     0           0           0        1  ⎦</code></pre>
+      <p style="font-size:0.85rem;color:#94a3b8;margin:12px 0 6px;">
+        Lectura con nibabel (Python):
+      </p>
+      <pre><code>import nibabel as nib
+import numpy as np
+
+img    = nib.load("normal_t1_pn0_rf0.nii.gz")
+affine = img.affine          # ndarray (4, 4)
+data   = img.get_fdata()     # ndarray (181, 217, 181) — BrainWeb 1 mm
+header = img.header
+
+print(img.shape)             # (181, 217, 181)
+print(affine[:3, :3])        # rotación × escala
+print(header["pixdim"][1:4]) # [1. 1. 1.]</code></pre>
+      <div class="use-case use-green" style="margin-top:16px;">
+        <strong>Mapeo de ejes en el proyecto BrainWeb MRI</strong>
+        El endpoint <code>/slice</code> mapea las dimensiones del volumen MNC así:<br/>
+        <code>dim0 = sagital</code> &nbsp;·&nbsp; <code>dim1 = coronal</code> &nbsp;·&nbsp; <code>dim2 = axial</code><br/>
+        Los índices por defecto son la mitad del eje correspondiente (<code>routes/volumes.py:113</code>).
+      </div>
+    </div>
+
+    <!-- SECCIÓN 4: USO EN EL PROYECTO -->
+    <div class="card">
+      <h2>
+        <span>🔧 Uso en el proyecto</span>
+        <span class="chip chip-nibabel">nibabel</span>
+        <span class="chip chip-nifti">on-the-fly</span>
+      </h2>
+      <p style="font-size:0.88rem;color:#94a3b8;margin:0 0 10px;">
+        El servicio <code>file_service.py</code> convierte <code>.mnc.gz</code> → <code>.nii.gz</code>
+        al vuelo sin almacenamiento permanente:
+      </p>
+      <pre><code># services/file_service.py (patrón simplificado)
+def convert_to_nifti(mnc_path: Path) -> tuple[Path, str | None]:
+    img     = nib.load(str(mnc_path))
+    out_dir = Path(tempfile.mkdtemp())
+    out     = out_dir / (mnc_path.stem.replace(".mnc", "") + ".nii.gz")
+    nib.save(img, str(out))
+    return out, None          # (ruta_nii, None si OK)</code></pre>
+      <p style="font-size:0.85rem;color:#94a3b8;margin:12px 0 0;">
+        El cliente descarga el <code>.nii.gz</code> generado vía
+        <code>GET /api/volumes/&lt;volume_id&gt;/nifti</code>.
+        El visor 3D en el frontend (NiiVue / nifti-reader-js) lo consume directamente en el navegador.
+      </p>
+    </div>
+
+    <!-- SECCIÓN 5: TAGS -->
+    <div class="card">
+      <h2>🏷️ Conceptos clave</h2>
+      <div class="tags">
+        <span class="tag-hit" tabindex="0">
+          <span class="tag">voxel</span>
+          <span class="tag-cloud" role="tooltip">
+            <strong>voxel</strong>
+            Unidad cúbica mínima de un volumen 3D, análogo al píxel en 2D. En NIfTI cada vóxel almacena
+            una intensidad de señal MRI. <strong>Tamaño</strong>: definido por <code>pixdim</code>.
+            <span class="tag-cloud-use">BrainWeb usa vóxeles isótropos de 1 mm³. Los datos se acceden como array NumPy <code>[i, j, k]</code>.</span>
+          </span>
+        </span>
+        <span class="tag-hit" tabindex="0">
+          <span class="tag">affine</span>
+          <span class="tag-cloud" role="tooltip">
+            <strong>affine (transformada afín)</strong>
+            Matriz 4×4 que convierte índices de vóxel <code>(i, j, k)</code> a coordenadas en mm
+            en el espacio de referencia. Encapsula escala (tamaño de vóxel), orientación y origen.
+            <span class="tag-cloud-use">Accesible vía <code>img.affine</code> en nibabel. Necesario para proyectar puntos del volumen a coordenadas anatómicas reales.</span>
+          </span>
+        </span>
+        <span class="tag-hit" tabindex="0">
+          <span class="tag">RAS</span>
+          <span class="tag-cloud" role="tooltip">
+            <strong>RAS (Right-Anterior-Superior)</strong>
+            Convención de orientación de ejes para espacios de coordenadas de neuroimagen.
+            El eje X apunta a la derecha, Y al frente y Z hacia arriba. Es la convención estándar en MNI.
+            <span class="tag-cloud-use">Los volúmenes BrainWeb están en espacio MNI (RAS). nibabel expone la orientación vía <code>nib.aff2axcodes(img.affine)</code>.</span>
+          </span>
+        </span>
+        <span class="tag-hit" tabindex="0">
+          <span class="tag">sform</span>
+          <span class="tag-cloud" role="tooltip">
+            <strong>sform (scanner form)</strong>
+            Uno de los dos métodos de la cabecera NIfTI para codificar la afín. Preferido sobre <code>qform</code>
+            cuando <code>sform_code &gt; 0</code>. Almacena la afín directamente en <code>srow_x/y/z</code>.
+            <span class="tag-cloud-use">nibabel selecciona automáticamente la afín correcta al cargar. Puedes forzar con <code>img.set_sform(affine)</code>.</span>
+          </span>
+        </span>
+        <span class="tag-hit" tabindex="0">
+          <span class="tag">qform</span>
+          <span class="tag-cloud" role="tooltip">
+            <strong>qform (quaternion form)</strong>
+            Método alternativo de la cabecera NIfTI para codificar orientación usando cuaterniones.
+            Menos flexible que <code>sform</code>: solo soporta rotaciones sin cizallamiento.
+            <span class="tag-cloud-use">En BrainWeb generalmente <code>sform_code = 1</code> o <code>4</code> es suficiente; nibabel usa la sform cuando está disponible.</span>
+          </span>
+        </span>
+        <span class="tag-hit" tabindex="0">
+          <span class="tag">nibabel</span>
+          <span class="tag-cloud" role="tooltip">
+            <strong>nibabel</strong>
+            Librería Python para leer y escribir formatos de neuroimagen: NIfTI, MINC, ANALYZE, GIFTI.
+            Expone datos como arrays NumPy y metadatos vía <code>img.header</code>.
+            <span class="tag-cloud-use">Dependencia clave del backend Flask (listada en <code>requirements.txt</code>). Usada en <code>file_service.py</code> y en el endpoint <code>/slice</code>.</span>
+          </span>
+        </span>
+        <span class="tag-hit" tabindex="0">
+          <span class="tag">MNI</span>
+          <span class="tag-cloud" role="tooltip">
+            <strong>MNI (Montreal Neurological Institute)</strong>
+            Espacio de referencia estándar para comparar cerebros entre sujetos, basado en un promedio
+            de 152 sujetos sanos (MNI152). Resolución 1 mm isótropa, dimensiones 182×218×182.
+            <span class="tag-cloud-use">BrainWeb SBD simula volúmenes en este espacio. Las coordenadas mm del <code>affine</code> corresponden al espacio MNI.</span>
+          </span>
+        </span>
+      </div>
+    </div>
+
+    <footer>
+      Documento generado para el Semillero DSI — Plataforma BrainWeb MRI<br/>
+      NIfTI · nibabel · Universidad Simón Bolívar
+    </footer>
+  </div>
+  <script>
+    (function () {
+      var hits = document.querySelectorAll(".tag-hit");
+      var coarse = window.matchMedia("(hover: none), (pointer: coarse)").matches;
+      hits.forEach(function (hit) {
+        hit.addEventListener("click", function (e) {
+          if (!coarse) return;
+          e.preventDefault();
+          var open = hit.classList.toggle("tag-hit--open");
+          hits.forEach(function (h) { if (h !== hit) h.classList.remove("tag-hit--open"); });
+        });
+      });
+      document.addEventListener("click", function (e) {
+        if (!e.target.closest(".tag-hit")) {
+          hits.forEach(function (h) { h.classList.remove("tag-hit--open"); });
+        }
+      }, true);
+    })();
+  </script>
+</body>
+</html>

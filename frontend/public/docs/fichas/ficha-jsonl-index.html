@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ficha técnica · Índice JSONL — BrainWeb SBD</title>
+  <style>
+    @page { size: A4; margin: 14mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Noto Sans", "DejaVu Sans", system-ui, sans-serif;
+      color: #d8dee9;
+      background: #0c1017;
+      min-height: 100vh;
+      line-height: 1.45;
+      font-size: 11.5pt;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 28px 24px 40px; }
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+      padding: 22px 18px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #0d0c05 0%, #231c00 40%, #332a00 75%, #1e1500 100%);
+      color: #f1f5f9;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(251, 191, 36, 0.2);
+    }
+    header h1 { margin: 0 0 8px; font-size: 1.55rem; font-weight: 800; letter-spacing: -0.02em; }
+    header p  { margin: 0; opacity: 0.92; font-size: 0.95rem; }
+    .badge {
+      display: inline-block; margin-top: 12px; padding: 6px 14px;
+      border-radius: 999px; background: rgba(15,23,42,0.55); font-size: 0.82rem;
+      border: 1px solid rgba(251,191,36,0.3); color: #fde68a;
+    }
+    .back {
+      display: inline-block; margin-bottom: 20px; font-size: 0.85rem;
+      color: #38bdf8; text-decoration: none; font-weight: 600;
+    }
+    .back:hover { text-decoration: underline; }
+    .card {
+      margin-bottom: 22px; padding: 22px 22px 20px; border-radius: 16px;
+      background: #141b26; border: 1px solid rgba(148,163,184,0.12);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.35); page-break-inside: avoid;
+    }
+    .card h2 { margin: 0 0 14px; font-size: 1.1rem; font-weight: 700; color: #f1f5f9; }
+    .chip {
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; padding: 4px 10px; border-radius: 8px;
+      vertical-align: middle; display: inline-block; margin-right: 6px; margin-bottom: 4px;
+    }
+    .chip-jsonl  { background: #231c00; color: #fde68a; }
+    .chip-py     { background: #0f2a1a; color: #86efac; }
+    .chip-path   { background: #0f1e3d; color: #93c5fd; }
+
+    .tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 12px 0 0; }
+    table {
+      width: 100%; border-collapse: collapse; font-size: 0.87rem; min-width: 480px;
+    }
+    th, td {
+      text-align: left; padding: 8px 10px;
+      border-bottom: 1px solid rgba(148,163,184,0.12); vertical-align: top;
+    }
+    th { background: #1c2633; color: #94a3b8; font-weight: 700; }
+    tr:last-child td, tr:last-child th { border-bottom: none; }
+
+    code {
+      background: #0f172a; color: #7dd3fc; padding: 0.12em 0.45em;
+      border-radius: 5px; font-size: 0.9em; border: 1px solid rgba(56,189,248,0.2);
+    }
+    pre {
+      background: #0f172a; border: 1px solid rgba(251,191,36,0.18);
+      border-radius: 10px; padding: 14px 16px; overflow-x: auto;
+      font-size: 0.83rem; line-height: 1.6; color: #e2e8f0; margin: 14px 0 0;
+    }
+    pre code { background: none; border: none; padding: 0; font-size: inherit; color: inherit; }
+
+    /* path normalization diagram */
+    .path-flow {
+      display: flex; flex-direction: column; gap: 6px;
+      margin: 14px 0 8px; font-size: 0.83rem; font-family: monospace;
+    }
+    .path-row {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .path-label {
+      font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 2px 8px; border-radius: 5px; white-space: nowrap; flex-shrink: 0;
+    }
+    .lbl-new  { background: #0f2a1a; color: #86efac; }
+    .lbl-lin  { background: #0f1e3d; color: #93c5fd; }
+    .lbl-win  { background: #1e1040; color: #c4b5fd; }
+    .lbl-out  { background: #231c00; color: #fde68a; }
+    .path-val { color: #94a3b8; }
+    .path-arr { color: #475569; flex-shrink: 0; }
+    .path-seg { color: #fde68a; font-weight: 700; }
+
+    /* use-case boxes */
+    .use-case { margin-top: 14px; padding: 14px 16px; border-radius: 12px; border-left: 4px solid; }
+    .use-amber  { background: rgba(251,191,36,0.1);  border-left-color: #fbbf24; color: #fef3c7; }
+    .use-green  { background: rgba(74,222,128,0.1);  border-left-color: #4ade80; color: #bbf7d0; }
+    .use-case strong { display: block; margin-bottom: 6px; color: #f8fafc; }
+
+    /* rebuild steps */
+    .steps { margin: 14px 0 0; counter-reset: step; }
+    .step {
+      display: flex; gap: 12px; margin-bottom: 12px; align-items: flex-start;
+    }
+    .step-num {
+      counter-increment: step;
+      flex-shrink: 0;
+      width: 24px; height: 24px; border-radius: 50%;
+      background: #231c00; border: 1px solid rgba(251,191,36,0.4);
+      color: #fde68a; font-size: 0.72rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .step-num::before { content: counter(step); }
+    .step-body { font-size: 0.88rem; color: #d8dee9; padding-top: 3px; }
+
+    /* tags */
+    .tags { margin-top: 14px; padding-top: 4px; line-height: 1.2; }
+    .tag-hit {
+      position: relative; display: inline-block;
+      margin: 0 8px 10px 0; vertical-align: bottom; outline: none;
+    }
+    .tag-hit .tag {
+      cursor: help; display: inline-block; font-size: 0.72rem; padding: 4px 9px;
+      border-radius: 7px; background: #1e293b; color: #a8b8cc; font-weight: 600;
+      white-space: nowrap; border: 1px solid rgba(148,163,184,0.15); user-select: none;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .tag-hit:hover .tag, .tag-hit:focus .tag, .tag-hit.tag-hit--open .tag {
+      background: #273549; border-color: rgba(251,191,36,0.45); color: #e2e8f0;
+    }
+    .tag-cloud {
+      position: absolute; z-index: 100; left: 50%; bottom: calc(100% + 12px);
+      transform: translateX(-50%); width: min(300px, calc(100vw - 48px));
+      padding: 12px 14px 13px;
+      background: linear-gradient(165deg, #1a2332 0%, #0f172a 100%);
+      border: 1px solid rgba(251,191,36,0.4); border-radius: 14px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.25), 0 18px 40px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.06);
+      font-size: 0.76rem; font-weight: 500; line-height: 1.5; color: #cbd5e1;
+      text-align: left; white-space: normal; pointer-events: none;
+      opacity: 0; visibility: hidden;
+      transition: opacity 0.18s ease, visibility 0.18s ease;
+    }
+    .tag-cloud::after {
+      content: ""; position: absolute; top: 100%; left: 50%; margin-left: -9px;
+      border: 9px solid transparent; border-top-color: #0f172a;
+      filter: drop-shadow(0 2px 2px rgba(0,0,0,0.35));
+    }
+    .tag-hit:hover .tag-cloud, .tag-hit:focus .tag-cloud, .tag-hit.tag-hit--open .tag-cloud {
+      opacity: 1; visibility: visible;
+    }
+    .tag-cloud > strong:first-of-type { display: block; margin-bottom: 6px; color: #fde68a; font-size: 0.8rem; font-weight: 700; }
+    .tag-cloud strong { color: #fef3c7; font-weight: 700; }
+    .tag-cloud .tag-cloud-use {
+      display: block; margin-top: 8px; padding-top: 8px;
+      border-top: 1px solid rgba(148,163,184,0.2); color: #fde68a; font-size: 0.72rem;
+    }
+    .tag-cloud .tag-cloud-use::before { content: "▸ En el proyecto: "; font-weight: 700; color: #94a3b8; }
+    .tag-hit:focus-visible { border-radius: 9px; outline: 2px solid #fbbf24; outline-offset: 2px; }
+
+    footer { margin-top: 26px; text-align: center; font-size: 0.78rem; color: #64748b; }
+    strong { color: #f8fafc; }
+    @media print {
+      body { background: #0c1017; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .wrap { max-width: 100%; padding: 0; }
+      header { box-shadow: none; }
+      .card { box-shadow: none; border: 1px solid #334155; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="/docs/index.html">← Volver al centro de documentación</a>
+    <header>
+      <h1>🗂️ Ficha técnica · Índice JSONL — BrainWeb SBD</h1>
+      <p>Schema, portabilidad de rutas, script de reconstrucción y lógica de filtrado</p>
+      <span class="badge">📦 Pipeline · JSONL · metadata · portabilidad</span>
+    </header>
+
+    <!-- SECCIÓN 1: SCHEMA -->
+    <div class="card">
+      <h2>
+        <span>📋 Schema del índice</span>
+        <span class="chip chip-jsonl">JSONL</span>
+      </h2>
+      <p style="font-size:0.88rem;color:#94a3b8;margin:0 0 12px;">
+        El archivo <code>DataBase/metadata/volumes/index.jsonl</code> contiene una línea JSON por volumen.
+        108 líneas en total para la configuración estándar de BrainWeb SBD.
+      </p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Campo</th><th>Tipo</th><th>Ejemplo</th><th>Descripción</th></tr></thead>
+          <tbody>
+            <tr><td><code>volume_id</code></td><td>string</td><td><code>"ms_t2_pn3_rf20"</code></td><td>Identificador único. Clave primaria del índice.</td></tr>
+            <tr><td><code>class</code></td><td>string</td><td><code>"ms"</code></td><td><code>normal</code> o <code>ms</code> (esclerosis múltiple).</td></tr>
+            <tr><td><code>modality</code></td><td>string</td><td><code>"T2"</code></td><td>Modalidad MRI en mayúscula: <code>T1</code>, <code>T2</code>, <code>PD</code>.</td></tr>
+            <tr><td><code>noise</code></td><td>string</td><td><code>"3"</code></td><td>Nivel de ruido Gaussiano en %. Almacenado como string.</td></tr>
+            <tr><td><code>rf</code></td><td>string</td><td><code>"20"</code></td><td>Inhomogeneidad RF en %. Almacenado como string.</td></tr>
+            <tr><td><code>path</code></td><td>string</td><td><code>"ms/T2/ms_t2_pn3_rf20.mnc.gz"</code></td><td>Ruta relativa POSIX al archivo desde <code>data/raw/</code>.</td></tr>
+            <tr><td><code>size_bytes</code></td><td>integer</td><td><code>2883584</code></td><td>Tamaño del archivo comprimido en disco.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size:0.84rem;color:#94a3b8;margin:12px 0 0;">
+        Línea JSONL de ejemplo:
+      </p>
+      <pre><code>{"volume_id": "ms_t2_pn3_rf20", "class": "ms", "modality": "T2", "noise": "3", "rf": "20", "path": "ms/T2/ms_t2_pn3_rf20.mnc.gz", "size_bytes": 2883584}</code></pre>
+    </div>
+
+    <!-- SECCIÓN 2: PORTABILIDAD DE RUTAS -->
+    <div class="card">
+      <h2>
+        <span>🌐 Estrategia de portabilidad de rutas</span>
+        <span class="chip chip-path">Cross-platform</span>
+      </h2>
+      <p style="font-size:0.88rem;color:#94a3b8;margin:0 0 12px;">
+        El índice puede contener rutas en 3 formatos distintos (por compatibilidad histórica).
+        La función <code>_normalize_path()</code> en <code>index_service.py</code> siempre extrae
+        los <strong>últimos 3 segmentos</strong> — que son siempre <code>class/MODALITY/filename.mnc.gz</code>
+        — y los reensambla bajo el <code>DATA_DIR</code> local.
+      </p>
+      <div class="path-flow">
+        <div class="path-row">
+          <span class="path-label lbl-new">Nuevo (relativo)</span>
+          <span class="path-val">"ms/T2/ms_t2_pn3_rf20.mnc.gz"</span>
+          <span class="path-arr">→</span>
+          <span class="path-seg">ms/T2/ms_t2_pn3_rf20.mnc.gz</span>
+        </div>
+        <div class="path-row">
+          <span class="path-label lbl-lin">Abs. Linux</span>
+          <span class="path-val">"/media/user/disk/data/raw/ms/T2/ms_t2_pn3_rf20.mnc.gz"</span>
+          <span class="path-arr">→</span>
+          <span class="path-seg">ms/T2/ms_t2_pn3_rf20.mnc.gz</span>
+        </div>
+        <div class="path-row">
+          <span class="path-label lbl-win">Abs. Windows</span>
+          <span class="path-val">"C:\\Users\\...\\ms\\T2\\ms_t2_pn3_rf20.mnc.gz"</span>
+          <span class="path-arr">→</span>
+          <span class="path-seg">ms/T2/ms_t2_pn3_rf20.mnc.gz</span>
+        </div>
+      </div>
+      <p style="font-size:0.84rem;color:#94a3b8;margin:10px 0 6px;">
+        Implementación (<code>services/index_service.py</code>):
+      </p>
+      <pre><code>def _normalize_path(raw_path: str) -> str:
+    normalized = raw_path.replace("\\", "/")
+    parts = [p for p in normalized.split("/") if p]
+    # Los últimos 3 segmentos: class / MODALITY / filename.mnc.gz
+    relative = "/".join(parts[-3:]) if len(parts) >= 3 else "/".join(parts)
+    return str(DATA_DIR / Path(relative))</code></pre>
+      <div class="use-case use-amber" style="margin-top:14px;">
+        <strong>Beneficio: el índice es portable entre máquinas</strong>
+        Un <code>index.jsonl</code> generado en Windows con rutas absolutas funciona sin modificación
+        en Linux (y viceversa). Solo se require que <code>DATA_DIR</code> apunte a la carpeta correcta
+        en la máquina destino.
+      </div>
+    </div>
+
+    <!-- SECCIÓN 3: REBUILD_INDEX -->
+    <div class="card">
+      <h2>
+        <span>🔧 Script <code>rebuild_index.py</code></span>
+        <span class="chip chip-py">Python</span>
+      </h2>
+      <p style="font-size:0.88rem;color:#94a3b8;margin:0 0 12px;">
+        Reconstruye <code>index.jsonl</code> desde cero escaneando los archivos en disco.
+        Usar cuando el índice está desincronizado, tras copiar archivos entre máquinas, o tras corrupción.
+      </p>
+      <div class="steps">
+        <div class="step">
+          <span class="step-num"></span>
+          <div class="step-body">Escanea <code>DataBase/data/raw/</code> recursivamente buscando archivos <code>*.mnc.gz</code>.</div>
+        </div>
+        <div class="step">
+          <span class="step-num"></span>
+          <div class="step-body">Para cada archivo, llama a <code>parse_filename()</code> que extrae los 4 campos del nombre: <code>{class}_{mod}_pn{noise}_rf{rf}.mnc.gz</code>. Si el nombre no coincide, imprime <code>SKIP</code> y continúa.</div>
+        </div>
+        <div class="step">
+          <span class="step-num"></span>
+          <div class="step-body">Agrega <code>path</code> como ruta POSIX relativa a <code>data/raw/</code> usando <code>filepath.relative_to(DATA_DIR).as_posix()</code> — nunca backslashes, nunca rutas absolutas.</div>
+        </div>
+        <div class="step">
+          <span class="step-num"></span>
+          <div class="step-body">Agrega <code>size_bytes</code> con <code>filepath.stat().st_size</code>.</div>
+        </div>
+        <div class="step">
+          <span class="step-num"></span>
+          <div class="step-body">Escribe todas las entradas como JSON lines a <code>metadata/volumes/index.jsonl</code>, sobreescribiendo el archivo anterior.</div>
+        </div>
+      </div>
+      <div class="use-case use-green" style="margin-top:14px;">
+        <strong>Uso</strong>
+        <code>python DataBase/scripts/rebuild_index.py</code><br/>
+        <span style="font-size:0.84rem;color:#94a3b8;font-weight:400;">
+          Salida esperada: <code>Wrote 108 entries to …/index.jsonl</code>
+        </span>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 4: FILTRADO Y PAGINACIÓN -->
+    <div class="card">
+      <h2>
+        <span>🔍 Filtrado y paginación</span>
+        <span class="chip chip-py">index_service</span>
+      </h2>
+      <p style="font-size:0.88rem;color:#94a3b8;margin:0 0 10px;">
+        <code>filter_volumes()</code> aplica filtros acumulativos sobre la lista cargada en memoria.
+        <code>paginate()</code> devuelve el slice solicitado junto con el total.
+      </p>
+      <pre><code># services/index_service.py
+
+def filter_volumes(volumes, class_filter=None, modality=None, noise=None, rf=None):
+    result = volumes
+    if class_filter:
+        result = [v for v in result if v["class"] == class_filter]
+    if modality:
+        result = [v for v in result if v["modality"].upper() == modality.upper()]
+    if noise:
+        result = [v for v in result if v["noise"] == noise]
+    if rf:
+        result = [v for v in result if v["rf"] == rf]
+    return result
+
+def paginate(items, page, page_size):
+    total = len(items)
+    start = (page - 1) * page_size
+    return items[start : start + page_size], total</code></pre>
+      <p style="font-size:0.84rem;color:#94a3b8;margin:14px 0 6px;">
+        El chat LLM usa además un <strong>fallback por aproximación</strong> para resolver
+        <code>volume_id</code> cuando los parámetros del usuario no coinciden exactamente:
+      </p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Paso</th><th>Estrategia de búsqueda</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Match exacto en los 4 campos (class, modality, noise, rf)</td></tr>
+            <tr><td>2</td><td>Relajar <code>noise</code>: mismo class + modality + rf, cualquier ruido</td></tr>
+            <tr><td>3</td><td>Relajar <code>rf</code>: mismo class + modality + noise, cualquier RF</td></tr>
+            <tr><td>4</td><td>Relajar ambos: solo class + modality coinciden</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 5: DOWNLOAD VS REBUILD -->
+    <div class="card">
+      <h2>⚖️ <code>download_sbd.py</code> vs <code>rebuild_index.py</code></h2>
+      <div class="use-case use-amber">
+        <strong>📥 download_sbd.py — adquisición de datos</strong>
+        Descarga los archivos <code>.mnc.gz</code> desde la API de BrainWeb (endpoints distintos para
+        sujeto normal y MS). Escribe logs de ejecución en <code>metadata/runs/run_&lt;ts&gt;.json</code>
+        y actualiza el índice. <strong>Usar cuando necesitas descargar o actualizar los archivos.</strong>
+      </div>
+      <div class="use-case use-green" style="margin-top:10px;">
+        <strong>🔄 rebuild_index.py — sincronización del índice</strong>
+        Escanea los archivos <em>ya existentes</em> en disco y reescribe el índice desde cero.
+        No descarga nada de internet. <strong>Usar tras mover archivos entre carpetas,
+        copiar la carpeta <code>data/raw/</code> a otra máquina, o corrupción del índice.</strong>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 6: TAGS -->
+    <div class="card">
+      <h2>🏷️ Conceptos clave</h2>
+      <div class="tags">
+        <span class="tag-hit" tabindex="0">
+          <span class="tag">JSONL</span>
+          <span class="tag-cloud" role="tooltip">
+            <strong>JSONL (JSON Lines)</strong>
+            Formato de texto donde cada línea es un objeto JSON independiente. Sin comas ni corchetes externos.
+            Ideal para datasets grandes: se puede leer línea por línea sin parsear el archivo completo.
+            <span class="tag-cloud-use">El índice usa JSONL para poder agregar o modificar entradas una a una. Python lo lee con un simple <code>for line in f: json.loads(line)</code>.</span>
+          </span>
+        </span>
+        <span class="tag-hit" tabindex="0">
+          <span class="tag">portabilidad</span>
+          <span class="tag-cloud" role="tooltip">
+            <strong>Portabilidad de rutas</strong>
+            Capacidad de usar el mismo archivo de índice en Windows y Linux sin edición manual.
+            Lograda almacenando rutas relativas POSIX (forward slashes) y normalizando en runtime.
+            <span class="tag-cloud-use">La función <code>_normalize_path()</code> maneja los 3 formatos históricos. Al generar rutas con <code>Path.as_posix()</code> se garantiza siempre el formato portable nuevo.</span>
+          </span>
+        </span>
+        <span class="tag-hit" tabindex="0">
+          <span class="tag">BrainWeb SBD</span>
+          <span class="tag-cloud" role="tooltip">
+            <strong>BrainWeb Simulated Brain Database</strong>
+            Repositorio público del Montreal Neurological Institute con volúmenes MRI cerebrales simulados.
+            Endpoints de descarga: <code>/cgi/brainweb1</code> (normal) y <code>/cgi/brainweb2</code> (MS).
+            <span class="tag-cloud-use">Los 108 archivos <code>.mnc.gz</code> del índice provienen todos de BrainWeb SBD. El script <code>download_sbd.py</code> usa POST con parámetros de configuración.</span>
+          </span>
+        </span>
+        <span class="tag-hit" tabindex="0">
+          <span class="tag">DATA_DIR</span>
+          <span class="tag-cloud" role="tooltip">
+            <strong>DATA_DIR</strong>
+            Constante definida en <code>DataBase/api/config.py</code>. Apunta a la carpeta <code>DataBase/data/raw/</code>
+            calculada de forma relativa a la ubicación del archivo <code>config.py</code>.
+            <span class="tag-cloud-use">Todas las rutas absolutas en runtime se construyen como <code>DATA_DIR / relative_path</code>. Esto es lo que hace el código portable entre Windows y Linux sin cambiar nada.</span>
+          </span>
+        </span>
+        <span class="tag-hit" tabindex="0">
+          <span class="tag">volume_id</span>
+          <span class="tag-cloud" role="tooltip">
+            <strong>volume_id</strong>
+            Clave primaria del índice. Coincide exactamente con el stem del nombre de archivo
+            (sin <code>.mnc.gz</code>). Formato: <code>{class}_{mod}_pn{noise}_rf{rf}</code>.
+            <span class="tag-cloud-use">Usado como clave de búsqueda en <code>get_volume_by_id()</code>, como path de URL en los endpoints <code>/api/volumes/&lt;volume_id&gt;/…</code> y como identificador en el wizard de chat.</span>
+          </span>
+        </span>
+        <span class="tag-hit" tabindex="0">
+          <span class="tag">POSIX path</span>
+          <span class="tag-cloud" role="tooltip">
+            <strong>POSIX path</strong>
+            Rutas con separadores de directorio como <code>/</code> (forward slash), estándar en Unix/Linux/macOS.
+            Windows acepta tanto <code>\</code> como <code>/</code> en la mayoría de APIs modernas de Python.
+            <span class="tag-cloud-use"><code>Path.as_posix()</code> convierte cualquier ruta Python a formato POSIX al escribir en el índice, evitando backslashes en archivos versionados.</span>
+          </span>
+        </span>
+      </div>
+    </div>
+
+    <footer>
+      Documento generado para el Semillero DSI — Plataforma BrainWeb MRI<br/>
+      JSONL · Pipeline · Universidad Simón Bolívar
+    </footer>
+  </div>
+  <script>
+    (function () {
+      var hits = document.querySelectorAll(".tag-hit");
+      var coarse = window.matchMedia("(hover: none), (pointer: coarse)").matches;
+      hits.forEach(function (hit) {
+        hit.addEventListener("click", function (e) {
+          if (!coarse) return;
+          e.preventDefault();
+          hit.classList.toggle("tag-hit--open");
+          hits.forEach(function (h) { if (h !== hit) h.classList.remove("tag-hit--open"); });
+        });
+      });
+      document.addEventListener("click", function (e) {
+        if (!e.target.closest(".tag-hit")) {
+          hits.forEach(function (h) { h.classList.remove("tag-hit--open"); });
+        }
+      }, true);
+    })();
+  </script>
+</body>
+</html>
