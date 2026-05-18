@@ -16,13 +16,27 @@
       50%  { opacity: 1; transform: scale(1);    }
       100% { opacity: 0; transform: scale(0.88); }
     }
+    @keyframes mri-drift {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      33%      { transform: translate(2%, 3%) rotate(2deg); }
+      66%      { transform: translate(-2%, 1%) rotate(-1deg); }
+    }
+    @keyframes mri-shimmer {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
     body {
       margin: 0;
       font-family: "Segoe UI", "Noto Sans", system-ui, sans-serif;
-      background: #111827;
       color: #d8dee9;
       line-height: 1.5;
       min-height: 100vh;
+      /* Base un pelín más clara (slate-blue suave) */
+      background-color: #2a3952;
+      background-image:
+        linear-gradient(165deg, #354764 0%, #253449 38%, #1c2840 72%, #1a2438 100%);
+      background-attachment: fixed;
     }
     .bg-fx {
       position: fixed;
@@ -31,22 +45,49 @@
       z-index: 0;
       overflow: hidden;
     }
+    /* Velo animado muy suave para que el fondo “respire” */
+    .bg-fx::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      opacity: 0.55;
+      background:
+        linear-gradient(
+          125deg,
+          rgba(56, 189, 248, 0.07) 0%,
+          rgba(167, 139, 250, 0.06) 35%,
+          rgba(45, 212, 191, 0.05) 55%,
+          rgba(56, 189, 248, 0.06) 100%
+        );
+      background-size: 200% 200%;
+      animation: mri-shimmer 22s ease-in-out infinite;
+    }
     .bg-fx-a {
       position: absolute;
       border-radius: 50%;
-      width: 700px; height: 700px;
+      width: 720px; height: 720px;
       top: -200px; right: -180px;
-      background: radial-gradient(circle, rgba(56,189,248,0.18) 0%, rgba(56,189,248,0.06) 45%, transparent 70%);
+      background: radial-gradient(circle, rgba(56,189,248,0.38) 0%, rgba(56,189,248,0.14) 42%, transparent 68%);
       animation: mri-pulse 9s ease-in-out infinite;
     }
     .bg-fx-b {
       position: absolute;
       border-radius: 50%;
-      width: 550px; height: 550px;
+      width: 580px; height: 580px;
       bottom: -150px; left: -130px;
-      background: radial-gradient(circle, rgba(167,139,250,0.16) 0%, rgba(167,139,250,0.05) 45%, transparent 70%);
+      background: radial-gradient(circle, rgba(167,139,250,0.34) 0%, rgba(167,139,250,0.12) 42%, transparent 68%);
       animation: mri-pulse-slow 13s ease-in-out infinite;
       animation-delay: -4s;
+    }
+    .bg-fx-c {
+      position: absolute;
+      border-radius: 50%;
+      width: 420px; height: 420px;
+      top: 42%; left: 50%;
+      margin-left: -210px;
+      margin-top: -210px;
+      background: radial-gradient(circle, rgba(45,212,191,0.14) 0%, rgba(45,212,191,0.04) 45%, transparent 70%);
+      animation: mri-drift 32s ease-in-out infinite;
     }
     .wrap { max-width: 960px; margin: 0 auto; padding: 32px 24px 56px; position: relative; z-index: 1; }
     .back {
@@ -254,6 +295,7 @@
   <div class="bg-fx" aria-hidden="true">
     <div class="bg-fx-a"></div>
     <div class="bg-fx-b"></div>
+    <div class="bg-fx-c"></div>
   </div>
   <div class="wrap">
     <a class="back" href="/">← Volver a la plataforma</a>
