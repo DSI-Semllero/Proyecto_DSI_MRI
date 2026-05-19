@@ -265,8 +265,8 @@
   <div class="wrap">
     <header>
       <h1>📋 Ficha técnica · Modelos LLM (BrainWeb / asistente)</h1>
-      <p>Metadatos Hugging Face, uso en plataforma y enlaces oficiales</p>
-      <span class="badge">🤗 Hugging Face · Meta Llama · NLP / generación de texto</span>
+      <p>Qué modelos de lenguaje usa la plataforma, para qué sirve cada uno y dónde encontrarlos.</p>
+      <span class="badge">🤗 Hugging Face · Meta Llama · Asistente de texto</span>
     </header>
 
     <div class="card">
@@ -346,9 +346,8 @@
       </div>
       <div class="use-case use-31">
         <strong>✨ Rol en el Dashboard MRI · «Selección por lenguaje natural»</strong>
-        Wizard / chat guiado: el usuario expresa en texto libre qué volumen quiere; el modelo ayuda a inferir
-        clase, modalidad, ruido y RF hasta resolver <code>volume_id</code>. Modelo más ligero → menor coste y latencia
-        en el flujo interactivo.
+        El usuario escribe en palabras simples qué imagen quiere ver (ej. «un cerebro con ruido bajo en T1»),
+        y el modelo traduce eso al ID correcto del volumen. Se usa el modelo pequeño aquí para que la respuesta sea rápida.
       </div>
     </div>
 
@@ -421,9 +420,8 @@
       </div>
       <div class="use-case use-33">
         <strong>💬 Rol en el Dashboard MRI · «Q&amp;A contextual sobre volumen activo»</strong>
-        Preguntas y respuestas con el <strong>contexto del volumen MRI cargado</strong> (metadatos inyectados en el prompt).
-        Mayor capacidad que 8B → explicaciones más ricas sobre neuroimagen, parámetros del índice y comparaciones,
-        a costa de más tiempo / coste por token.
+        El usuario puede hacerle preguntas sobre la imagen que está viendo, y el modelo responde usando los datos de ese volumen como contexto.
+        Al ser más grande que el 8B, da explicaciones más completas, aunque tarda un poco más en responder.
       </div>
     </div>
 

@@ -205,8 +205,8 @@
     <a class="back" href="/docs/index.html">← Volver al centro de documentación</a>
     <header>
       <h1>⚡ Ficha técnica · API REST — BrainWeb MRI</h1>
-      <p>Endpoints, parámetros, convención de volume_id, respuestas y errores</p>
-      <span class="badge">🐍 Flask · Blueprint · nibabel · JSON</span>
+      <p>Cómo pedirle datos a la plataforma desde código: qué rutas existen, qué se les envía y qué regresan.</p>
+      <span class="badge">🐍 Flask · API REST · JSON</span>
     </header>
 
     <!-- SECCIÓN 1: ENDPOINTS -->
@@ -216,8 +216,8 @@
         <span class="chip chip-flask">Flask</span>
       </h2>
       <p style="font-size:0.88rem;color:#94a3b8;margin:0 0 12px;">
-        Todos los endpoints están registrados bajo el prefijo <code>/api</code> en <code>app.py</code>.
-        Los blueprints <code>volumes_bp</code> y <code>chat_bp</code> agrupan los recursos.
+        Todas las rutas de la plataforma empiezan con <code>/api</code>. Están organizadas en dos grupos:
+        uno para los volúmenes MRI y otro para el asistente de chat.
       </p>
       <div class="tbl-wrap">
         <table>

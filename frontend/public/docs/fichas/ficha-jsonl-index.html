@@ -215,8 +215,8 @@
     <a class="back" href="/docs/index.html">← Volver al centro de documentación</a>
     <header>
       <h1>🗂️ Ficha técnica · Índice JSONL — BrainWeb SBD</h1>
-      <p>Schema, portabilidad de rutas, script de reconstrucción y lógica de filtrado</p>
-      <span class="badge">📦 Pipeline · JSONL · metadata · portabilidad</span>
+      <p>Cómo la plataforma lleva el registro de los 108 volúmenes y cómo ese catálogo funciona en Windows y Linux.</p>
+      <span class="badge">📦 Pipeline · JSONL · catálogo de volúmenes</span>
     </header>
 
     <!-- SECCIÓN 1: SCHEMA -->
@@ -226,8 +226,8 @@
         <span class="chip chip-jsonl">JSONL</span>
       </h2>
       <p style="font-size:0.88rem;color:#94a3b8;margin:0 0 12px;">
-        El archivo <code>DataBase/metadata/volumes/index.jsonl</code> contiene una línea JSON por volumen.
-        108 líneas en total para la configuración estándar de BrainWeb SBD.
+        El catálogo de la plataforma es un archivo de texto donde cada línea describe un volumen: su tipo de imagen,
+        nivel de ruido, tamaño y dónde está guardado. Son 108 líneas en total, una por cada combinación disponible de BrainWeb.
       </p>
       <div class="tbl-wrap">
         <table>
@@ -256,10 +256,9 @@
         <span class="chip chip-path">Cross-platform</span>
       </h2>
       <p style="font-size:0.88rem;color:#94a3b8;margin:0 0 12px;">
-        El índice puede contener rutas en 3 formatos distintos (por compatibilidad histórica).
-        La función <code>_normalize_path()</code> en <code>index_service.py</code> siempre extrae
-        los <strong>últimos 3 segmentos</strong> — que son siempre <code>class/MODALITY/filename.mnc.gz</code>
-        — y los reensambla bajo el <code>DATA_DIR</code> local.
+        Las rutas guardadas en el catálogo pueden venir en distintos formatos según el sistema operativo donde
+        se descargaron los archivos. La plataforma tiene una función que las normaliza automáticamente
+        para que el código funcione igual en Windows y en Linux.
       </p>
       <div class="path-flow">
         <div class="path-row">

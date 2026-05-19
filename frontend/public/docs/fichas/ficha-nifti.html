@@ -316,8 +316,8 @@
     <a class="back" href="/docs/index.html">← Volver al centro de documentación</a>
     <header>
       <h1>🧩 Ficha técnica · Formato NIfTI (.nii.gz)</h1>
-      <p>Estructura del archivo, transformada afín, espacio RAS y uso con nibabel</p>
-      <span class="badge">🧠 Neuroimagen · nibabel · voxel space · BrainWeb SBD</span>
+      <p>Cómo están organizadas las imágenes cerebrales por dentro y cómo trabajar con ellas en Python.</p>
+      <span class="badge">🧠 Neuroimagen · nibabel · BrainWeb SBD</span>
     </header>
 
     <!-- SECCIÓN 1: ESTRUCTURA NIfTI-1 -->
@@ -327,9 +327,9 @@
         <span class="chip chip-nifti">NIfTI-1</span>
       </h2>
       <p style="font-size:0.88rem;color:#94a3b8;margin:0 0 12px;">
-        NIfTI-1 es el estándar de facto para neuroimagen. Un archivo <code>.nii.gz</code> es
-        un cabecera de <strong>348 bytes fijos</strong> seguida de los datos volumétricos, todo comprimido con gzip.
-        BrainWeb genera NIfTI-1 en la conversión desde MINC.
+        NIfTI-1 es el formato más usado para guardar imágenes de resonancia magnética. Un archivo <code>.nii.gz</code> tiene dos partes:
+        una pequeña sección de información (la cabecera) y los datos del volumen, todo comprimido. BrainWeb produce
+        archivos en este formato al convertir desde el formato MINC.
       </p>
       <div class="tbl-wrap">
         <table>
@@ -377,9 +377,9 @@
         </table>
       </div>
       <div class="use-case use-orange" style="margin-top:16px;">
-        <strong>BrainWeb SBD — resolución isótropa 1 mm</strong>
-        Todos los volúmenes BrainWeb son <strong>181 × 217 × 181</strong> vóxeles con
-        <code>pixdim = [1.0, 1.0, 1.0]</code> mm. El origen del espacio está en el punto de comisura anterior (MNI).
+        <strong>BrainWeb SBD — resolución 1 mm</strong>
+        Todos los volúmenes de BrainWeb miden <strong>181 × 217 × 181</strong> vóxeles, con cada vóxel representando
+        1 mm³ de tejido cerebral real. El punto de referencia central es la comisura anterior del cerebro (coordenadas MNI).
       </div>
     </div>
 
@@ -390,7 +390,7 @@
         <span class="chip chip-nibabel">nibabel</span>
       </h2>
       <p style="font-size:0.88rem;color:#94a3b8;margin:0 0 10px;">
-        La afín 4×4 combina rotación/reflexión de orientación <strong>R</strong> y traslación <strong>T</strong>:
+        La transformada afín es una matriz 4×4 que dice cómo pasar de índices de vóxel (posiciones en la grilla) a coordenadas reales en milímetros. Combina la orientación del volumen y su posición en el espacio:
       </p>
       <pre><code>⎡ vox_sz·r00  vox_sz·r01  vox_sz·r02  tx ⎤
 ⎢ vox_sz·r10  vox_sz·r11  vox_sz·r12  ty ⎥
@@ -426,8 +426,7 @@ print(header["pixdim"][1:4]) # [1. 1. 1.]</code></pre>
         <span class="chip chip-nifti">on-the-fly</span>
       </h2>
       <p style="font-size:0.88rem;color:#94a3b8;margin:0 0 10px;">
-        El servicio <code>file_service.py</code> convierte <code>.mnc.gz</code> → <code>.nii.gz</code>
-        al vuelo sin almacenamiento permanente:
+        Los archivos en disco están en formato MINC (`.mnc.gz`), pero la API los convierte automáticamente a NIfTI cuando el usuario los solicita, sin necesidad de guardar una copia extra:
       </p>
       <pre><code># services/file_service.py (patrón simplificado)
 def convert_to_nifti(mnc_path: Path) -> tuple[Path, str | None]:

@@ -224,8 +224,8 @@
     <a class="back" href="/docs/index.html">← Volver al centro de documentación</a>
     <header>
       <h1>🧠 Ficha técnica · Modalidades MRI (T1 / T2 / PD)</h1>
-      <p>Tiempos de relajación, contraste por tejido, parámetros BrainWeb y uso clínico</p>
-      <span class="badge">🧬 Neuroimagen · BrainWeb SBD · relajación · contraste</span>
+      <p>Por qué las imágenes T1, T2 y DP se ven distintas y qué nos revela cada una del cerebro.</p>
+      <span class="badge">🧬 Neuroimagen · BrainWeb SBD · T1 · T2 · DP</span>
     </header>
 
     <!-- SECCIÓN 1: TIEMPOS DE RELAJACIÓN -->
@@ -237,9 +237,9 @@
         <span class="chip chip-pd">PD</span>
       </h2>
       <p style="font-size:0.88rem;color:#94a3b8;margin:0 0 12px;">
-        La señal MRI depende del tiempo de relajación longitudinal (<strong>T1</strong>) y transversal (<strong>T2</strong>)
-        de cada tejido, y de la densidad de protones de hidrógeno (<strong>DP / PD</strong>).
-        Al variar los parámetros de adquisición (TR, TE) se enfatiza uno u otro contraste.
+        Cada tejido del cerebro responde diferente al campo magnético de la resonancia. Dependiendo de cómo se configura
+        el escáner (cuánto tiempo se espera entre pulsos y ecos), la imagen resalta distintas estructuras.
+        A eso nos referimos cuando hablamos de T1, T2 o densidad protónica (<strong>DP</strong>).
       </p>
       <div class="tbl-wrap">
         <table>
@@ -313,19 +313,20 @@
       </div>
 
       <div class="use-case use-t1">
-        <strong>T1 · Morfología anatómica</strong>
-        WM brillante, GM gris medio, CSF oscuro. Excelente para delimitación de estructuras cerebrales,
-        volumetría de corteza y detección de atrofia. Las placas de EM aparecen hipointensas (<em>agujeros negros</em>).
+        <strong>T1 · Ver la forma del cerebro</strong>
+        La sustancia blanca aparece brillante, la gris en tonos medios y el líquido cefalorraquídeo oscuro.
+        Es la modalidad más usada para ver la forma del cerebro, medir estructuras y detectar pérdida de tejido.
+        Las lesiones de esclerosis múltiple se ven como manchas oscuras (<em>agujeros negros</em>).
       </div>
       <div class="use-case use-t2" style="margin-top:10px;">
-        <strong>T2 · Detección de lesiones y edema</strong>
-        CSF muy brillante, lesiones desmielinizantes hiperintensas. Clave para diagnóstico de
-        esclerosis múltiple (placas periventriculares), edema y procesos inflamatorios.
+        <strong>T2 · Detectar zonas inflamadas y lesiones</strong>
+        El líquido del cerebro aparece muy brillante, y las zonas inflamadas o con lesiones también destacan en blanco.
+        Es la modalidad más útil para detectar esclerosis múltiple, edema y otras condiciones inflamatorias.
       </div>
       <div class="use-case use-pd" style="margin-top:10px;">
-        <strong>PD · Densidad protónica — contraste intermedio</strong>
-        Señal proporcional a la concentración de protones. Contraste entre WM y GM menos marcado
-        que T1/T2, pero útil para lesiones con bajo contraste T1, estructuras óseas y articulares.
+        <strong>DP · Densidad protónica — contraste suave</strong>
+        Muestra qué tan denso es el tejido en términos de protones de hidrógeno. El contraste es más suave
+        que T1 o T2, pero ayuda a ver lesiones que en otras modalidades pasan desapercibidas.
       </div>
     </div>
 
@@ -336,8 +337,8 @@
         <span class="chip chip-bw">BrainWeb</span>
       </h2>
       <p style="font-size:0.88rem;color:#94a3b8;margin:0 0 12px;">
-        BrainWeb genera volúmenes sintéticos con combinaciones controladas de modalidad, clase, ruido y
-        no-uniformidad de campo RF (inhomogeneidad de intensidad).
+        BrainWeb crea imágenes cerebrales simuladas en las que se puede controlar exactamente el tipo de modalidad,
+        si el cerebro tiene lesiones o no, cuánto ruido tiene la imagen y si hay variaciones de brillo por el escáner (inhomogeneidad de campo).
       </p>
       <div class="tbl-wrap">
         <table>
