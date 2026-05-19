@@ -305,7 +305,24 @@
       header { box-shadow: none; }
       .card { box-shadow: none; border: 1px solid #334155; }
     }
+    /* Prism override — coherencia visual con las cards */
+    pre[class*="language-"],
+    code[class*="language-"] {
+      background: #0f172a !important;
+      border: 1px solid rgba(56,189,248,0.18);
+      border-radius: 8px;
+      font-size: 0.82rem;
+      text-shadow: none;
+    }
+    pre[class*="language-"] {
+      padding: 14px 16px;
+      margin: 0;
+      overflow-x: auto;
+    }
   </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-okaidia.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-core.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
 </head>
 <body>
   <div class="bg-fx" aria-hidden="true">
@@ -392,14 +409,14 @@
       <p style="font-size:0.88rem;color:#94a3b8;margin:0 0 10px;">
         La transformada afín es una matriz 4×4 que dice cómo pasar de índices de vóxel (posiciones en la grilla) a coordenadas reales en milímetros. Combina la orientación del volumen y su posición en el espacio:
       </p>
-      <pre><code>⎡ vox_sz·r00  vox_sz·r01  vox_sz·r02  tx ⎤
+      <pre><code class="language-none">⎡ vox_sz·r00  vox_sz·r01  vox_sz·r02  tx ⎤
 ⎢ vox_sz·r10  vox_sz·r11  vox_sz·r12  ty ⎥
 ⎢ vox_sz·r20  vox_sz·r21  vox_sz·r22  tz ⎥
 ⎣     0           0           0        1  ⎦</code></pre>
       <p style="font-size:0.85rem;color:#94a3b8;margin:12px 0 6px;">
         Lectura con nibabel (Python):
       </p>
-      <pre><code>import nibabel as nib
+      <pre><code class="language-python">import nibabel as nib
 import numpy as np
 
 img    = nib.load("normal_t1_pn0_rf0.nii.gz")
@@ -428,7 +445,7 @@ print(header["pixdim"][1:4]) # [1. 1. 1.]</code></pre>
       <p style="font-size:0.88rem;color:#94a3b8;margin:0 0 10px;">
         Los archivos en disco están en formato MINC (`.mnc.gz`), pero la API los convierte automáticamente a NIfTI cuando el usuario los solicita, sin necesidad de guardar una copia extra:
       </p>
-      <pre><code># services/file_service.py (patrón simplificado)
+      <pre><code class="language-python"># services/file_service.py (patrón simplificado)
 def convert_to_nifti(mnc_path: Path) -> tuple[Path, str | None]:
     img     = nib.load(str(mnc_path))
     out_dir = Path(tempfile.mkdtemp())
