@@ -226,8 +226,19 @@ export function useChatStore({ setActiveClass, setModality, setNoise, setRf, set
   }, []);
 
   const sendMessage = useCallback((text) => {
-    if (chatModeRef.current === "routing") return;
     if (!text.trim() || isLoading || inflightRef.current) return;
+    // Routing: usuario escribe pregunta abierta sin elegir opción → auto-modo general_qa
+    if (chatModeRef.current === "routing") {
+      _setChatMode("general_qa");
+      followUpSentRef.current = false;
+      consecutiveErrors.current = 0;
+      const userMsg = { role: "user", content: text.trim() };
+      const newMessages = [...messagesRef.current, userMsg];
+      _setMessages(newMessages);
+      setCurrentOptions([]);
+      _callBackend(newMessages, resolvedParams);
+      return;
+    }
     if (consecutiveErrors.current >= MAX_CONSECUTIVE_ERRORS) {
       consecutiveErrors.current = 0;
     }
@@ -236,7 +247,7 @@ export function useChatStore({ setActiveClass, setModality, setNoise, setRf, set
     _setMessages(newMessages);
     setCurrentOptions([]);
     _callBackend(newMessages, resolvedParams);
-  }, [resolvedParams, isLoading, _callBackend, _setMessages]);
+  }, [resolvedParams, isLoading, _callBackend, _setMessages, _setChatMode]);
 
   const selectOption = useCallback((option) => {
     if (isLoading || inflightRef.current) return;

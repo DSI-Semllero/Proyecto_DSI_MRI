@@ -252,7 +252,7 @@ export default function ChatPanel({
         <input
           ref={inputRef}
           type="text"
-          placeholder="Describe qué quieres ver..."
+          placeholder="Escribe tu pregunta o describe qué quieres ver..."
           disabled={isLoading}
           onKeyDown={handleKeyDown}
           style={{
