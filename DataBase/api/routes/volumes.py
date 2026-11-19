@@ -12,6 +12,7 @@ from services.index_service import (
     paginate,
 )
 from services.file_service import resolve_volume_path, convert_to_nifti
+from services.filter_service import apply_diffusion_filter
 
 volumes_bp = Blueprint("volumes", __name__)
 
@@ -121,10 +122,51 @@ def get_volume_slice(volume_id: str):
     else:
         slc = data[:, min(index, dimY - 1), :]
 
-    # Normalizar a 0-255 (percentil 2-98)
+    # Parámetros opcionales de filtrado de difusión
+    filter_op = request.args.get("filter", "none").strip().lower()
+    valid_filters = ("none", "", "f1", "f2", "f3", "f4", "leclerc")
+    if filter_op not in valid_filters:
+        return jsonify({"error": f"Filtro '{filter_op}' no válido. Opciones: {list(valid_filters)}"}), 400
+
+    C_param = request.args.get("C")
+    iter_param = request.args.get("iter")
+    lam_param = request.args.get("lam")
+
+    try:
+        C = float(C_param) if C_param is not None else None
+        if C is not None and C <= 0:
+            return jsonify({"error": "El parámetro C debe ser un número positivo"}), 400
+    except ValueError:
+        return jsonify({"error": "El parámetro C debe ser un número válido"}), 400
+
+    try:
+        n_iter = int(iter_param) if iter_param is not None else 5
+        if n_iter < 0 or n_iter > 50:
+            return jsonify({"error": "El parámetro iter debe estar entre 0 y 50"}), 400
+    except ValueError:
+        return jsonify({"error": "El parámetro iter debe ser un entero válido"}), 400
+
+    try:
+        lam = float(lam_param) if lam_param is not None else 0.25
+        if lam <= 0 or lam > 0.25:
+            return jsonify({"error": "El parámetro lam debe estar en el rango (0, 0.25]"}), 400
+    except ValueError:
+        return jsonify({"error": "El parámetro lam debe ser un número válido"}), 400
+
+    # Normalizar a 0-255 (percentil 2-98) en float64
     p2, p98 = np.percentile(slc, [2, 98])
     rng = p98 - p2 if p98 != p2 else 1
-    normalized = np.clip((slc - p2) / rng * 255, 0, 255).astype(np.uint8)
+    normalized = np.clip((slc - p2) / rng * 255.0, 0.0, 255.0)
+
+    # Aplicar filtro de difusión si fue solicitado
+    if filter_op not in ("none", ""):
+        try:
+            normalized = apply_diffusion_filter(normalized, operator=filter_op, C=C, n_iter=n_iter, lam=lam)
+            normalized = np.clip(normalized, 0.0, 255.0)
+        except Exception as e:
+            return jsonify({"error": f"Error al aplicar filtro: {str(e)}"}), 500
+
+    normalized = normalized.astype(np.uint8)
     # Axial: 1 rotación (90° antihorario), sagital/coronal: 2 rotaciones (180°)
     rotations = 2 if axis in ("sagital", "coronal") else 1
     normalized = np.rot90(normalized, k=rotations)
