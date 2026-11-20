@@ -12,6 +12,7 @@ from services.index_service import (
     paginate,
 )
 from services.file_service import resolve_volume_path, convert_to_nifti
+from services.filter_service import FILTERS, apply_filter
 
 volumes_bp = Blueprint("volumes", __name__)
 
@@ -91,8 +92,10 @@ def get_volume_slice(volume_id: str):
     Devuelve un corte 2D del volumen como imagen PNG.
 
     Query params:
-      axis  = axial | sagital | coronal  (default: axial)
-      index = número de corte (default: mitad del eje)
+      axis   = axial | sagital | coronal  (default: axial)
+      index  = número de corte (default: mitad del eje)
+      filter = none | f3  (default: none)
+      C      = umbral del filtro, entre 0 y 255 (opcional, solo con filter != none)
 
     Ejemplo: GET /api/volumes/normal_t1_pn0_rf0/slice?axis=axial&index=90
     """
@@ -103,6 +106,18 @@ def get_volume_slice(volume_id: str):
     axis = request.args.get("axis", "axial")
     if axis not in ("axial", "sagital", "coronal"):
         return jsonify({"error": "axis debe ser: axial, sagital o coronal"}), 400
+
+    filter_id = request.args.get("filter", "none")
+    if filter_id != "none" and filter_id not in FILTERS:
+        return jsonify({"error": f"filter debe ser: none o {', '.join(FILTERS)}"}), 400
+    C = None
+    if "C" in request.args:
+        try:
+            C = float(request.args["C"])
+        except ValueError:
+            return jsonify({"error": "C debe ser un número"}), 400
+        if not (0 < C <= 255):
+            return jsonify({"error": "C debe estar entre 0 y 255"}), 400
 
     img = nib.load(str(path))
     data = img.get_fdata().astype(np.float32)
@@ -121,10 +136,16 @@ def get_volume_slice(volume_id: str):
     else:
         slc = data[:, min(index, dimY - 1), :]
 
-    # Normalizar a 0-255 (percentil 2-98)
+    # Normalizar a 0-255 (percentil 2-98), en float para poder aplicar el filtro
     p2, p98 = np.percentile(slc, [2, 98])
     rng = p98 - p2 if p98 != p2 else 1
-    normalized = np.clip((slc - p2) / rng * 255, 0, 255).astype(np.uint8)
+    normalized = np.clip((slc - p2) / rng * 255, 0, 255)
+
+    # Filtro de difusión opcional (sobre la imagen ya normalizada)
+    if filter_id != "none":
+        normalized = apply_filter(normalized, filter_id, C)
+
+    normalized = normalized.astype(np.uint8)
     # Axial: 1 rotación (90° antihorario), sagital/coronal: 2 rotaciones (180°)
     rotations = 2 if axis in ("sagital", "coronal") else 1
     normalized = np.rot90(normalized, k=rotations)
