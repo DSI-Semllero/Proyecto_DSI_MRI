@@ -25,7 +25,6 @@ API_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(API_ROOT))
 
 from services.leclerc_service import f2_leclerc, perona_malik_2d_leclerc, apply_leclerc_filter
-from services.filter_service import apply_diffusion_filter, FILTERS_CATALOG
 from app import app
 
 

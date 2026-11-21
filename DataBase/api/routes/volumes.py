@@ -12,7 +12,7 @@ from services.index_service import (
     paginate,
 )
 from services.file_service import resolve_volume_path, convert_to_nifti
-from services.filter_service import apply_diffusion_filter
+from services.leclerc_service import apply_leclerc_filter
 
 volumes_bp = Blueprint("volumes", __name__)
 
@@ -159,12 +159,14 @@ def get_volume_slice(volume_id: str):
     normalized = np.clip((slc - p2) / rng * 255.0, 0.0, 255.0)
 
     # Aplicar filtro de difusión si fue solicitado
-    if filter_op not in ("none", ""):
+    if filter_op in ("f2", "leclerc"):
         try:
-            normalized = apply_diffusion_filter(normalized, operator=filter_op, C=C, n_iter=n_iter, lam=lam)
+            normalized = apply_leclerc_filter(normalized, C=C, n_iter=n_iter, lam=lam)
             normalized = np.clip(normalized, 0.0, 255.0)
         except Exception as e:
-            return jsonify({"error": f"Error al aplicar filtro: {str(e)}"}), 500
+            return jsonify({"error": f"Error al aplicar filtro Leclerc: {str(e)}"}), 500
+    elif filter_op not in ("none", ""):
+        return jsonify({"error": f"Filtro '{filter_op}' aún no disponible en esta rama. Opciones disponibles: 'f2', 'leclerc', 'none'"}), 400
 
     normalized = normalized.astype(np.uint8)
     # Axial: 1 rotación (90° antihorario), sagital/coronal: 2 rotaciones (180°)
