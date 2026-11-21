@@ -12,6 +12,13 @@ const API = "/api";
 const MODALITIES = ["T1", "T2", "PD"];
 const NOISES     = ["0", "1", "3", "5", "7", "9"];
 const RFS        = ["0", "20", "40"];
+const FILTERS    = [
+  { id: "none", label: "Sin filtro" },
+  { id: "f1",   label: "f1 Lorentzian" },
+  { id: "f2",   label: "f2 Leclerc" },
+  { id: "f3",   label: "f3 Vera" },
+  { id: "f4",   label: "f4 Bravo" },
+];
 
 const AXIS_CONFIG = [
   { axis: "axial",   label: "Axial",   color: "#4fc3f7" },
@@ -264,6 +271,7 @@ export default function MainViewer() {
   const [noise, setNoise]             = useState("0");
   const [rf, setRf]                   = useState("0");
   const [selectedId, setSelectedId]   = useState(null);
+  const [activeFilter, setActiveFilter] = useState("none");
   const [indices, setIndices]         = useState({ axial: 90, sagital: 90, coronal: 90 });
   const [texIndices, setTexIndices]   = useState({ axial: 90, sagital: 90, coronal: 90 });
   const [controlsExpanded, setControlsExpanded] = useState(true);
@@ -368,10 +376,10 @@ export default function MainViewer() {
   const filterSections = (
     <>
       {/* Clase + Modalidad en dos columnas */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "1.15fr 1fr", gap: 6 }}>
         <section className="filter-section">
           <h3 style={S.title}>Clase</h3>
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "center" }}>
+          <div style={{ display: "flex", gap: 5, flexWrap: "nowrap", justifyContent: "center" }}>
             {["normal", "ms"].map((c) => (
               <FilterPill key={c} label={c === "normal" ? "🟢 Normal" : "🔴 MS"} active={activeClass === c} onClick={() => setActiveClass(c)} />
             ))}
@@ -379,21 +387,37 @@ export default function MainViewer() {
         </section>
         <section className="filter-section">
           <h3 style={S.title}>Modalidad</h3>
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "center" }}>
+          <div style={{ display: "flex", gap: 5, flexWrap: "nowrap", justifyContent: "center" }}>
             {MODALITIES.map((m) => <FilterPill key={m} label={m} active={modality === m} onClick={() => setModality(m)} />)}
           </div>
         </section>
       </div>
+      {/* Ruido + No Unif. RF en dos columnas para ahorrar espacio vertical */}
+      <div style={{ display: "grid", gridTemplateColumns: "1.45fr 1fr", gap: 6 }}>
+        <section className="filter-section">
+          <h3 style={S.title}>Ruido (%)</h3>
+          <div style={{ display: "flex", gap: 4, flexWrap: "wrap", justifyContent: "center" }}>
+            {NOISES.map((n) => <FilterPill key={n} label={n} active={noise === n} onClick={() => setNoise(n)} />)}
+          </div>
+        </section>
+        <section className="filter-section">
+          <h3 style={S.title}>No Unif. RF (%)</h3>
+          <div style={{ display: "flex", gap: 4, flexWrap: "wrap", justifyContent: "center" }}>
+            {RFS.map((r) => <FilterPill key={r} label={r} active={rf === r} onClick={() => setRf(r)} />)}
+          </div>
+        </section>
+      </div>
       <section className="filter-section">
-        <h3 style={S.title}>Ruido (%)</h3>
-        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "center" }}>
-          {NOISES.map((n) => <FilterPill key={n} label={n} active={noise === n} onClick={() => setNoise(n)} />)}
-        </div>
-      </section>
-      <section className="filter-section">
-        <h3 style={S.title}>No Unif. RF (%)</h3>
-        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "center" }}>
-          {RFS.map((r) => <FilterPill key={r} label={r} active={rf === r} onClick={() => setRf(r)} />)}
+        <h3 style={S.title}>Filtro</h3>
+        <div style={{ display: "flex", gap: 5, flexWrap: "wrap", justifyContent: "center" }}>
+          {FILTERS.map((f) => (
+            <FilterPill
+              key={f.id}
+              label={f.label}
+              active={activeFilter === f.id}
+              onClick={() => setActiveFilter(f.id)}
+            />
+          ))}
         </div>
       </section>
       <section className="filter-section filter-section-full">
@@ -401,7 +425,7 @@ export default function MainViewer() {
         <select
           value={selectedId || ""}
           onChange={(e) => setSelectedId(e.target.value)}
-          style={{ width: "100%", background: "#1e1e1e", color: "#eee", border: "1px solid #444", borderRadius: 6, padding: "6px 8px", fontSize: 13 }}
+          style={{ width: "100%", background: "#1e1e1e", color: "#eee", border: "1px solid #444", borderRadius: 6, padding: "5px 8px", fontSize: 13 }}
         >
           {classVolumes.length === 0 && <option value="">Sin volúmenes</option>}
           {classVolumes.map((v) => {
@@ -468,11 +492,11 @@ export default function MainViewer() {
 
         /* ── pantalla grande (> 1440 px) ─────────────────── */
         @media (min-width: 1440px) {
-          .filters-aside       { width: 320px !important; }
-          .sidebar-chat-slot   { min-height: 200px !important; }
+          .filters-aside       { width: 350px !important; }
+          .sidebar-chat-slot   { min-height: 0 !important; }
         }
         @media (min-width: 1920px) {
-          .filters-aside       { width: 360px !important; }
+          .filters-aside       { width: 380px !important; }
         }
       `}</style>
 
@@ -511,18 +535,18 @@ export default function MainViewer() {
         <aside
           className="filters-aside sidebar-stack"
           style={{
-            width: "clamp(260px, 22vw, 320px)",
+            width: "clamp(300px, 23vw, 360px)",
             minWidth: 0,
             flexShrink: 0,
             borderRight: "1px solid #2a2a2a",
             display: "flex",
             flexDirection: "column",
             minHeight: 0,
-            overflow: "visible",
+            overflow: "hidden",
             background: "#0d0d0d",
           }}
         >
-          {/* ── Controles (arriba, flex mayor para evitar scroll) ── */}
+          {/* ── Controles (arriba, compacto para dejar amplio espacio al chat) ── */}
           <div
             style={{
               flex: "0 0 auto",
@@ -543,7 +567,7 @@ export default function MainViewer() {
               onClick={(e) => { e.preventDefault(); toggleControlsAccordion(); }}
               onKeyDown={onControlsHeaderKeyDown}
               style={{
-                padding: "12px 14px",
+                padding: "8px 14px",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
@@ -571,10 +595,10 @@ export default function MainViewer() {
             >
               <div
                 style={{
-                  padding: "4px 10px 10px",
+                  padding: "6px 10px 8px",
                   display: "flex",
                   flexDirection: "column",
-                  gap: 10,
+                  gap: 7,
                   overflowY: "auto",
                   height: "100%",
                   boxSizing: "border-box",
@@ -586,14 +610,14 @@ export default function MainViewer() {
             </div>
           </div>
 
-          {/* ── Chat (abajo, toma el resto) ─────────────────────── */}
+          {/* ── Chat (abajo, toma todo el resto disponible sin cortarse) ──── */}
           <div
             className="sidebar-chat-slot"
             style={{
               flex: 1,
-              minHeight: 220,
+              minHeight: 0,
               minWidth: 0,
-              padding: "12px 12px 8px",
+              padding: "8px 10px 8px",
               display: "flex",
               flexDirection: "column",
               overflow: "hidden",
@@ -615,71 +639,122 @@ export default function MainViewer() {
           </div>
         </aside>
 
-        <div className="content-col" style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0 }}>
-
-          <div className="canvas-stack" style={{ flex: 1, minHeight: 0, minWidth: 0, position: "relative", display: "flex", flexDirection: "column" }}>
-            <main className="canvas-main" style={{ flex: 1, minWidth: 0, minHeight: 0 }}>
-              {selectedId ? (
-                <MRICanvas volumeId={selectedId} indices={indices} texIndices={texIndices} />
-              ) : (
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", color: "#555" }}>
-                  Selecciona un volumen para visualizar
-                </div>
-              )}
-            </main>
-
-          </div>
-
-          <div
-            style={{
-              position: "relative",
-              flexShrink: 0,
-              width: "100%",
-              zIndex: 1,
-            }}
-          >
+        <div
+          className="content-col"
+          style={{
+            flex: 1,
+            display: "flex",
+            flexDirection: activeFilter === "none" ? "column" : "row",
+            minWidth: 0,
+            minHeight: 0,
+          }}
+        >
+          {(activeFilter === "none"
+            ? [{ key: "original", title: null }]
+            : [
+                {
+                  key: "original",
+                  title: `Original · ${activeClass === "normal" ? "Normal" : "MS"} · ${modality} · Ruido ${noise}% · RF ${rf}%`,
+                },
+                {
+                  key: "filtered",
+                  title: `Con Filtro · ${FILTERS.find((f) => f.id === activeFilter)?.label || activeFilter}`,
+                },
+              ]
+          ).map((pane, idx) => (
             <div
-              className="bottom-panels"
+              key={pane.key}
               style={{
+                flex: 1,
                 display: "flex",
-                alignItems: "stretch",
-                gap: 10,
-                padding: "8px 14px",
-                borderTop: "1px solid #2a2a2a",
-                flexShrink: 0,
-                boxSizing: "border-box",
-                width: "100%",
-                height: 200,
+                flexDirection: "column",
+                minWidth: 0,
+                minHeight: 0,
+                borderLeft: idx > 0 ? "1px solid #2a2a2a" : "none",
               }}
             >
-              {selectedId ? (
-                AXIS_CONFIG.map(({ axis, label, color }) => (
-                  <BottomSlicePanel
-                    key={axis}
-                    volumeId={selectedId}
-                    axis={axis}
-                    label={label}
-                    color={color}
-                    index={indices[axis]}
-                    texIndex={texIndices[axis]}
-                    onSliderChange={(val) => handleSlider(axis, val)}
-                  />
-                ))
-              ) : (
+              {pane.title && (
                 <div
                   style={{
-                    flex: 1,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    color: "#555",
+                    padding: "6px 14px",
+                    background: "#161b22",
+                    borderBottom: "1px solid #21262d",
+                    fontSize: 11,
+                    fontWeight: 700,
+                    color: idx === 0 ? "#8b949e" : "#4fc3f7",
+                    textTransform: "uppercase",
+                    letterSpacing: "0.06em",
+                    flexShrink: 0,
                   }}
                 >
-                  Los cortes 2D aparecerán aquí
+                  {pane.title}
                 </div>
               )}
+
+              <div className="canvas-stack" style={{ flex: 1, minHeight: 0, minWidth: 0, position: "relative", display: "flex", flexDirection: "column" }}>
+                <main className="canvas-main" style={{ flex: 1, minWidth: 0, minHeight: 0 }}>
+                  {selectedId ? (
+                    <MRICanvas volumeId={selectedId} indices={indices} texIndices={texIndices} />
+                  ) : (
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", color: "#555" }}>
+                      Selecciona un volumen para visualizar
+                    </div>
+                  )}
+                </main>
+              </div>
+
+              <div
+                style={{
+                  position: "relative",
+                  flexShrink: 0,
+                  width: "100%",
+                  zIndex: 1,
+                }}
+              >
+                <div
+                  className="bottom-panels"
+                  style={{
+                    display: "flex",
+                    alignItems: "stretch",
+                    gap: 10,
+                    padding: "8px 14px",
+                    borderTop: "1px solid #2a2a2a",
+                    flexShrink: 0,
+                    boxSizing: "border-box",
+                    width: "100%",
+                    height: 200,
+                  }}
+                >
+                  {selectedId ? (
+                    AXIS_CONFIG.map(({ axis, label, color }) => (
+                      <BottomSlicePanel
+                        key={axis}
+                        volumeId={selectedId}
+                        axis={axis}
+                        label={label}
+                        color={color}
+                        index={indices[axis]}
+                        texIndex={texIndices[axis]}
+                        onSliderChange={(val) => handleSlider(axis, val)}
+                      />
+                    ))
+                  ) : (
+                    <div
+                      style={{
+                        flex: 1,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        color: "#555",
+                      }}
+                    >
+                      Los cortes 2D aparecerán aquí
+                    </div>
+                  )}
+                </div>
+              </div>
             </div>
-          </div>
+          ))}
 
         </div>{/* content-col */}
       </div>{/* top-row */}
@@ -742,5 +817,5 @@ export default function MainViewer() {
 }
 
 const S = {
-  title: { margin: "0 0 8px", fontSize: 11, color: "#888", textTransform: "uppercase", letterSpacing: 1 },
+  title: { margin: "0 0 4px", fontSize: 11, color: "#888", textTransform: "uppercase", letterSpacing: 1 },
 };
