@@ -1,6 +1,6 @@
 """Endpoint del filtro Bravo sobre los cortes 2D ya existentes.
 
-GET /api/volumes/<volume_id>/slice_filtered?axis=axial&index=90&C=20&iter=5&lam=0.25
+GET /api/volumes/<volume_id>/slice_bravo?axis=axial&index=90&C=20&iter=5&lam=0.25
 
 Reutiliza el endpoint /slice existente (llamándolo internamente), así que no
 depende de cómo esté implementada la extracción del corte.
@@ -8,15 +8,16 @@ depende de cómo esté implementada la extracción del corte.
 from flask import Blueprint, Response, current_app, jsonify, request
 
 try:
-    from services.diffusion_service import apply_bravo_to_png
+    from services.bravo_service import apply_bravo_to_png
 except ImportError:  # si la app se ejecuta como paquete (api.*)
-    from api.services.diffusion_service import apply_bravo_to_png
+    from api.services.bravo_service import apply_bravo_to_png
 
-filters_bp = Blueprint("filters", __name__)
+bravo_bp = Blueprint("bravo", __name__)
 
 
-@filters_bp.route("/volumes/<volume_id>/slice_filtered", methods=["GET"])
-def slice_filtered(volume_id):
+@bravo_bp.route("/volumes/<volume_id>/slice_bravo", methods=["GET"])
+@bravo_bp.route("/volumes/<volume_id>/slice_filtered", methods=["GET"])
+def slice_bravo(volume_id):
     axis = request.args.get("axis", "axial")
     index = request.args.get("index", "90")
     try:
