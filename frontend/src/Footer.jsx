@@ -22,8 +22,9 @@ const styles = {
   footer: {
     borderTop: "1px solid #21262d",
     background: "#0d1117",
-    padding: "20px 32px",
+    padding: "11px 24px",
     marginTop: "auto",
+    flexShrink: 0,
   },
   inner: {
     maxWidth: 1100,
@@ -31,8 +32,9 @@ const styles = {
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
-    gap: 4,
+    gap: 3,
     textAlign: "center",
+    lineHeight: 1.35,
   },
   authors: {
     fontSize: 12,
@@ -49,6 +51,6 @@ const styles = {
     fontSize: 11,
     color: "#484f58",
     letterSpacing: "0.03em",
-    marginTop: 4,
+    marginTop: 2,
   },
 };
