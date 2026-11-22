@@ -105,9 +105,10 @@ function WebGLUnsupportedBanner() {
   );
 }
 
-function MRICanvas({ volumeId, indices, texIndices }) {
+function MRICanvas({ volumeId, indices, texIndices, filter = "none" }) {
   const p = (idx) => (idx - 90) / 90;
-  const url = (axis) => `${API}/volumes/${volumeId}/slice?axis=${axis}&index=${texIndices[axis]}`;
+  const filterParam = filter && filter !== "none" ? `&filter=${filter}` : "";
+  const url = (axis) => `${API}/volumes/${volumeId}/slice?axis=${axis}&index=${texIndices[axis]}${filterParam}`;
 
   const webglSupported = useMemo(() => {
     try {
@@ -134,16 +135,17 @@ function MRICanvas({ volumeId, indices, texIndices }) {
   );
 }
 
-function BottomSlicePanel({ volumeId, axis, label, color, index, texIndex, onSliderChange }) {
+function BottomSlicePanel({ volumeId, axis, label, color, index, texIndex, onSliderChange, filter = "none" }) {
   const [displaySrc, setDisplaySrc] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const targetSrc = `${API}/volumes/${volumeId}/slice?axis=${axis}&index=${texIndex}`;
+  const filterParam = filter && filter !== "none" ? `&filter=${filter}` : "";
+  const targetSrc = `${API}/volumes/${volumeId}/slice?axis=${axis}&index=${texIndex}${filterParam}`;
 
   useEffect(() => {
     setDisplaySrc(null);
     setLoading(true);
-  }, [volumeId, axis]);
+  }, [volumeId, axis, filter]);
 
   useEffect(() => {
     const img = new Image();
@@ -650,15 +652,17 @@ export default function MainViewer() {
           }}
         >
           {(activeFilter === "none"
-            ? [{ key: "original", title: null }]
+            ? [{ key: "original", title: null, filter: "none" }]
             : [
                 {
                   key: "original",
                   title: `Original · ${activeClass === "normal" ? "Normal" : "MS"} · ${modality} · Ruido ${noise}% · RF ${rf}%`,
+                  filter: "none",
                 },
                 {
                   key: "filtered",
                   title: `Con Filtro · ${FILTERS.find((f) => f.id === activeFilter)?.label || activeFilter}`,
+                  filter: activeFilter,
                 },
               ]
           ).map((pane, idx) => (
@@ -694,7 +698,7 @@ export default function MainViewer() {
               <div className="canvas-stack" style={{ flex: 1, minHeight: 0, minWidth: 0, position: "relative", display: "flex", flexDirection: "column" }}>
                 <main className="canvas-main" style={{ flex: 1, minWidth: 0, minHeight: 0 }}>
                   {selectedId ? (
-                    <MRICanvas volumeId={selectedId} indices={indices} texIndices={texIndices} />
+                    <MRICanvas volumeId={selectedId} indices={indices} texIndices={texIndices} filter={pane.filter} />
                   ) : (
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", color: "#555" }}>
                       Selecciona un volumen para visualizar
@@ -736,6 +740,7 @@ export default function MainViewer() {
                         index={indices[axis]}
                         texIndex={texIndices[axis]}
                         onSliderChange={(val) => handleSlider(axis, val)}
+                        filter={pane.filter}
                       />
                     ))
                   ) : (
