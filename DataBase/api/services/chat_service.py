@@ -1,14 +1,26 @@
 import os
 import json
 import requests
+from pathlib import Path
 from dotenv import load_dotenv
 
-load_dotenv()
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
-HF_API_KEY = os.environ.get("HF_API_KEY", "")
-HF_MODEL_WIZARD = "meta-llama/Llama-3.1-8B-Instruct"
-HF_MODEL_QA     = "meta-llama/Llama-3.3-70B-Instruct"
-HF_MODEL_URL = "https://router.huggingface.co/v1/chat/completions"
+HF_API_KEY = os.environ.get("HF_API_KEY", "") or os.environ.get("GROQ_API_KEY", "")
+_IS_GROQ = HF_API_KEY.startswith("gsk_")
+HF_MODEL_WIZARD = os.environ.get(
+    "HF_MODEL_WIZARD",
+    "openai/gpt-oss-20b" if _IS_GROQ else "meta-llama/Llama-3.1-8B-Instruct",
+)
+HF_MODEL_QA = os.environ.get(
+    "HF_MODEL_QA",
+    "openai/gpt-oss-120b" if _IS_GROQ else "meta-llama/Llama-3.3-70B-Instruct",
+)
+HF_MODEL_URL = (
+    "https://api.groq.com/openai/v1/chat/completions"
+    if _IS_GROQ
+    else "https://router.huggingface.co/v1/chat/completions"
+)
 HF_TIMEOUT = 30  # seconds
 
 VALID_PARAMS = {
@@ -102,13 +114,25 @@ for _m in _SYNONYM_MAP.values():
         for _s in _syns:
             _ALL_PARAM_WORDS.update(_s.lower().split())
 
+DIFFUSION_FILTERS_KNOWLEDGE = """
+Filtros de Difusión Anisotrópica de Perona–Malik implementados en la plataforma (esquema explícito 2D de 4 vecinos N, S, E, W: I(n+1) = I(n) + λ * Σ c(|∇_p I|, C) * ∇_p I, aplicados sobre cortes normalizados en [0, 255]):
+  • f1 Lorentzian (Perona–Malik 1, implementado por Jhan Solano): c₁(x, C) = 1 / (1 + (x/C)²), umbral calibrado por defecto C = 12.0, iter = 5, λ = 0.25. Decaimiento racional suave que preserva bordes de alto contraste y reduce el MSE entre 11% y 48% frente al ruido.
+  • f2 Leclerc / Gaussiano (Perona–Malik 2, implementado por Camila Roa Yañez): c₂(x, C) = exp(-(x/C)²), umbral por defecto C = 36.0, iter = 5, λ = 0.25. Decaimiento exponencial cuadrático rápido que preserva bordes anatómicos y regiones amplias con mayor rigidez.
+  • f3 Vera / Exponential Swish (implementado por Santiago Rendón): c₃(x, C) = 1 / (1 + exp(x/C)) = 0.5 * (1 - tanh(x / (2C))), umbral por defecto C = 26.0, iter = 5, λ = 0.25. Transición sigmoide numéricamente estable que suaviza de forma moderada (c(0) = 0.5).
+  • f4 Bravo (operador propuesto por el Prof. Antonio José Bravo, implementado por Daniel Rodríguez): c₄(x, C) = 1 / (1 + exp(x/C)/C), umbral por defecto C = 20.0, iter = 5, λ = 0.25. Al dividir la exponencial entre C mantiene una meseta de conductancia alta para limpiar ruido antes de frenar abruptamente en los bordes.
+  • Parámetros ajustables con las 3 barras deslizantes del visor comparativo lado a lado (integrado por Manuel Marciales):
+    - Umbral C (1 a 150): umbral de gradiente/contraste que separa qué variaciones son ruido (|∇I| << C, se suavizan) y cuáles son bordes anatómicos (|∇I| >> C, se conservan).
+    - Iteraciones (1 a 30, default 5): número de pasos sucesivos de difusión aplicados al corte.
+    - Lambda λ (0.01 a 0.25, default 0.25): velocidad o tasa de difusión por paso (máximo 0.25 para estabilidad numérica en 4 vecinos).
+"""
+
 WIZARD_ASIDE_PROMPT = """Eres un asistente especializado en resonancia magnética cerebral y en la plataforma BrainWeb MRI.
-El usuario está seleccionando parámetros para una imagen MRI y ha escrito un comentario o pregunta informativa.
+El usuario está seleccionando parámetros para una imagen MRI y ha escrito un comentario o pregunta informativa (puede ser sobre MRI, modalidades o sobre los 4 filtros de difusión anisotrópica f1 Lorentzian, f2 Leclerc, f3 Vera y f4 Bravo).
 
 Parámetros ya conocidos del usuario: {resolved_params}
-
+""" + DIFFUSION_FILTERS_KNOWLEDGE + """
 Responde en máximo 2 oraciones, directamente, sin preámbulos ni listas.
-Si el comentario no tiene relación con MRI o neuroimagen, responde solo: "Solo puedo ayudarte con temas de imágenes MRI cerebral."
+Si el comentario no tiene relación con MRI, neuroimagen o los filtros de difusión de la plataforma, responde solo: "Solo puedo ayudarte con temas de imágenes MRI cerebral."
 """
 
 
@@ -136,7 +160,7 @@ def _call_wizard_aside(question: str, resolved_params: dict) -> str | None:
     payload = {
         "model": HF_MODEL_QA,
         "messages": api_messages,
-        "max_tokens": 100,
+        "max_tokens": 500,
         "temperature": 0.4,
     }
     try:
@@ -355,7 +379,7 @@ _MODALITY_DESC = {
 
 QA_SYSTEM_PROMPT = """Eres un asistente de análisis exclusivamente especializado en la plataforma \
 interactiva BrainWeb MRI. Tu único rol es responder preguntas sobre el volumen MRI actualmente \
-cargado y sobre los conceptos técnicos y médicos directamente relacionados con él.
+cargado, los filtros de difusión anisotrópica de la plataforma y los conceptos técnicos y médicos directamente relacionados.
 
 Volumen activo:
 - ID: {volume_id}
@@ -364,14 +388,15 @@ Volumen activo:
 - Ruido gaussiano simulado: {noise}%
 - Inhomogeneidad de campo RF: {rf}%
 (Datos sintéticos del simulador BrainWeb, McGill University — no son imágenes de pacientes reales.)
-
+""" + DIFFUSION_FILTERS_KNOWLEDGE + """
 RESTRICCIÓN ABSOLUTA: Solo puedes responder preguntas sobre:
   • Este volumen MRI y sus características (clase, modalidad, ruido, RF)
-  • Conceptos de resonancia magnética cerebral (T1, T2, PD, artefactos, anatomía)
+  • Los 4 filtros de difusión anisotrópica de Perona–Malik de la plataforma (f1 Lorentzian, f2 Leclerc, f3 Vera, f4 Bravo), sus ecuaciones, comportamiento y sus parámetros ajustables (Umbral C, Iteraciones, Lambda λ)
+  • Conceptos de resonancia magnética cerebral (T1, T2, PD, artefactos, anatomía) y métricas de calidad (MSE, PSNR, SSIM, EME, AME)
   • El simulador BrainWeb y sus parámetros
   • Esclerosis Múltiple y neuroimagen, cuando sea relevante al volumen
 
-Si el usuario pregunta CUALQUIER cosa fuera de estos temas (matemáticas, programación, \
+Si el usuario pregunta CUALQUIER cosa fuera de estos temas (matemáticas ajenas a los filtros, programación general, \
 historia, clima, recetas, entretenimiento, política, u otros), o escribe algo sin sentido \
 (texto aleatorio, ruido, insultos, palabras sueltas sin contexto), responde ÚNICAMENTE con:
 "Solo puedo ayudarte con preguntas sobre el volumen MRI cargado y conceptos de neuroimagen."
@@ -385,7 +410,7 @@ respuesta si se cumplen LAS DOS condiciones siguientes:
   2. El usuario expresa claramente que quiere ver UNO DIFERENTE al actual.
 Ejemplos válidos: "quiero ver otro volumen", "muéstrame otra imagen MRI", "ver una resonancia \
 diferente", "aja quiero ver otra imagen", "sí, otra imagen", "quiero ver una imagen diferente".
-Ejemplos NO válidos: preguntas fuera de tema, saludos, preguntas ambiguas, cualquier mensaje \
+Ejemplos NO válidos: preguntas sobre los filtros (f1, f2, f3, f4), preguntas fuera de tema, saludos, preguntas ambiguas, cualquier mensaje \
 que no mencione explícitamente un cambio de volumen o imagen.
 Si hay cualquier duda, NO incluyas el marcador.
 
@@ -427,7 +452,7 @@ def call_qa_llm(messages: list[dict], volume_id: str, resolved_params: dict) -> 
     payload = {
         "model": HF_MODEL_QA,
         "messages": api_messages,
-        "max_tokens": 200,
+        "max_tokens": 600,
         "temperature": 0.4,
     }
 
@@ -459,10 +484,13 @@ def call_qa_llm(messages: list[dict], volume_id: str, resolved_params: dict) -> 
 
 
 GENERAL_QA_SYSTEM_PROMPT = """Eres un asistente educativo especializado exclusivamente en \
-resonancia magnética cerebral (MRI) y en la plataforma BrainWeb SBD (McGill University).
+resonancia magnética cerebral (MRI), filtrado de difusión anisotrópica y en la plataforma BrainWeb SBD (McGill University).
 {volume_context}
+""" + DIFFUSION_FILTERS_KNOWLEDGE + """
 Puedes responder sobre:
   • Principios físicos de la resonancia magnética (T1, T2, PD, secuencias, artefactos)
+  • Los 4 filtros de difusión anisotrópica de Perona–Malik de la plataforma (f1 Lorentzian, f2 Leclerc, f3 Vera / Exponential Swish, f4 Bravo), sus fórmulas, autores, comportamiento y sus parámetros (Umbral C, Iteraciones, Lambda λ)
+  • Métricas de evaluación de calidad de imagen (MSE, PSNR, SSIM, MSSIM, EME, EMEE, AME, AMEE)
   • Anatomía cerebral visible en MRI
   • Patologías cerebrales detectables por MRI (esclerosis múltiple, tumores, etc.)
   • Parámetros de adquisición: ruido gaussiano, inhomogeneidad RF
@@ -520,7 +548,7 @@ def _call_intent_extraction_llm(messages: list[dict]) -> tuple[bool, dict]:
     payload = {
         "model": HF_MODEL_QA,
         "messages": api_msgs,
-        "max_tokens": 120,
+        "max_tokens": 500,
         "temperature": 0.1,
     }
     try:
@@ -713,7 +741,7 @@ def call_general_qa_llm(messages: list[dict], volume_id: str | None = None) -> d
     payload = {
         "model": HF_MODEL_QA,
         "messages": api_messages,
-        "max_tokens": 200,
+        "max_tokens": 600,
         "temperature": 0.4,
     }
 
