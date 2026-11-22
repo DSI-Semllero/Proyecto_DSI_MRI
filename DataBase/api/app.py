@@ -3,6 +3,7 @@ from pathlib import Path
 from flask import Flask, send_from_directory
 from routes.volumes import volumes_bp
 from routes.chat import chat_bp
+from routes.bravo import bravo_bp
 
 # En produccion (Docker), los archivos estaticos del frontend estan en /app/static
 # En desarrollo local, esta ruta no existe y Flask se comporta igual que antes
@@ -11,6 +12,7 @@ STATIC_DIR = Path(__file__).resolve().parent.parent.parent / "static"
 app = Flask(__name__, static_folder=str(STATIC_DIR) if STATIC_DIR.exists() else None)
 app.register_blueprint(volumes_bp, url_prefix="/api")
 app.register_blueprint(chat_bp,    url_prefix="/api")
+app.register_blueprint(bravo_bp, url_prefix="/api")
 
 # Camila va a añadir sus blueprints aquí:
 # from routes.health import health_bp
