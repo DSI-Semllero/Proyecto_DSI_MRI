@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ficha técnica · Filtro f1 Lorentzian — BrainWeb MRI</title>
+  <style>
+    @page { size: A4; margin: 14mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Noto Sans", system-ui, sans-serif;
+      color: #d8dee9;
+      background: #111827;
+      min-height: 100vh;
+      line-height: 1.5;
+      font-size: 11.5pt;
+    }
+    .wrap { max-width: 740px; margin: 0 auto; padding: 28px 24px 40px; position: relative; z-index: 1; }
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+      padding: 22px 18px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #120924 0%, #24124d 45%, #31196b 80%, #1a0d3a 100%);
+      color: #f1f5f9;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(167, 139, 250, 0.28);
+    }
+    header h1 { margin: 0 0 8px; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+    header p  { margin: 0; opacity: 0.92; font-size: 0.95rem; }
+    .badge {
+      display: inline-block; margin-top: 12px; padding: 6px 14px;
+      border-radius: 999px; background: rgba(15,23,42,0.6); font-size: 0.82rem;
+      border: 1px solid rgba(167,139,250,0.35); color: #c4b5fd;
+    }
+    .back {
+      display: inline-block; margin-bottom: 20px; font-size: 0.85rem;
+      color: #38bdf8; text-decoration: none; font-weight: 600;
+    }
+    .back:hover { text-decoration: underline; }
+    .card {
+      margin-bottom: 22px; padding: 22px 22px 20px; border-radius: 16px;
+      background: #141b26; border: 1px solid rgba(148,163,184,0.12);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+    }
+    .card h2 { margin: 0 0 14px; font-size: 1.1rem; font-weight: 700; color: #f1f5f9; }
+    .formula-box {
+      background: #0f172a; border: 1px solid rgba(167,139,250,0.3);
+      border-radius: 12px; padding: 14px 18px; margin: 12px 0;
+      font-family: ui-monospace, Consolas, monospace; font-size: 0.98rem;
+      color: #ddd6fe; text-align: center;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; margin-top: 10px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid rgba(148,163,184,0.12); }
+    th { background: #1c2633; color: #94a3b8; font-weight: 700; }
+    code {
+      background: #0f172a; color: #c4b5fd; padding: 0.12em 0.45em;
+      border-radius: 5px; font-size: 0.9em; border: 1px solid rgba(167,139,250,0.2);
+    }
+    pre[class*="language-"], pre {
+      background: #0f172a !important; border: 1px solid rgba(167,139,250,0.2);
+      border-radius: 10px; padding: 14px 16px; overflow-x: auto;
+      font-size: 0.82rem; line-height: 1.55; color: #e2e8f0; margin: 12px 0 0;
+    }
+    pre code { background: none; border: none; padding: 0; color: inherit; }
+    footer { margin-top: 26px; text-align: center; font-size: 0.78rem; color: #64748b; }
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-okaidia.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-core.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="/docs/index.html">← Volver al centro de documentación</a>
+    <header>
+      <h1>🔬 Ficha técnica · Filtro f1 Lorentzian (Perona–Malik 1)</h1>
+      <p>Motor base de difusión anisotrópica 2D y operador de conductancia racional de Lorentz.</p>
+      <span class="badge">👤 Implementado por: Jhan Solano · Motor Base + Operador f1</span>
+    </header>
+
+    <div class="card">
+      <h2>1. Fundamento Matemático</h2>
+      <p style="font-size:0.9rem;color:#94a3b8;">
+        El filtro <strong>f1 Lorentzian</strong> corresponde al primer operador clásico de difusión anisotrópica propuesto por Perona y Malik (1990). Utiliza una función de conductancia con decaimiento racional cuadrático en función del gradiente local <code>x = |∇I|</code> y el umbral de contraste <code>C</code>:
+      </p>
+      <div class="formula-box">
+        c₁(x, C) = 1 / (1 + (x / C)²)
+      </div>
+      <p style="font-size:0.88rem;color:#94a3b8;">
+        En cada iteración <code>n</code>, el corte 2D se actualiza con el esquema explícito de 4 vecinos cardinales (Norte, Sur, Este, Oeste):
+      </p>
+      <div class="formula-box">
+        Iⁿ⁺¹ = Iⁿ + λ · Σ_{p ∈ {N,S,E,W}} c₁(|∇ₚI|, C) · ∇ₚI
+      </div>
+      <ul style="font-size:0.88rem;color:#cbd5e1;margin:10px 0 0;padding-left:20px;">
+        <li><strong>Zona homogénea (<code>x = 0</code>):</strong> <code>c₁ = 1.0</code> → máxima difusión para eliminar el ruido gaussiano.</li>
+        <li><strong>Umbral medio (<code>x = C</code>):</strong> <code>c₁ = 0.5</code> → punto de inflexión del flujo.</li>
+        <li><strong>Borde anatómico (<code>x &gt;&gt; C</code>):</strong> <code>c₁ → 0</code> → se frena la difusión y se preserva el borde.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>2. Calibración para BrainWeb y Parámetros</h2>
+      <p style="font-size:0.88rem;color:#94a3b8;">
+        Aunque reescalar linealmente el valor del artículo original (<code>C = 890</code> en 12 bits) a escala <code>[0, 255]</code> sugiere <code>C ≈ 55</code>, la validación experimental sobre cortes axiales de BrainWeb en modalidades T1, T2 y PD contra el volumen limpio (<code>pn0_rf0</code>) demostró que <strong><code>C = 12.0</code></strong> ofrece el mejor balance global, reduciendo el MSE entre un <strong>11% y 48%</strong> en niveles de ruido del 3% al 9%.
+      </p>
+      <table>
+        <thead><tr><th>Parámetro</th><th>Default</th><th>Rango válido</th><th>Descripción</th></tr></thead>
+        <tbody>
+          <tr><td><code>C</code></td><td><code>12.0</code></td><td><code>(0, 255]</code></td><td>Umbral de gradiente/contraste en escala de 8 bits</td></tr>
+          <tr><td><code>n_iter</code></td><td><code>5</code></td><td><code>1 – 30</code></td><td>Número de iteraciones del esquema explícito</td></tr>
+          <tr><td><code>lam</code> (λ)</td><td><code>0.25</code></td><td><code>(0, 0.25]</code></td><td>Velocidad de difusión (máximo estable para 4 vecinos)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>3. Implementación en el Backend</h2>
+      <p style="font-size:0.88rem;color:#94a3b8;">
+        Ubicado en <code>DataBase/api/services/lorentzian_service.py</code> y probado exhaustivamente en <code>DataBase/api/tests/test_lorentzian_filter.py</code> (32 pruebas unitarias y con volúmenes reales):
+      </p>
+      <pre><code class="language-python">def f1_lorentzian(x: np.ndarray | float, C: float = 12.0, alpha: float = 1.0) -> np.ndarray:
+    """c(x, C) = 1 / (1 + (x / C)^(1 + alpha))"""
+    z = _safe_x_over_c(x, C)
+    return 1.0 / (1.0 + np.power(z, 1.0 + alpha))
+
+def apply_lorentzian_filter(slice_2d: np.ndarray, C=None, n_iter=None, lam=None) -> np.ndarray:
+    defaults = LORENTZIAN_METADATA["default_params"]
+    c_val = float(C) if C is not None else defaults["C"]
+    iter_val = int(n_iter) if n_iter is not None else defaults["n_iter"]
+    lam_val = float(lam) if lam is not None else defaults["lam"]
+    return perona_malik_2d(slice_2d, f1_lorentzian, C=c_val, n_iter=iter_val, lam=lam_val)</code></pre>
+      <p style="font-size:0.86rem;color:#94a3b8;margin-top:12px;">
+        <strong>Consumo vía API REST:</strong><br/>
+        <code>GET /api/volumes/normal_t1_pn5_rf0/slice?axis=axial&amp;index=90&amp;filter=f1</code>
+      </p>
+    </div>
+
+    <footer>
+      Semillero DSI · Plataforma BrainWeb MRI · Universidad Simón Bolívar
+    </footer>
+  </div>
+</body>
+</html>

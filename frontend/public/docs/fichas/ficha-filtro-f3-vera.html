@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ficha técnica · Filtro f3 Vera — BrainWeb MRI</title>
+  <style>
+    @page { size: A4; margin: 14mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Noto Sans", system-ui, sans-serif;
+      color: #d8dee9;
+      background: #111827;
+      min-height: 100vh;
+      line-height: 1.5;
+      font-size: 11.5pt;
+    }
+    .wrap { max-width: 740px; margin: 0 auto; padding: 28px 24px 40px; position: relative; z-index: 1; }
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+      padding: 22px 18px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #06182c 0%, #0c3158 45%, #114378 80%, #08223f 100%);
+      color: #f1f5f9;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    header h1 { margin: 0 0 8px; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+    header p  { margin: 0; opacity: 0.92; font-size: 0.95rem; }
+    .badge {
+      display: inline-block; margin-top: 12px; padding: 6px 14px;
+      border-radius: 999px; background: rgba(15,23,42,0.6); font-size: 0.82rem;
+      border: 1px solid rgba(56,189,248,0.35); color: #7dd3fc;
+    }
+    .back {
+      display: inline-block; margin-bottom: 20px; font-size: 0.85rem;
+      color: #38bdf8; text-decoration: none; font-weight: 600;
+    }
+    .back:hover { text-decoration: underline; }
+    .card {
+      margin-bottom: 22px; padding: 22px 22px 20px; border-radius: 16px;
+      background: #141b26; border: 1px solid rgba(148,163,184,0.12);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+    }
+    .card h2 { margin: 0 0 14px; font-size: 1.1rem; font-weight: 700; color: #f1f5f9; }
+    .formula-box {
+      background: #0f172a; border: 1px solid rgba(56,189,248,0.3);
+      border-radius: 12px; padding: 14px 18px; margin: 12px 0;
+      font-family: ui-monospace, Consolas, monospace; font-size: 0.98rem;
+      color: #bae6fd; text-align: center;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; margin-top: 10px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid rgba(148,163,184,0.12); }
+    th { background: #1c2633; color: #94a3b8; font-weight: 700; }
+    code {
+      background: #0f172a; color: #7dd3fc; padding: 0.12em 0.45em;
+      border-radius: 5px; font-size: 0.9em; border: 1px solid rgba(56,189,248,0.2);
+    }
+    pre[class*="language-"], pre {
+      background: #0f172a !important; border: 1px solid rgba(56,189,248,0.2);
+      border-radius: 10px; padding: 14px 16px; overflow-x: auto;
+      font-size: 0.82rem; line-height: 1.55; color: #e2e8f0; margin: 12px 0 0;
+    }
+    pre code { background: none; border: none; padding: 0; color: inherit; }
+    footer { margin-top: 26px; text-align: center; font-size: 0.78rem; color: #64748b; }
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-okaidia.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-core.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="/docs/index.html">← Volver al centro de documentación</a>
+    <header>
+      <h1>🌊 Ficha técnica · Filtro f3 Vera / Exponential Swish</h1>
+      <p>Operador de conductancia sigmoide formulado con tangente hiperbólica numéricamente estable.</p>
+      <span class="badge">👤 Implementado por: Santiago Rendón · Operador f3 + Catálogo FILTERS</span>
+    </header>
+
+    <div class="card">
+      <h2>1. Fundamento Matemático y Estabilidad Numérica</h2>
+      <p style="font-size:0.9rem;color:#94a3b8;">
+        El filtro <strong>f3 Vera</strong> (equivalente algebraicamente a la función de activación <em>Exponential Swish</em> sobre gradientes no negativos <code>x = |∇I| ≥ 0</code>) define su conductancia mediante una sigmoide invertida, implementada usando la identidad de la tangente hiperbólica para evitar desbordamientos en <code>exp(x/C)</code>:
+      </p>
+      <div class="formula-box">
+        c₃(x, C) = 1 / (1 + exp(x / C)) = 0.5 · (1 − tanh(x / (2C)))
+      </div>
+      <ul style="font-size:0.88rem;color:#cbd5e1;margin:10px 0 0;padding-left:20px;">
+        <li><strong>Zona homogénea (<code>x → 0</code>):</strong> <code>c₃ ≈ 0.5</code> → suavizado moderado y uniforme sin sobre-difundir tejidos finos.</li>
+        <li><strong>Borde anatómico (<code>x &gt;&gt; C</code>):</strong> <code>tanh(x/(2C)) → 1</code> por lo que <code>c₃ → 0</code> → el suavizado se detiene.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>2. Parámetros en Escala [0, 255]</h2>
+      <p style="font-size:0.88rem;color:#94a3b8;">
+        El valor de partida <code>C = 26.0</code> corresponde al reescalado proporcional del parámetro <code>C = 420</code> del artículo sobre imágenes CT de 12 bits a la escala normalizada <code>0–255</code> de los cortes de BrainWeb:
+      </p>
+      <table>
+        <thead><tr><th>Parámetro</th><th>Default</th><th>Rango válido</th><th>Descripción</th></tr></thead>
+        <tbody>
+          <tr><td><code>C</code></td><td><code>26.0</code></td><td><code>(0, 255]</code></td><td>Umbral sigmoide de contraste (ajustable vía <code>?C=</code>)</td></tr>
+          <tr><td><code>n_iter</code></td><td><code>5</code></td><td><code>1 – 50</code></td><td>Iteraciones del esquema explícito de 4 vecinos</td></tr>
+          <tr><td><code>lam</code> (λ)</td><td><code>0.25</code></td><td><code>(0, 0.25]</code></td><td>Paso de actualización temporal estable</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>3. Implementación en el Backend</h2>
+      <p style="font-size:0.88rem;color:#94a3b8;">
+        Ubicado en <code>DataBase/api/services/filter_service.py</code>, estructurado mediante un registro extensible <code>FILTERS</code>:
+      </p>
+      <pre><code class="language-python">def f3_conductance(x, C):
+    """c(x, C) = 1 / (1 + exp(x / C)) = 0.5 * (1 - tanh(x / (2C)))"""
+    x = np.asarray(x, dtype=np.float64)
+    return 0.5 * (1.0 - np.tanh(x / (2.0 * C)))
+
+FILTERS = {
+    "f3": {
+        "label": "f3 Vera",
+        "conductance": f3_conductance,
+        "C": 26.0,
+        "n_iter": 5,
+        "lam": 0.25,
+    },
+}
+
+def apply_filter(img255, filter_id, C=None):
+    spec = FILTERS[filter_id]
+    c = spec["C"] if C is None else C
+    out = perona_malik_2d(img255, spec["conductance"], c, spec["n_iter"], spec["lam"])
+    return np.clip(out, 0, 255)</code></pre>
+      <p style="font-size:0.86rem;color:#94a3b8;margin-top:12px;">
+        <strong>Consumo vía API REST:</strong><br/>
+        <code>GET /api/volumes/normal_t1_pn5_rf0/slice?axis=axial&amp;index=90&amp;filter=f3</code>
+      </p>
+    </div>
+
+    <footer>
+      Semillero DSI · Plataforma BrainWeb MRI · Universidad Simón Bolívar
+    </footer>
+  </div>
+</body>
+</html>

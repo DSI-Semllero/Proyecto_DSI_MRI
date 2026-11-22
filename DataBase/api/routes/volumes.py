@@ -173,7 +173,7 @@ def get_volume_slice(volume_id: str):
             normalized = apply_leclerc_filter(normalized, C=C, n_iter=n_iter, lam=lam)
         elif filter_op in ("f3", "vera") or filter_op in FILTERS:
             key = "f3" if filter_op == "vera" else filter_op
-            normalized = apply_filter(normalized, key, C)
+            normalized = apply_filter(normalized, key, C=C, n_iter=n_iter, lam=lam)
         elif filter_op in ("f4", "bravo"):
             c_bravo = C if C is not None else 20.0
             normalized = perona_malik_bravo(normalized, C=c_bravo, n_iter=n_iter, lam=lam)

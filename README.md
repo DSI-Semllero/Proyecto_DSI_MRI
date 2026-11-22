@@ -278,6 +278,22 @@ El proxy de Vite redirige `/api/*` al backend Flask en `localhost:5000` automát
 |---|---|---|---|
 | `axis` | `axial`, `sagital`, `coronal` | `axial` | `?axis=sagital` |
 | `index` | entero (0 a dim-1) | mitad del eje | `?index=90` |
+| `filter` | `none`, `f1`, `f2`, `f3`, `f4` | `none` | `?filter=f1` |
+| `C` | float `(0, 255]` | según filtro (`12`, `36`, `26`, `20`) | `?filter=f2&C=36` |
+| `iter` | entero `0..50` | `5` | `?filter=f4&iter=5` |
+| `lam` | float `(0, 0.25]` | `0.25` | `?filter=f1&lam=0.25` |
+
+### 🧪 Filtros de Difusión Anisotrópica (Perona–Malik 2D)
+
+La plataforma implementa los **4 operadores de conductancia** sobre los cortes 2D normalizados en `[0, 255]` siguiendo el esquema explícito de 4 vecinos ($I^{n+1} = I^n + \lambda \sum_{p \in \{N,S,E,W\}} c(|\nabla_p I|, C)\nabla_p I$):
+
+| Filtro | Operador y Ecuación $c(x, C)$ | Responsable | Archivos en el Repositorio | Parámetros Default |
+|---|---|---|---|---|
+| **`f1`** | **Lorentzian (Perona–Malik 1)**<br>$c_1(x, C) = \frac{1}{1 + (x/C)^2}$ | **Jhan Solano** | `DataBase/api/services/lorentzian_service.py`<br>`DataBase/api/tests/test_lorentzian_filter.py` | `C = 12.0` · `iter = 5` · `lam = 0.25` |
+| **`f2`** | **Leclerc / Gaussiano (Perona–Malik 2)**<br>$c_2(x, C) = \exp\left(-(x/C)^2\right)$ | **Camila Roa Yañez** | `DataBase/api/services/leclerc_service.py`<br>`DataBase/api/tests/test_leclerc_filter.py` | `C = 36.0` · `iter = 5` · `lam = 0.25` |
+| **`f3`** | **Vera / Exponential Swish**<br>$c_3(x, C) = \frac{1}{1 + \exp(x/C)} = 0.5(1 - \tanh(\frac{x}{2C}))$ | **Santiago Rendón** | `DataBase/api/services/filter_service.py` | `C = 26.0` · `iter = 5` · `lam = 0.25` |
+| **`f4`** | **Bravo (Operador Propuesto)**<br>$c_4(x, C) = \frac{1}{1 + \exp(x/C)/C}$ | **Daniel Rodríguez** | `DataBase/api/services/bravo_service.py`<br>`DataBase/api/routes/bravo.py` | `C = 20.0` · `iter = 5` · `lam = 0.25` |
+| **UX/UI & API** | **Integración unificada en `/slice` y Visor Comparativo Lado a Lado 2D/3D** | **Manuel Marciales** | `DataBase/api/routes/volumes.py`<br>`frontend/src/MainViewer.jsx` | Comparación en vivo Original vs. Filtrado |
 
 ### 💻 Ejemplos con curl
 

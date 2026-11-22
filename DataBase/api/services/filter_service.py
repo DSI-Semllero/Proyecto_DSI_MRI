@@ -56,9 +56,11 @@ FILTERS = {
 }
 
 
-def apply_filter(img255, filter_id, C=None):
+def apply_filter(img255, filter_id, C=None, n_iter=None, lam=None):
     """Aplica el filtro indicado a una imagen float en escala 0–255. Devuelve float en 0–255."""
     spec = FILTERS[filter_id]
-    c = spec["C"] if C is None else C
-    out = perona_malik_2d(img255, spec["conductance"], c, spec["n_iter"], spec["lam"])
+    c = spec["C"] if C is None else float(C)
+    it = spec["n_iter"] if n_iter is None else int(n_iter)
+    lm = spec["lam"] if lam is None else float(lam)
+    out = perona_malik_2d(img255, spec["conductance"], c, it, lm)
     return np.clip(out, 0, 255)

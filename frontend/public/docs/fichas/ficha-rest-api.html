@@ -271,8 +271,15 @@
             <tr>
               <td><span class="method method-get">GET</span></td>
               <td><code>/api/volumes/&lt;volume_id&gt;/slice</code></td>
-              <td>Corte 2D como imagen PNG</td>
-              <td><code>axis</code> (axial·sagital·coronal) <code>index</code> (int)</td>
+              <td>Corte 2D como imagen PNG (con filtrado opcional Perona–Malik)</td>
+              <td><code>axis</code> (axial·sagital·coronal) <code>index</code> (int) <code>filter</code> (none·f1·f2·f3·f4) <code>C</code> <code>iter</code> <code>lam</code></td>
+              <td><code>image/png</code></td>
+            </tr>
+            <tr>
+              <td><span class="method method-get">GET</span></td>
+              <td><code>/api/volumes/&lt;volume_id&gt;/slice_bravo</code></td>
+              <td>Corte 2D filtrado con operador f4 Bravo y caché LRU</td>
+              <td><code>axis</code> <code>index</code> <code>C</code> (default 20) <code>iter</code> (default 5) <code>lam</code> (default 0.25)</td>
               <td><code>image/png</code></td>
             </tr>
             <tr>

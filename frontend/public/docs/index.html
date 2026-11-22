@@ -302,7 +302,7 @@
     <div class="hero">
       <h1>Centro de documentación</h1>
       <p class="sub">Todo lo que necesitas saber sobre la plataforma: desde cómo funcionan las imágenes MRI hasta cómo consumir la API.</p>
-      <p class="stats"><span>5</span> fichas · <span>5</span> disponibles</p>
+      <p class="stats"><span>9</span> fichas · <span>9</span> disponibles</p>
     </div>
 
     <div class="grid">
@@ -364,6 +364,54 @@
         <div class="card-body">
           <p class="card-title">Índice JSONL — BrainWeb SBD</p>
           <p class="card-desc">El catálogo interno que organiza los 108 volúmenes: qué guarda, cómo se lee y cómo se regenera.</p>
+        </div>
+      </a>
+
+      <!-- Filtro f1 Lorentzian -->
+      <a class="card-grid" href="/docs/fichas/ficha-filtro-f1-lorentzian.html" aria-label="Abrir ficha: Filtro f1 Lorentzian">
+        <div class="card-preview preview-modalities">
+          <span class="card-category cat-neuro">Difusión · f1</span>
+          <span class="card-icon">🔬</span>
+        </div>
+        <div class="card-body">
+          <p class="card-title">Filtro f1 · Lorentzian (Jhan Solano)</p>
+          <p class="card-desc">Motor Perona–Malik 2D y conductancia racional 1/(1+(x/C)²) calibrada en C=12 para BrainWeb.</p>
+        </div>
+      </a>
+
+      <!-- Filtro f2 Leclerc -->
+      <a class="card-grid" href="/docs/fichas/ficha-filtro-f2-leclerc.html" aria-label="Abrir ficha: Filtro f2 Leclerc">
+        <div class="card-preview preview-api">
+          <span class="card-category cat-back">Difusión · f2</span>
+          <span class="card-icon">🧪</span>
+        </div>
+        <div class="card-body">
+          <p class="card-title">Filtro f2 · Leclerc (Camila Roa Yañez)</p>
+          <p class="card-desc">Conductancia exponencial gaussiana exp(-(x/C)²) con C=36 para preservación rígida de bordes.</p>
+        </div>
+      </a>
+
+      <!-- Filtro f3 Vera -->
+      <a class="card-grid" href="/docs/fichas/ficha-filtro-f3-vera.html" aria-label="Abrir ficha: Filtro f3 Vera">
+        <div class="card-preview preview-llm">
+          <span class="card-category cat-ia">Difusión · f3</span>
+          <span class="card-icon">🌊</span>
+        </div>
+        <div class="card-body">
+          <p class="card-title">Filtro f3 · Vera / Exp. Swish (Santiago Rendón)</p>
+          <p class="card-desc">Conductancia sigmoide 1/(1+exp(x/C)) formulada con tanh estable y umbral C=26.</p>
+        </div>
+      </a>
+
+      <!-- Filtro f4 Bravo -->
+      <a class="card-grid" href="/docs/fichas/ficha-filtro-f4-bravo.html" aria-label="Abrir ficha: Filtro f4 Bravo">
+        <div class="card-preview preview-nifti">
+          <span class="card-category cat-pipe">Difusión · f4</span>
+          <span class="card-icon">🔥</span>
+        </div>
+        <div class="card-body">
+          <p class="card-title">Filtro f4 · Bravo (Daniel Rodríguez)</p>
+          <p class="card-desc">Operador propuesto 1/(1+exp(x/C)/C) con C=20, caché LRU y endpoint dedicado /slice_bravo.</p>
         </div>
       </a>
 

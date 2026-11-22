@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ficha técnica · Filtro f4 Bravo — BrainWeb MRI</title>
+  <style>
+    @page { size: A4; margin: 14mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Noto Sans", system-ui, sans-serif;
+      color: #d8dee9;
+      background: #111827;
+      min-height: 100vh;
+      line-height: 1.5;
+      font-size: 11.5pt;
+    }
+    .wrap { max-width: 740px; margin: 0 auto; padding: 28px 24px 40px; position: relative; z-index: 1; }
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+      padding: 22px 18px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #240b08 0%, #4d1710 45%, #691f16 80%, #36100b 100%);
+      color: #f1f5f9;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(248, 113, 113, 0.3);
+    }
+    header h1 { margin: 0 0 8px; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+    header p  { margin: 0; opacity: 0.92; font-size: 0.95rem; }
+    .badge {
+      display: inline-block; margin-top: 12px; padding: 6px 14px;
+      border-radius: 999px; background: rgba(15,23,42,0.6); font-size: 0.82rem;
+      border: 1px solid rgba(248,113,113,0.35); color: #fca5a5;
+    }
+    .back {
+      display: inline-block; margin-bottom: 20px; font-size: 0.85rem;
+      color: #38bdf8; text-decoration: none; font-weight: 600;
+    }
+    .back:hover { text-decoration: underline; }
+    .card {
+      margin-bottom: 22px; padding: 22px 22px 20px; border-radius: 16px;
+      background: #141b26; border: 1px solid rgba(148,163,184,0.12);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+    }
+    .card h2 { margin: 0 0 14px; font-size: 1.1rem; font-weight: 700; color: #f1f5f9; }
+    .formula-box {
+      background: #0f172a; border: 1px solid rgba(248,113,113,0.3);
+      border-radius: 12px; padding: 14px 18px; margin: 12px 0;
+      font-family: ui-monospace, Consolas, monospace; font-size: 0.98rem;
+      color: #fecaca; text-align: center;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; margin-top: 10px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid rgba(148,163,184,0.12); }
+    th { background: #1c2633; color: #94a3b8; font-weight: 700; }
+    code {
+      background: #0f172a; color: #fca5a5; padding: 0.12em 0.45em;
+      border-radius: 5px; font-size: 0.9em; border: 1px solid rgba(248,113,113,0.2);
+    }
+    pre[class*="language-"], pre {
+      background: #0f172a !important; border: 1px solid rgba(248,113,113,0.2);
+      border-radius: 10px; padding: 14px 16px; overflow-x: auto;
+      font-size: 0.82rem; line-height: 1.55; color: #e2e8f0; margin: 12px 0 0;
+    }
+    pre code { background: none; border: none; padding: 0; color: inherit; }
+    footer { margin-top: 26px; text-align: center; font-size: 0.78rem; color: #64748b; }
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-okaidia.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-core.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="/docs/index.html">← Volver al centro de documentación</a>
+    <header>
+      <h1>🔥 Ficha técnica · Filtro f4 Bravo (Operador Propuesto)</h1>
+      <p>Operador de difusión anisotrópica con ponderación exponencial inversa por umbral y caché LRU.</p>
+      <span class="badge">👤 Implementado por: Daniel Rodríguez · Operador f4 Bravo + Blueprint /slice_bravo</span>
+    </header>
+
+    <div class="card">
+      <h2>1. Fundamento Matemático</h2>
+      <p style="font-size:0.9rem;color:#94a3b8;">
+        El filtro <strong>f4 Bravo</strong> es el operador de conductancia propuesto en la investigación del Prof. Antonio José Bravo (<em>Diffusion (1).pdf, ec. 2</em>). Introduce una división explícita del término exponencial entre el umbral de contraste <code>C</code>:
+      </p>
+      <div class="formula-box">
+        c₄(x, C) = 1 / (1 + exp(x / C) / C)
+      </div>
+      <p style="font-size:0.88rem;color:#94a3b8;">
+        Al ponderar <code>exp(x/C)</code> por <code>1/C</code>, la función mantiene una meseta de conductancia cercana a <code>1</code> en gradientes bajos e intermedios (logrando una limpieza superior del ruido de fondo) y desciende abruptamente cuando <code>x</code> supera la región del umbral, preservando bordes finos y lesiones.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>2. Parámetros y Optimización con Caché LRU</h2>
+      <table>
+        <thead><tr><th>Parámetro</th><th>Default</th><th>Rango válido</th><th>Descripción</th></tr></thead>
+        <tbody>
+          <tr><td><code>C</code></td><td><code>20.0</code></td><td><code>(0, 255]</code></td><td>Umbral de contraste para cortes MRI en escala <code>[0, 255]</code></td></tr>
+          <tr><td><code>n_iter</code></td><td><code>5</code></td><td><code>0 – 50</code></td><td>Pasos iterativos de difusión 2D</td></tr>
+          <tr><td><code>lam</code> (λ)</td><td><code>0.25</code></td><td><code>(0, 0.25]</code></td><td>Factor de actualización estable para 4 vecinos</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:0.86rem;color:#94a3b8;margin-top:10px;">
+        Además de integrarse directamente sobre la matriz 2D en <code>GET /api/volumes/&lt;id&gt;/slice?filter=f4</code>, cuenta con un servicio con caché en memoria (<code>@lru_cache(maxsize=256)</code>) y un blueprint propio en <code>routes/bravo.py</code>.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>3. Implementación en el Backend</h2>
+      <p style="font-size:0.88rem;color:#94a3b8;">
+        Ubicado en <code>DataBase/api/services/bravo_service.py</code> y <code>DataBase/api/routes/bravo.py</code>:
+      </p>
+      <pre><code class="language-python">def bravo_conductance(x: np.ndarray, C: float) -> np.ndarray:
+    """f4 Bravo: 1 / (1 + exp(x/C)/C)."""
+    C = float(max(C, 1e-12))
+    z = np.clip(np.asarray(x, dtype=np.float64) / C, -60.0, 60.0)
+    return 1.0 / (1.0 + np.exp(z) / C)
+
+def perona_malik_bravo(img: np.ndarray, C: float, n_iter: int, lam: float) -> np.ndarray:
+    if lam > MAX_LAMBDA + 1e-12:
+        raise ValueError("lambda > 0.25 es inestable para el esquema de 4 vecinos")
+    I = np.asarray(img, dtype=np.float64)
+    for _ in range(int(n_iter)):
+        dN = np.zeros_like(I); dS = np.zeros_like(I)
+        dE = np.zeros_like(I); dW = np.zeros_like(I)
+        dN[1:, :] = I[:-1, :] - I[1:, :]
+        dS[:-1, :] = I[1:, :] - I[:-1, :]
+        dE[:, :-1] = I[:, 1:] - I[:, :-1]
+        dW[:, 1:] = I[:, :-1] - I[:, 1:]
+        flux = sum(bravo_conductance(np.abs(d), C) * d for d in (dN, dS, dE, dW))
+        I = I + lam * flux
+    return I</code></pre>
+      <p style="font-size:0.86rem;color:#94a3b8;margin-top:12px;">
+        <strong>Consumo vía API REST:</strong><br/>
+        • <code>GET /api/volumes/normal_t1_pn5_rf0/slice?axis=axial&amp;index=90&amp;filter=f4</code><br/>
+        • <code>GET /api/volumes/normal_t1_pn5_rf0/slice_bravo?axis=axial&amp;index=90&amp;C=20&amp;iter=5&amp;lam=0.25</code>
+      </p>
+    </div>
+
+    <footer>
+      Semillero DSI · Plataforma BrainWeb MRI · Universidad Simón Bolívar
+    </footer>
+  </div>
+</body>
+</html>

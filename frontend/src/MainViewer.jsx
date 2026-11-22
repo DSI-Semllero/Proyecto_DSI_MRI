@@ -13,17 +13,23 @@ const MODALITIES = ["T1", "T2", "PD"];
 const NOISES     = ["0", "1", "3", "5", "7", "9"];
 const RFS        = ["0", "20", "40"];
 const FILTERS    = [
-  { id: "none", label: "Sin filtro" },
-  { id: "f1",   label: "f1 Lorentzian" },
-  { id: "f2",   label: "f2 Leclerc" },
-  { id: "f3",   label: "f3 Vera" },
-  { id: "f4",   label: "f4 Bravo" },
+  { id: "none", label: "Sin filtro",    defaultC: 20, defaultIter: 5, defaultLam: 0.25 },
+  { id: "f1",   label: "f1 Lorentzian", defaultC: 12, defaultIter: 5, defaultLam: 0.25 },
+  { id: "f2",   label: "f2 Leclerc",    defaultC: 36, defaultIter: 5, defaultLam: 0.25 },
+  { id: "f3",   label: "f3 Vera",       defaultC: 26, defaultIter: 5, defaultLam: 0.25 },
+  { id: "f4",   label: "f4 Bravo",      defaultC: 20, defaultIter: 5, defaultLam: 0.25 },
 ];
 
 const AXIS_CONFIG = [
   { axis: "axial",   label: "Axial",   color: "#4fc3f7" },
   { axis: "sagital", label: "Sagital", color: "#81c784" },
   { axis: "coronal", label: "Coronal", color: "#ffb74d" },
+];
+
+const FILTER_PARAM_CONFIG = [
+  { key: "C",    label: "Umbral C",    color: "#4fc3f7", min: 1,    max: 150,  step: 1 },
+  { key: "iter", label: "Iteraciones", color: "#81c784", min: 1,    max: 30,   step: 1 },
+  { key: "lam",  label: "Lambda (λ)",  color: "#ffb74d", min: 0.01, max: 0.25, step: 0.01 },
 ];
 
 
@@ -105,10 +111,19 @@ function WebGLUnsupportedBanner() {
   );
 }
 
-function MRICanvas({ volumeId, indices, texIndices, filter = "none" }) {
+function buildFilterQuery(filter, filterParams) {
+  if (!filter || filter === "none") return "";
+  const p = filterParams || {};
+  const cPart = p.C != null ? `&C=${p.C}` : "";
+  const iPart = p.iter != null ? `&iter=${p.iter}` : "";
+  const lPart = p.lam != null ? `&lam=${p.lam}` : "";
+  return `&filter=${filter}${cPart}${iPart}${lPart}`;
+}
+
+function MRICanvas({ volumeId, indices, texIndices, filter = "none", filterParams = null }) {
   const p = (idx) => (idx - 90) / 90;
-  const filterParam = filter && filter !== "none" ? `&filter=${filter}` : "";
-  const url = (axis) => `${API}/volumes/${volumeId}/slice?axis=${axis}&index=${texIndices[axis]}${filterParam}`;
+  const filterQuery = buildFilterQuery(filter, filterParams);
+  const url = (axis) => `${API}/volumes/${volumeId}/slice?axis=${axis}&index=${texIndices[axis]}${filterQuery}`;
 
   const webglSupported = useMemo(() => {
     try {
@@ -135,12 +150,12 @@ function MRICanvas({ volumeId, indices, texIndices, filter = "none" }) {
   );
 }
 
-function BottomSlicePanel({ volumeId, axis, label, color, index, texIndex, onSliderChange, filter = "none" }) {
+function BottomSlicePanel({ volumeId, axis, label, color, index, texIndex, onSliderChange, filter = "none", filterParams = null }) {
   const [displaySrc, setDisplaySrc] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const filterParam = filter && filter !== "none" ? `&filter=${filter}` : "";
-  const targetSrc = `${API}/volumes/${volumeId}/slice?axis=${axis}&index=${texIndex}${filterParam}`;
+  const filterQuery = buildFilterQuery(filter, filterParams);
+  const targetSrc = `${API}/volumes/${volumeId}/slice?axis=${axis}&index=${texIndex}${filterQuery}`;
 
   useEffect(() => {
     setDisplaySrc(null);
@@ -274,6 +289,8 @@ export default function MainViewer() {
   const [rf, setRf]                   = useState("0");
   const [selectedId, setSelectedId]   = useState(null);
   const [activeFilter, setActiveFilter] = useState("none");
+  const [filterParams, setFilterParams] = useState({ C: 12, iter: 5, lam: 0.25 });
+  const [texFilterParams, setTexFilterParams] = useState({ C: 12, iter: 5, lam: 0.25 });
   const [indices, setIndices]         = useState({ axial: 90, sagital: 90, coronal: 90 });
   const [texIndices, setTexIndices]   = useState({ axial: 90, sagital: 90, coronal: 90 });
   const [controlsExpanded, setControlsExpanded] = useState(true);
@@ -281,6 +298,25 @@ export default function MainViewer() {
   const debounceRef                   = useRef({});
   const preloadCancelRef              = useRef(null);
   const chatBootstrappedRef           = useRef(false);
+
+  const handleSelectFilter = (filterId) => {
+    setActiveFilter(filterId);
+    const spec = FILTERS.find((f) => f.id === filterId);
+    if (spec && filterId !== "none") {
+      const defaults = { C: spec.defaultC, iter: spec.defaultIter, lam: spec.defaultLam };
+      setFilterParams(defaults);
+      setTexFilterParams(defaults);
+    }
+  };
+
+  const handleFilterParamSlider = (key, val) => {
+    setFilterParams((prev) => ({ ...prev, [key]: val }));
+    const timerKey = `fparam_${key}`;
+    clearTimeout(debounceRef.current[timerKey]);
+    debounceRef.current[timerKey] = setTimeout(() => {
+      setTexFilterParams((prev) => ({ ...prev, [key]: val }));
+    }, 80);
+  };
 
   const chat = useChatStore({
     setActiveClass,
@@ -417,7 +453,7 @@ export default function MainViewer() {
               key={f.id}
               label={f.label}
               active={activeFilter === f.id}
-              onClick={() => setActiveFilter(f.id)}
+              onClick={() => handleSelectFilter(f.id)}
             />
           ))}
         </div>
@@ -652,17 +688,19 @@ export default function MainViewer() {
           }}
         >
           {(activeFilter === "none"
-            ? [{ key: "original", title: null, filter: "none" }]
+            ? [{ key: "original", title: null, filter: "none", filterParams: null }]
             : [
                 {
                   key: "original",
                   title: `Original · ${activeClass === "normal" ? "Normal" : "MS"} · ${modality} · Ruido ${noise}% · RF ${rf}%`,
                   filter: "none",
+                  filterParams: null,
                 },
                 {
                   key: "filtered",
                   title: `Con Filtro · ${FILTERS.find((f) => f.id === activeFilter)?.label || activeFilter}`,
                   filter: activeFilter,
+                  filterParams: texFilterParams,
                 },
               ]
           ).map((pane, idx) => (
@@ -695,10 +733,97 @@ export default function MainViewer() {
                 </div>
               )}
 
+              {pane.key === "filtered" && (
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "stretch",
+                    gap: 10,
+                    padding: "6px 14px",
+                    background: "#0d1117",
+                    borderBottom: "1px solid #21262d",
+                    flexShrink: 0,
+                  }}
+                >
+                  {FILTER_PARAM_CONFIG.map(({ key, label, color, min, max, step }) => (
+                    <div
+                      key={key}
+                      style={{
+                        flex: 1,
+                        minWidth: 0,
+                        display: "flex",
+                        flexDirection: "column",
+                        background: "#161b22",
+                        border: `1px solid ${color}66`,
+                        borderRadius: 8,
+                        overflow: "hidden",
+                      }}
+                    >
+                      <div
+                        style={{
+                          padding: "3px 10px",
+                          borderBottom: "1px solid #21262d",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          background: "#161b22",
+                        }}
+                      >
+                        <span
+                          style={{
+                            fontSize: 11,
+                            fontWeight: 700,
+                            color,
+                            textTransform: "uppercase",
+                            letterSpacing: "0.06em",
+                          }}
+                        >
+                          {label}
+                        </span>
+                        <span
+                          style={{
+                            background: "#0d0d0d",
+                            borderRadius: 4,
+                            padding: "1px 6px",
+                            fontSize: 11,
+                            color: "#ccc",
+                            fontFamily: "monospace",
+                          }}
+                        >
+                          {key === "lam" ? Number(filterParams[key]).toFixed(2) : filterParams[key]}
+                        </span>
+                      </div>
+                      <div
+                        style={{
+                          padding: "4px 10px",
+                          background: "#0d1117",
+                        }}
+                      >
+                        <input
+                          type="range"
+                          min={min}
+                          max={max}
+                          step={step}
+                          value={filterParams[key]}
+                          onChange={(e) => handleFilterParamSlider(key, Number(e.target.value))}
+                          style={{ width: "100%", accentColor: color, cursor: "pointer" }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
               <div className="canvas-stack" style={{ flex: 1, minHeight: 0, minWidth: 0, position: "relative", display: "flex", flexDirection: "column" }}>
                 <main className="canvas-main" style={{ flex: 1, minWidth: 0, minHeight: 0 }}>
                   {selectedId ? (
-                    <MRICanvas volumeId={selectedId} indices={indices} texIndices={texIndices} filter={pane.filter} />
+                    <MRICanvas
+                      volumeId={selectedId}
+                      indices={indices}
+                      texIndices={texIndices}
+                      filter={pane.filter}
+                      filterParams={pane.filterParams}
+                    />
                   ) : (
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", color: "#555" }}>
                       Selecciona un volumen para visualizar
@@ -741,6 +866,7 @@ export default function MainViewer() {
                         texIndex={texIndices[axis]}
                         onSliderChange={(val) => handleSlider(axis, val)}
                         filter={pane.filter}
+                        filterParams={pane.filterParams}
                       />
                     ))
                   ) : (
